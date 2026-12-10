@@ -18,6 +18,21 @@
         /* Тот же CSS */
         :root{--bg:#0A0B10;--text:#E8E5DC;--muted:#9A9DA6;--dim:#6B6E78;--faint:#4A4D56;--accent:#C9A87C;--accent-hover:#D6B892;--accent-soft:rgba(201,168,124,0.08);--line:rgba(201,168,124,0.08);--line-strong:rgba(201,168,124,0.2);--serif:'Playfair Display',Georgia,serif;--sans:'Inter',sans-serif;--mono:'IBM Plex Mono',monospace;--font-weight-light:300;--font-weight-regular:400;--font-weight-medium:500}*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:hidden}body{font-family:var(--sans);font-weight:var(--font-weight-light);font-size:18px;line-height:1.8;color:var(--text);background:var(--bg);overflow-x:hidden}::selection{background:var(--accent);color:var(--bg)}a{color:inherit;text-decoration:none}.site-wrapper{max-width:1300px;margin:0 auto;padding:0 40px}@media(max-width:768px){.site-wrapper{padding:0 20px}}.wordmark{font-family:var(--serif);font-weight:var(--font-weight-regular);display:inline-flex;align-items:baseline;gap:6px;line-height:1}.wordmark .wm-accent{color:var(--accent);font-style:italic}.wordmark .wm-sub{font-family:var(--mono);font-size:0.6em;text-transform:uppercase;color:var(--muted)}.wordmark-nav{font-size:19px}.wordmark-nav .wm-sub{font-size:0.5em;letter-spacing:2px}.navbar{position:sticky;top:0;z-index:100;padding:16px 0;border-bottom:1px solid var(--line);backdrop-filter:blur(16px);background:rgba(10,11,16,0.6)}.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}.nav-right{display:flex;align-items:center;gap:26px}.nav-links{display:flex;gap:22px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:2px}.nav-links a{color:var(--muted);transition:color .3s;position:relative;padding:4px 0}.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--accent);transition:width .4s}.nav-links a:hover{color:var(--text)}.nav-links a:hover::after{width:100%}.nav-cta{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:9px 20px;transition:background .3s;white-space:nowrap}.nav-cta:hover{background:var(--accent-hover)}.nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}.nav-toggle span{width:22px;height:1px;background:var(--text);transition:.3s;display:block}.nav-toggle.active span:nth-child(1){transform:translateY(6px) rotate(45deg)}.nav-toggle.active span:nth-child(2){opacity:0}.nav-toggle.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}.mobile-menu{position:fixed;inset:0;z-index:150;background:rgba(10,11,16,0.98);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity .4s ease}.mobile-menu.open{opacity:1;pointer-events:auto}.mobile-menu a{font-family:var(--serif);font-size:26px;font-style:italic;color:var(--text);text-decoration:none;opacity:.75;transition:.3s}.mobile-menu a:hover{opacity:1;color:var(--accent)}.mobile-menu .mm-cta{margin-top:12px;font-family:var(--mono);font-size:12px;font-style:normal;letter-spacing:2px;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:12px 32px}.btn-primary,.btn-secondary{padding:14px 40px;font-family:var(--sans);font-size:13px;font-weight:var(--font-weight-medium);letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:pointer;transition:.3s;display:inline-block}.btn-primary{background:var(--accent);color:var(--bg)}.btn-primary:hover{background:var(--accent-hover)}.btn-secondary{border:1px solid var(--line-strong);color:var(--text)}.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}.btn-row{display:flex;gap:20px;flex-wrap:wrap}.service-hero{padding:60px 0 40px;border-bottom:1px solid var(--line)}.service-hero h1{font-family:var(--serif);font-size:clamp(36px,5vw,54px);font-weight:var(--font-weight-regular);color:var(--text);margin-bottom:16px}.service-hero p{color:var(--muted);font-size:18px;max-width:700px;line-height:1.8}.service-content{padding:40px 0}.service-content h2{font-family:var(--serif);font-size:28px;font-weight:var(--font-weight-regular);color:var(--text);margin-top:40px;margin-bottom:12px}.service-content h2:first-of-type{margin-top:0}.service-content p{color:var(--muted);font-size:16px;line-height:1.8;margin-bottom:16px;max-width:700px}.service-content ul{color:var(--muted);font-size:16px;line-height:1.8;padding-left:24px;margin-bottom:16px}.service-content ul li{margin-bottom:6px}.price-tag{display:inline-block;font-family:var(--mono);font-size:14px;letter-spacing:1px;border:1px solid var(--accent);padding:8px 24px;color:var(--accent);background:var(--accent-soft);margin:16px 0 24px}footer{border-top:1px solid var(--line);padding:32px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;color:var(--faint);font-size:12px;font-weight:var(--font-weight-light)}.footer-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.footer-links{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase}.footer-links a{color:var(--dim);transition:color .3s}.footer-links a:hover{color:var(--accent)}@media(max-width:900px){.nav-links{display:none}.nav-cta{display:none}.nav-toggle{display:flex}}@media(max-width:768px){.service-hero h1{font-size:30px}.service-content h2{font-size:24px}.service-content p,.service-content ul{font-size:15px}footer{flex-direction:column;align-items:flex-start}}@media(max-width:480px){.btn-primary,.btn-secondary{padding:12px 24px;font-size:12px}}
     </style>
+    <link rel="canonical" href="https://botcraftstudio.ru/service-neuro.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BotCraft Studio" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Нейросети — BotCraft Studio" />
+    <meta property="og:description" content="Подключаем ChatGPT, YandexGPT и другие модели. Обучаем на ваших данных для конкретных задач." />
+    <meta property="og:url" content="https://botcraftstudio.ru/service-neuro.html" />
+    <meta property="og:image" content="https://botcraftstudio.ru/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Нейросети — BotCraft Studio" />
+    <meta name="twitter:description" content="Подключаем ChatGPT, YandexGPT и другие модели. Обучаем на ваших данных для конкретных задач." />
+    <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
+    <link rel="stylesheet" href="site.css" />
 </head>
 <body>
     <nav class="navbar">
@@ -77,6 +92,83 @@
                 <a href="index.html#prices" class="btn-secondary">Смотреть цены</a>
             </div>
         </div>
+<section id="lead" class="bc-lead-section">
+  <div class="site-wrapper" style="padding-left:0;padding-right:0;max-width:none;">
+    <div class="bc-lead-grid">
+      <div class="bc-lead-copy reveal">
+        <span class="bc-eyebrow">Бесплатная диагностика</span>
+        <h2>Разберём задачу и <em>назовём точную цену</em></h2>
+        <p>Оставьте телефон — в течение рабочего дня свяжемся, зададим 5–7 вопросов и пришлём смету с фиксированной стоимостью и сроком.</p>
+        <ul class="bc-checks">
+          <li>Бесплатно: аудит процессов и точек потерь</li>
+          <li>Смета и сроки фиксируются в договоре</li>
+          <li>Хостинг, домен и доступы остаются у вас</li>
+        </ul>
+        <div class="bc-contact-row">
+          <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a>
+          <a href="#" data-contact-phone hidden>Телефон</a>
+          <a href="#" data-contact-email hidden>E-mail</a>
+        </div>
+      </div>
+      <div class="bc-form-card reveal">
+        <form data-lead-form id="serviceLeadForm">
+          <div class="bc-field">
+            <label class="bc-label" for="svcName">Имя</label>
+            <input type="text" id="svcName" name="name" placeholder="Как к вам обращаться" autocomplete="given-name">
+          </div>
+          <div class="bc-field">
+            <label class="bc-label" for="svcPhone">Телефон <span aria-hidden="true">*</span></label>
+            <input type="tel" id="svcPhone" name="phone" placeholder="+7 (___) ___-__-__" required autocomplete="tel" inputmode="numeric" aria-required="true">
+          </div>
+          <div class="bc-field">
+            <label class="bc-label" for="svcComment">Задача</label>
+            <textarea id="svcComment" name="comment" rows="3" placeholder="Например: нужен нейросети для бизнеса с оплатой и интеграцией с CRM"></textarea>
+          </div>
+          <div class="bc-hp" aria-hidden="true">
+            <label for="svcCompany">Компания</label>
+            <input type="text" id="svcCompany" name="company" tabindex="-1" autocomplete="off">
+          </div>
+          <label class="bc-consent">
+            <input type="checkbox" name="consent" required>
+            <span>Согласен на обработку персональных данных в соответствии с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a></span>
+          </label>
+          <button type="submit" class="bc-submit">Получить смету</button>
+          <div class="bc-status" role="status" aria-live="polite"></div>
+          <div class="bc-fallback" hidden>
+            Не удалось отправить заявку. Напишите напрямую — ответим в течение 15 минут:
+            <div class="bc-contact-row" style="margin-top:10px;">
+              <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a>
+              <a href="#" data-contact-phone hidden>Телефон</a>
+              <a href="#" data-contact-email hidden>E-mail</a>
+            </div>
+            <button type="button" class="bc-copy" data-bc-copy>Скопировать заявку</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="bc-faq-list">
+      <h2 class="bc-faq-title">Частые вопросы</h2>
+      <details class="bc-faq">
+        <summary>Сколько стоит и от чего зависит цена?</summary>
+        <p>Стартовая цена указана выше. Итоговая смета зависит от количества сценариев, интеграций и требований к дизайну. После бесплатной диагностики фиксируем стоимость и срок в договоре — в процессе цена не растёт.</p>
+      </details>
+      <details class="bc-faq">
+        <summary>Кто пишет тексты и настраивает сценарии?</summary>
+        <p>Мы: собираем логику, пишем тексты, согласовываем с вами каждый шаг. Вам не нужно готовить техническое задание — достаточно описать задачу словами.</p>
+      </details>
+      <details class="bc-faq">
+        <summary>Что с хостингом, доступами и данными?</summary>
+        <p>Хостинг и домен остаются у вас, доступы передаём по акту. Работаем через официальные API, при необходимости подписываем NDA и соглашение об обработке данных.</p>
+      </details>
+      <details class="bc-faq">
+        <summary>Что после запуска?</summary>
+        <p>Первые 2–4 недели донастраиваем решение по обратной связи. Дальше — поддержка по договорённости или передача вашей команде с инструкциями.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
         <footer>
             <div class="footer-left">
                 <span class="wordmark wordmark-sm" style="font-size:14px;">Bot<span class="wm-accent">Craft</span> <span class="wm-sub" style="font-size:9px;">Studio</span></span>
@@ -92,9 +184,22 @@
                 <a href="privacy.html">Политика</a>
             </div>
         </footer>
+<div class="bc-legal-footer">
+  <span>ИП Танский Леонид Анатольевич · ИНН 773373624748 · ОГРНИП 324774600552225</span>
+  <div class="bc-legal-links">
+    <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram</a>
+    <a href="#" data-contact-phone hidden>Телефон</a>
+    <a href="#" data-contact-email hidden>E-mail</a>
+    <a href="privacy.html">Политика конфиденциальности</a>
+    <a href="privacy.html#consent">Согласие на обработку данных</a>
+    <a href="index.html#lead">Оставить заявку</a>
+  </div>
+</div>
     </div>
     <script>
         (function(){var t=document.getElementById('navToggle'),m=document.getElementById('mobileMenu');t.addEventListener('click',function(){t.classList.toggle('active');m.classList.toggle('open')});m.querySelectorAll('a').forEach(function(l){l.addEventListener('click',function(){t.classList.remove('active');m.classList.remove('open')})})})();
     </script>
+    <script src="site-config.js"></script>
+    <script src="site.js"></script>
 </body>
 </html>

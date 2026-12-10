@@ -1,0 +1,613 @@
+/* =========================================================
+   BotCraft Studio — общие блоки: цены, контакты, формы,
+   мобильный CTA, кейсы. Подключается после inline-стилей.
+   ========================================================= */
+
+.bc-hidden { display: none !important; }
+
+.bc-eyebrow {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.bc-note {
+  border-left: 2px solid var(--accent);
+  padding: 10px 0 10px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+  max-width: 760px;
+  margin: 18px 0 0;
+}
+
+.bc-note strong { color: var(--text); font-weight: 500; }
+
+/* ---------- Контакты ---------- */
+
+.bc-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 22px;
+}
+
+.bc-contact-row a,
+.bc-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .8px;
+  color: var(--muted);
+  border-bottom: 1px solid transparent;
+  transition: color .25s, border-color .25s;
+}
+
+.bc-contact-row a:hover,
+.bc-contact-link:hover {
+  color: var(--accent);
+  border-color: var(--line-strong);
+}
+
+.bc-contact-row svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* ---------- Цены ---------- */
+
+.bc-price-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 34px;
+}
+
+.bc-price-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  padding: 24px 22px 22px;
+  transition: border-color .3s, transform .3s;
+}
+
+.bc-price-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.bc-price-card .bc-price-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.bc-price-card h3 {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.bc-price-card p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.bc-price-card .bc-price {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 23px;
+  color: var(--accent);
+  margin-top: auto;
+  line-height: 1.2;
+}
+
+.bc-price-card .bc-price small {
+  display: block;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .6px;
+  color: var(--dim);
+  margin-top: 6px;
+}
+
+.bc-price-card .bc-price-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+  border-bottom: 1px solid var(--line-strong);
+  align-self: flex-start;
+  padding-bottom: 3px;
+  transition: color .25s, border-color .25s;
+}
+
+.bc-price-card .bc-price-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.bc-price-footnote {
+  margin-top: 22px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--dim);
+  max-width: 760px;
+}
+
+/* ---------- Формы ---------- */
+
+.bc-lead-section {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding: 64px 0 72px;
+}
+
+.bc-lead-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.bc-lead-copy h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.6vw, 36px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.bc-lead-copy h2 em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.bc-lead-copy > p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 440px;
+}
+
+.bc-checks {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+.bc-checks li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.bc-checks li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+.bc-form-card {
+  border: 1px solid var(--line-strong);
+  background: var(--accent-soft);
+  padding: 26px 24px;
+}
+
+.bc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-field { position: relative; }
+
+.bc-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+
+.bc-label span { color: var(--accent); }
+
+.bc-field input,
+.bc-field textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  padding: 14px 16px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.5;
+  border-radius: 0;
+  outline: none;
+  transition: border-color .25s, background .25s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.bc-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.bc-field input::placeholder,
+.bc-field textarea::placeholder { color: var(--dim); }
+
+.bc-field input:focus,
+.bc-field textarea:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, .05);
+}
+
+.bc-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.bc-consent input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.bc-consent a {
+  color: var(--accent);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.bc-consent a:hover { border-color: var(--accent); }
+
+.bc-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 15px 24px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .25s;
+}
+
+.bc-submit:hover { background: var(--accent-hover); }
+.bc-submit:disabled { opacity: .6; cursor: wait; }
+
+.bc-status {
+  min-height: 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.bc-status.error { color: #e09191; }
+.bc-status.success { color: var(--accent); }
+
+.bc-fallback {
+  border: 1px dashed var(--line-strong);
+  background: rgba(10, 11, 16, .45);
+  padding: 14px 16px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.bc-fallback[hidden] { display: none; }
+
+.bc-fallback a { color: var(--accent); border-bottom: 1px solid var(--line-strong); }
+
+.bc-fallback .bc-copy {
+  display: inline-block;
+  margin-top: 10px;
+  background: none;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bc-fallback .bc-copy:hover { border-color: var(--accent); color: var(--accent); }
+
+.bc-hp {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.bc-form-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+/* ---------- Кейсы ---------- */
+
+.bc-case-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  padding: 24px;
+  transition: border-color .3s, transform .3s;
+}
+
+.bc-case-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-3px);
+}
+
+.bc-case-card h3 {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text);
+  margin: 8px 0 12px;
+}
+
+.bc-case-row { margin-bottom: 10px; }
+
+.bc-case-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 3px;
+}
+
+.bc-case-row p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+}
+
+.bc-case-result {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.bc-case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+}
+
+.bc-case-actions a { color: var(--muted); border-bottom: 1px solid var(--line-strong); }
+.bc-case-actions a:hover { color: var(--accent); border-color: var(--accent); }
+
+.bc-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.bc-proof-card {
+  border: 1px solid var(--line);
+  padding: 22px;
+  background: var(--accent-soft);
+}
+
+.bc-proof-card h3 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.bc-proof-card p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- FAQ ---------- */
+
+.bc-faq-list { margin-top: 56px; }
+
+.bc-faq-title {
+  font-family: var(--serif);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+.bc-faq {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+
+.bc-faq:last-child { border-bottom: 1px solid var(--line); }
+
+.bc-faq summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bc-faq summary::-webkit-details-marker { display: none; }
+
+.bc-faq summary::after {
+  content: "+";
+  font-family: var(--mono);
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.bc-faq[open] summary::after { content: "−"; }
+
+.bc-faq p {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 760px;
+}
+
+/* ---------- Мобильный CTA ---------- */
+
+.bc-sticky { display: none; }
+
+@media (max-width: 900px) {
+  body.bc-sticky-on { padding-bottom: 78px; }
+
+  .bc-sticky {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9990;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(10, 11, 16, .97);
+    border-top: 1px solid var(--line-strong);
+    backdrop-filter: blur(16px);
+  }
+
+  .bc-sticky a {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .bc-sticky .bc-sticky-primary {
+    background: var(--accent);
+    color: var(--bg);
+    flex: 1.5;
+  }
+
+  .bc-sticky .bc-sticky-secondary {
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+  }
+
+  #back-to-top { bottom: 92px !important; }
+}
+
+/* ---------- Юридический футер ---------- */
+
+.bc-legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 16px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
+.bc-legal-footer a { color: var(--dim); border-bottom: 1px solid transparent; }
+.bc-legal-footer a:hover { color: var(--accent); border-color: var(--line-strong); }
+
+.bc-legal-footer .bc-legal-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 1000px) {
+  .bc-price-grid { grid-template-columns: repeat(2, 1fr); }
+  .bc-proof-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .bc-lead-grid { grid-template-columns: 1fr; gap: 28px; }
+}
+
+@media (max-width: 700px) {
+  .bc-price-grid { grid-template-columns: 1fr; }
+  .bc-proof-grid { grid-template-columns: 1fr; }
+  .bc-lead-section { padding: 48px 0 56px; }
+  .bc-form-card { padding: 20px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-price-card,
+  .bc-case-card { transition: none; }
+}

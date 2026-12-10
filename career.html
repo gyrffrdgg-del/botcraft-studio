@@ -180,6 +180,21 @@ footer{flex-direction:column;align-items:flex-start}
 .hero-career .badge{animation:none}
 }
 </style>
+    <link rel="canonical" href="https://botcraftstudio.ru/career.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BotCraft Studio" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Карьера в BotCraft Studio" />
+    <meta property="og:description" content="Присоединяйся к команде BotCraft Studio. Ищем веб-дизайнеров, разработчиков, копирайтеров. Полная удалёнка." />
+    <meta property="og:url" content="https://botcraftstudio.ru/career.html" />
+    <meta property="og:image" content="https://botcraftstudio.ru/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Карьера в BotCraft Studio" />
+    <meta name="twitter:description" content="Присоединяйся к команде BotCraft Studio. Ищем веб-дизайнеров, разработчиков, копирайтеров. Полная удалёнка." />
+    <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
+    <link rel="stylesheet" href="site.css" />
 </head>
 <body>
 
@@ -343,8 +358,20 @@ Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span>
 <div class="form-group">
 <input type="text" id="careerContact" placeholder="Телефон, почта или @username" required>
 </div>
+<label class="bc-consent" style="margin:4px 0 14px;">
+<input type="checkbox" id="careerConsent" required>
+<span>Согласен на обработку персональных данных в соответствии с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a></span>
+</label>
 <button type="submit" id="careerSubmitBtn" class="btn-submit">Отправить отклик</button>
 <div id="careerStatus" class="form-status"></div>
+<div class="bc-fallback" id="careerFallback" hidden style="margin-top:14px;">
+Не удалось отправить отклик через форму. Напишите нам в Telegram — ответим в течение рабочего дня:
+<div class="bc-contact-row" style="margin-top:10px;">
+<a href="https://t.me/BotCraftStudioOfferBot" target="_blank" rel="noopener">Telegram @BotCraftStudioOfferBot</a>
+<a href="index.html#lead">Форма на главной</a>
+</div>
+<button type="button" class="bc-copy" id="careerCopy">Скопировать отклик</button>
+</div>
 </form>
 </div>
 </section>
@@ -363,6 +390,17 @@ Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span>
 <a href="privacy.html">Политика</a>
 </div>
 </footer>
+<div class="bc-legal-footer">
+  <span>ИП Танский Леонид Анатольевич · ИНН 773373624748 · ОГРНИП 324774600552225</span>
+  <div class="bc-legal-links">
+    <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram</a>
+    <a href="#" data-contact-phone hidden>Телефон</a>
+    <a href="#" data-contact-email hidden>E-mail</a>
+    <a href="privacy.html">Политика конфиденциальности</a>
+    <a href="privacy.html#consent">Согласие на обработку данных</a>
+    <a href="index.html#lead">Оставить заявку</a>
+  </div>
+</div>
 
 </div>
 
@@ -404,6 +442,21 @@ var nameInput=document.getElementById('careerName');
 var contactInput=document.getElementById('careerContact');
 var statusEl=document.getElementById('careerStatus');
 var submitBtn=document.getElementById('careerSubmitBtn');
+var consentInput=document.getElementById('careerConsent');
+var fallbackEl=document.getElementById('careerFallback');
+
+function applicationText(){
+return 'Отклик с сайта botcraftstudio.ru\nИмя: '+nameInput.value.trim()+
+'\nПозиция: '+document.getElementById('careerPosition').value.trim()+
+'\nКонтакты: '+contactInput.value.trim()+
+'\nО себе: '+document.getElementById('careerMessage').value.trim();
+}
+
+var copyBtn=document.getElementById('careerCopy');
+if(copyBtn){copyBtn.addEventListener('click',function(){
+var text=applicationText();
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){copyBtn.textContent='Скопировано';setTimeout(function(){copyBtn.textContent='Скопировать отклик'},2000)})}
+});}
 
 form.addEventListener('submit',async function(e){
 e.preventDefault();
@@ -414,30 +467,51 @@ statusEl.textContent='Укажите имя и контакт для связи'
 statusEl.className='form-status error';
 return;
 }
+if(consentInput&&!consentInput.checked){
+statusEl.textContent='Подтвердите согласие на обработку персональных данных';
+statusEl.className='form-status error';
+consentInput.focus();
+return;
+}
+if(fallbackEl)fallbackEl.hidden=true;
 submitBtn.disabled=true;
 submitBtn.textContent='Отправка...';
 statusEl.textContent='';
 statusEl.className='form-status';
 try{
-var response=await fetch('https://botsevstroy.ru/submit_application',{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({
+var cfg=window.BC_CONFIG||{};
+var endpoint=cfg.careerEndpoint;
+var useWeb3Forms=!endpoint&&!!cfg.web3formsKey;
+if(useWeb3Forms)endpoint='https://api.web3forms.com/submit';
+if(!endpoint)throw new Error('Endpoint не настроен');
+var payload={
 name:name,
 position:document.getElementById('careerPosition').value.trim(),
 message:document.getElementById('careerMessage').value.trim(),
 contact:contact
-})
+};
+if(useWeb3Forms){
+payload.access_key=cfg.web3formsKey;
+payload.subject='Отклик на вакансию с botcraftstudio.ru';
+payload.from_name='BotCraft Studio';
+payload.botcheck='';
+}
+var response=await fetch(endpoint,{
+method:'POST',
+headers:{'Content-Type':'application/json','Accept':'application/json'},
+body:JSON.stringify(payload)
 });
 var result=await response.json();
-if(result.ok){
+if(result.ok||result.success===true){
 statusEl.textContent='Отклик отправлен! Мы свяжемся с вами.';
 statusEl.className='form-status success';
+if(window.bcTrack)window.bcTrack('career_application');
 form.reset();
 }else{throw new Error(result.error||'Ошибка отправки')}
 }catch(err){
-statusEl.textContent='Что-то пошло не так. Попробуйте позже.';
+statusEl.textContent='Форма временно недоступна — используйте Telegram ниже.';
 statusEl.className='form-status error';
+if(fallbackEl)fallbackEl.hidden=false;
 }finally{
 submitBtn.disabled=false;
 submitBtn.textContent='Отправить отклик';
@@ -455,5 +529,7 @@ stats.style.transform='translate('+x+'px,'+y+'px)';
 });
 })();
 </script>
+    <script src="site-config.js"></script>
+    <script src="site.js"></script>
 </body>
 </html>
