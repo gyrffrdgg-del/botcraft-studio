@@ -20,5 +20,12 @@ window.BC_CONFIG = {
   // Получите ключ на web3forms.com и вставьте сюда.
   web3formsKey: "",
 
+  // Вариант 3: прямая отправка в Telegram без сервера.
+  // Заявки уходят в личный чат владельца через Bot API.
+  telegramBotToken: "8910800113:AAEnBwszYk4YSngwejqDATaTS_mvlEYnKQw",
+  telegramChatId: "5551929342",
+  hiringTelegramBotToken: "8765159997:AAHTUGQ0N1p0S4PuvFQYgW2YlJOyvUNTANs",
+  hiringTelegramChatId: "5551929342",
+
   metrikaId: 111198502
 };

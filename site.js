@@ -213,8 +213,11 @@
       var endpoint = cfg.leadEndpoint;
       var useWeb3Forms = !endpoint && !!cfg.web3formsKey;
       if (useWeb3Forms) endpoint = 'https://api.web3forms.com/submit';
+      var tgToken = String(cfg.telegramBotToken || '').trim();
+      var tgChat = String(cfg.telegramChatId || '').trim();
+      var useTelegram = !endpoint && !useWeb3Forms && !!tgToken && !!tgChat;
 
-      if (!endpoint) {
+      if (!endpoint && !useTelegram) {
         showFallback(form, 'Форма временно недоступна. Напишите нам в Telegram — ответим в течение 15 минут.');
         return;
       }
@@ -249,23 +252,53 @@
       var controller = window.AbortController ? new AbortController() : null;
       var timer = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
 
-      fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload),
-        signal: controller ? controller.signal : undefined
-      })
-        .then(function (response) {
+      var request;
+      if (useTelegram) {
+        var lines = [
+          '🌐 Новая заявка с сайта',
+          'Имя: ' + payload.name,
+          'Телефон: ' + payload.phone
+        ];
+        if (payload.comment) lines.push('Задача: ' + payload.comment);
+        if (payload.page) lines.push('Страница: ' + payload.page);
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'].forEach(function (key) {
+          if (payload[key]) lines.push(key + ': ' + payload[key]);
+        });
+        request = fetch('https://api.telegram.org/bot' + tgToken + '/sendMessage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: tgChat,
+            text: lines.join('\n').slice(0, 4000),
+            disable_web_page_preview: true
+          }),
+          signal: controller ? controller.signal : undefined
+        }).then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            if (!data.ok) throw new Error(data.description || ('HTTP ' + response.status));
+            return data;
+          });
+        });
+      } else {
+        request = fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          signal: controller ? controller.signal : undefined
+        }).then(function (response) {
           return response.json().catch(function () { return {}; }).then(function (data) {
             if (!response.ok || data.ok === false || data.success === false) {
               throw new Error(data.error || data.message || ('HTTP ' + response.status));
             }
             return data;
           });
-        })
+        });
+      }
+
+      request
         .then(function () {
           if (timer) clearTimeout(timer);
           track('lead', { form: form.id || 'lead' });

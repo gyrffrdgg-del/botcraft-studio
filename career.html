@@ -483,13 +483,27 @@ var cfg=window.BC_CONFIG||{};
 var endpoint=cfg.careerEndpoint;
 var useWeb3Forms=!endpoint&&!!cfg.web3formsKey;
 if(useWeb3Forms)endpoint='https://api.web3forms.com/submit';
-if(!endpoint)throw new Error('Endpoint не настроен');
+var tgToken=String(cfg.hiringTelegramBotToken||'').trim();
+var tgChat=String(cfg.hiringTelegramChatId||'').trim();
+var useTelegram=!endpoint&&!useWeb3Forms&&!!tgToken&&!!tgChat;
+if(!endpoint&&!useTelegram)throw new Error('Endpoint не настроен');
 var payload={
 name:name,
 position:document.getElementById('careerPosition').value.trim(),
 message:document.getElementById('careerMessage').value.trim(),
 contact:contact
 };
+var result;
+if(useTelegram){
+var text='💼 Отклик на вакансию с сайта\nИмя: '+name+'\nПозиция: '+(payload.position||'не указана')+'\nО себе: '+(payload.message||'—')+'\nКонтакт: '+contact;
+var tgResponse=await fetch('https://api.telegram.org/bot'+tgToken+'/sendMessage',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({chat_id:tgChat,text:text.slice(0,4000),disable_web_page_preview:true})
+});
+result=await tgResponse.json();
+if(!result.ok)throw new Error(result.description||'Telegram error');
+}else{
 if(useWeb3Forms){
 payload.access_key=cfg.web3formsKey;
 payload.subject='Отклик на вакансию с botcraftstudio.ru';
@@ -501,7 +515,8 @@ method:'POST',
 headers:{'Content-Type':'application/json','Accept':'application/json'},
 body:JSON.stringify(payload)
 });
-var result=await response.json();
+result=await response.json();
+}
 if(result.ok||result.success===true){
 statusEl.textContent='Отклик отправлен! Мы свяжемся с вами.';
 statusEl.className='form-status success';
