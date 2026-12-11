@@ -4,8 +4,8 @@
   Пока поля пустые, соответствующие ссылки скрыты, сайт работает без них.
 */
 window.BC_CONFIG = {
-  phone: "+7 989 651-91-28",       // например: "+7 999 123-45-67"
-  email: "gyrffrdgg@icloud.com",   // например: "hello@botcraftstudio.ru"
+  phone: "",                       // не публикуем: связь только в Telegram
+  email: "",                       // не публикуем: связь только в Telegram
   telegram: "https://t.me/Bot_Craft_StudioBot",
   telegramLabel: "@Bot_Craft_StudioBot",
   hiringTelegram: "https://t.me/BotCraftStudioOfferBot",

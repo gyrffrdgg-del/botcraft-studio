@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8" />
@@ -32,6 +32,43 @@
     <meta name="twitter:description" content="Настраиваем ботов под вашу бизнес-логику, скрипты продаж и интеграции. Telegram, MAX, VK или сайт." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
     <link rel="stylesheet" href="site.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Боты под бизнес",
+  "serviceType": "Разработка Telegram-ботов и чат-ботов для бизнеса",
+  "url": "https://botcraftstudio.ru/service-bots.html",
+  "provider": {
+    "@type": "ProfessionalService",
+    "name": "BotCraft Studio",
+    "url": "https://botcraftstudio.ru/"
+  },
+  "areaServed": { "@type": "Country", "name": "Россия" },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://botcraftstudio.ru/service-bots.html",
+    "priceCurrency": "RUB",
+    "priceSpecification": {
+      "@type": "PriceSpecification",
+      "priceCurrency": "RUB",
+      "minPrice": 90000
+    },
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://botcraftstudio.ru/" },
+    { "@type": "ListItem", "position": 2, "name": "Услуги", "item": "https://botcraftstudio.ru/#work" },
+    { "@type": "ListItem", "position": 3, "name": "Боты под бизнес", "item": "https://botcraftstudio.ru/service-bots.html" }
+  ]
+}
+</script>
 </head>
 <body>
     <nav class="navbar">
@@ -51,7 +88,7 @@
                     <a href="cases.html">Кейсы</a>
                     <a href="career.html">Карьера</a>
                     <a href="index.html#constructor">Калькулятор</a>
-                    <a href="index.html#lead">Контакты</a>
+                    <a href="contacts.html">Контакты</a>
                 </div>
                 <a href="index.html#lead" class="nav-cta">Обсудить проект</a>
                 <button class="nav-toggle" id="navToggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
@@ -66,11 +103,18 @@
         <a href="cases.html">Кейсы</a>
         <a href="career.html">Карьера</a>
         <a href="index.html#constructor">Калькулятор</a>
-        <a href="index.html#lead">Контакты</a>
+        <a href="contacts.html">Контакты</a>
         <a href="index.html#lead" class="mm-cta">Обсудить проект</a>
     </div>
     <div class="site-wrapper">
 <main id="main">
+        <nav class="bc-breadcrumbs" aria-label="Хлебные крошки">
+            <a href="index.html">Главная</a>
+            <span aria-hidden="true">/</span>
+            <a href="index.html#work">Услуги</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Боты под бизнес</span>
+        </nav>
         <div class="service-hero">
             <h1>Боты под бизнес</h1>
             <p>Настраиваем ботов под вашу бизнес-логику, скрипты продаж и интеграции. Работаем с Telegram, MAX, VK или вашим сайтом.</p>
@@ -106,8 +150,6 @@
         </ul>
         <div class="bc-contact-row">
           <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a>
-          <a href="#" data-contact-phone hidden>Телефон</a>
-          <a href="#" data-contact-email hidden>E-mail</a>
         </div>
       </div>
       <div class="bc-form-card reveal">
@@ -138,8 +180,6 @@
             Не удалось отправить заявку. Напишите напрямую — ответим в течение 15 минут:
             <div class="bc-contact-row" style="margin-top:10px;">
               <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a>
-              <a href="#" data-contact-phone hidden>Телефон</a>
-              <a href="#" data-contact-email hidden>E-mail</a>
             </div>
             <button type="button" class="bc-copy" data-bc-copy>Скопировать заявку</button>
           </div>
@@ -168,6 +208,31 @@
     </div>
   </div>
 </section>
+        <section class="bc-related" aria-labelledby="relatedTitle">
+            <h2 id="relatedTitle">Другие услуги</h2>
+            <div class="bc-related-grid">
+            <a class="bc-related-card" href="service-crm.html">
+                <span class="bc-related-title">AI в CRM</span>
+                <span class="bc-related-desc">Автозаполнение карточек, прогноз продаж, напоминания</span>
+                <span class="bc-related-arrow">Смотреть →</span>
+            </a>
+            <a class="bc-related-card" href="service-neuro.html">
+                <span class="bc-related-title">Нейросети</span>
+                <span class="bc-related-desc">ChatGPT и YandexGPT под ваши задачи и данные</span>
+                <span class="bc-related-arrow">Смотреть →</span>
+            </a>
+            <a class="bc-related-card" href="service-payments.html">
+                <span class="bc-related-title">Платёжные системы</span>
+                <span class="bc-related-desc">ЮKassa, CloudPayments, приём оплаты и статусы</span>
+                <span class="bc-related-arrow">Смотреть →</span>
+            </a>
+            <a class="bc-related-card" href="service-web.html">
+                <span class="bc-related-title">Сайты и веб-приложения</span>
+                <span class="bc-related-desc">Дизайн, вёрстка, формы, аналитика, интеграции</span>
+                <span class="bc-related-arrow">Смотреть →</span>
+            </a>
+            </div>
+        </section>
 
         </main>
 
@@ -182,7 +247,7 @@
                 <a href="index.html#prices">Цены</a>
                 <a href="cases.html">Кейсы</a>
                 <a href="career.html">Карьера</a>
-                <a href="index.html#lead">Контакты</a>
+                <a href="contacts.html">Контакты</a>
                 <a href="privacy.html">Политика</a>
             </div>
         </footer>
@@ -190,8 +255,6 @@
   <span>ИП Танский Леонид Анатольевич · ИНН 773373624748 · ОГРНИП 324774600552225</span>
   <div class="bc-legal-links">
     <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram</a>
-    <a href="#" data-contact-phone hidden>Телефон</a>
-    <a href="#" data-contact-email hidden>E-mail</a>
     <a href="privacy.html">Политика конфиденциальности</a>
     <a href="privacy.html#consent">Согласие на обработку данных</a>
     <a href="index.html#lead">Оставить заявку</a>
