@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@200;300;400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet" />
 <style>
-:root{--bg:#0A0B10;--text:#E8E5DC;--muted:#9A9DA6;--dim:#6B6E78;--faint:#4A4D56;--accent:#C9A87C;--accent-hover:#D6B892;--accent-soft:rgba(201,168,124,0.08);--line:rgba(201,168,124,0.08);--line-strong:rgba(201,168,124,0.2);--serif:'Playfair Display',Georgia,serif;--sans:'Inter',sans-serif;--mono:'IBM Plex Mono',monospace;--gradient-hero:linear-gradient(135deg,#c9a87c 0%,#dfcba3 60%,#c9a87c 100%);--gradient-btn:linear-gradient(135deg,#c9a87c,#dabf92)}
+:root{--bg:#0A0B10;--text:#E8E5DC;--muted:#9A9DA6;--dim:#7A7D86;--faint:#4A4D56;--accent:#C9A87C;--accent-hover:#D6B892;--accent-soft:rgba(201,168,124,0.08);--line:rgba(201,168,124,0.08);--line-strong:rgba(201,168,124,0.2);--serif:'Playfair Display',Georgia,serif;--sans:'Inter',sans-serif;--mono:'IBM Plex Mono',monospace;--gradient-hero:linear-gradient(135deg,#c9a87c 0%,#dfcba3 60%,#c9a87c 100%);--gradient-btn:linear-gradient(135deg,#c9a87c,#dabf92)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden;width:100%}
 body{font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.7;color:var(--text);background:var(--bg);overflow-x:hidden;width:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -92,7 +92,7 @@ h1,h2,h3,h4,h5,h6{font-weight:400}
 .about-section .right .item:nth-child(3){animation-delay:1s}
 .about-section .right .item:nth-child(4){animation-delay:1.5s}
 .about-section .right .item .icon-svg{width:32px;height:32px;display:block;margin:0 auto 8px;color:var(--accent);stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.about-section .right .item h4{font-family:var(--serif);font-size:17px;font-weight:400;color:var(--text);margin:6px 0 4px}
+.about-section .right .item h3{font-family:var(--serif);font-size:17px;font-weight:400;color:var(--text);margin:6px 0 4px}
 .about-section .right .item p{font-size:14px;color:var(--muted);line-height:1.5;font-weight:300}
 
 .vacancies-section{padding:60px 0;border-bottom:1px solid var(--line)}
@@ -123,7 +123,7 @@ h1,h2,h3,h4,h5,h6{font-weight:400}
 .process-step{border:1px solid var(--line);padding:28px 20px;border-radius:12px;background:var(--accent-soft);text-align:center;transition:border-color .3s,transform .3s;position:relative;overflow:hidden}
 .process-step:hover{border-color:var(--accent);transform:translateY(-4px)}
 .process-step .num{font-family:var(--serif);font-size:36px;font-weight:400;background:var(--gradient-hero);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.4;display:block;position:relative}
-.process-step h4{font-family:var(--serif);font-size:18px;font-weight:400;color:var(--text);margin:4px 0;position:relative}
+.process-step h3{font-family:var(--serif);font-size:18px;font-weight:400;color:var(--text);margin:4px 0;position:relative}
 .process-step p{font-size:14px;color:var(--muted);line-height:1.6;position:relative;font-weight:300}
 
 #apply-form{padding:60px 0;border-bottom:1px solid var(--line);background:var(--bg)}
@@ -141,7 +141,7 @@ h1,h2,h3,h4,h5,h6{font-weight:400}
 #apply-form .form-status.success{color:#6FA98A}
 #apply-form .form-status.error{color:#E85A5A}
 
-footer{border-top:1px solid var(--line);padding:24px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--faint);font-size:12px;font-family:var(--mono);font-weight:300}
+footer{border-top:1px solid var(--line);padding:24px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--dim);font-size:12px;font-family:var(--mono);font-weight:300}
 footer a{color:var(--dim);transition:color .3s}
 footer a:hover{color:var(--accent)}
 
@@ -227,6 +227,7 @@ Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span>
 </div>
 
 <div class="site-wrapper">
+<main id="main">
 
 <section class="hero-career reveal">
 <div class="badge">Присоединяйся</div>
@@ -252,22 +253,22 @@ Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span>
 <div class="right">
 <div class="item">
 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-<h4>Продуктовый подход</h4>
+<h3>Продуктовый подход</h3>
 <p>Мы не просто делаем — мы создаём продукты, которые приносят результат.</p>
 </div>
 <div class="item">
 <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-<h4>Гибкость</h4>
+<h3>Гибкость</h3>
 <p>Работай из любой точки мира — мы ценим свободу.</p>
 </div>
 <div class="item">
 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-<h4>Прозрачность</h4>
+<h3>Прозрачность</h3>
 <p>Честные условия, понятная оплата и открытое обсуждение задач.</p>
 </div>
 <div class="item">
 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-<h4>Команда</h4>
+<h3>Команда</h3>
 <p>Мы поддерживаем друг друга и растем вместе. Каждый голос имеет значение.</p>
 </div>
 </div>
@@ -325,17 +326,17 @@ Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span>
 <div class="process-grid">
 <div class="process-step reveal reveal-delay-1">
 <span class="num">01</span>
-<h4>Отклик</h4>
+<h3>Отклик</h3>
 <p>Заполни форму — мы ответим в течение дня.</p>
 </div>
 <div class="process-step reveal reveal-delay-2">
 <span class="num">02</span>
-<h4>Собеседование</h4>
+<h3>Собеседование</h3>
 <p>Онлайн-встреча. Познакомимся, обсудим опыт, цели и ожидания.</p>
 </div>
 <div class="process-step reveal reveal-delay-3">
 <span class="num">03</span>
-<h4>Оффер</h4>
+<h3>Оффер</h3>
 <p>Всё ок — подписываем договор и ты с нами. Без лишних этапов.</p>
 </div>
 </div>
@@ -375,6 +376,8 @@ Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span>
 </form>
 </div>
 </section>
+
+</main>
 
 <footer>
 <span>© 2026 BotCraft Studio · ИП Танский Леонид Анатольевич</span>
