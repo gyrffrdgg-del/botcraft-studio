@@ -124,7 +124,7 @@
 
         <header class="bc-page-hero">
             <h1>Демо-бот: заявка <em>за 30 секунд</em></h1>
-            <p>Так выглядит бот, который собирает заявки и квалифицирует клиента. Пройдите сценарий — это интерактивное демо, данные никуда не отправляются.</p>
+            <p>Три сценария: приём заявок, каталог с оплатой и AI-ассистент. Пройдите диалог — бот задаст вопросы и посчитает ориентир по цене и сроку. Это интерактивное демо, данные никуда не отправляются.</p>
         </header>
 
         <div class="demo-wrap">
@@ -146,9 +146,10 @@
                 <div class="demo-side-card">
                     <h2>Что показывает демо</h2>
                     <ul>
+                        <li>Три сценария: заявки, каталог с оплатой, AI-ассистент</li>
                         <li>Как бот задаёт вопросы вместо длинной анкеты</li>
                         <li>Как отсекает нерелевантные обращения</li>
-                        <li>Как считает вилку стоимости по ответам</li>
+                        <li>Как считает вилку стоимости и срок по ответам</li>
                         <li>Как передаёт готовую заявку менеджеру</li>
                     </ul>
                 </div>
@@ -221,39 +222,91 @@
         var reset = document.getElementById('demoReset');
         if (!chat || !options || !result || !reset) return;
 
-        var steps = [
-            {
-                key: 'task',
-                bot: 'Привет! Я демо-бот BotCraft Studio. Соберу заявку за несколько вопросов. Что вам нужно?',
-                options: [
-                    { label: 'Бот для заявок', price: 90000, value: 'бот для заявок' },
-                    { label: 'Бот с каталогом и оплатой', price: 150000, value: 'бот с каталогом и оплатой' },
-                    { label: 'AI-ассистент', price: 35000, value: 'AI-ассистент' }
+        var scenarios = {
+            leads: {
+                label: 'бот для заявок',
+                base: 90000,
+                weeks: 2,
+                steps: [
+                    {
+                        bot: 'Сколько заявок в месяц ожидаете?',
+                        options: [
+                            { label: 'До 100', mult: 1, value: 'до 100 заявок в месяц' },
+                            { label: '100–500', mult: 1.2, value: '100–500 заявок в месяц' },
+                            { label: 'Больше 500', mult: 1.5, value: 'больше 500 заявок в месяц' }
+                        ]
+                    },
+                    {
+                        bot: 'Куда бот должен передавать заявки?',
+                        options: [
+                            { label: 'В Telegram', add: 0, value: 'заявки в Telegram' },
+                            { label: 'amoCRM / Bitrix24', add: 20000, value: 'заявки в CRM' },
+                            { label: 'В Google Sheets', add: 10000, value: 'заявки в таблицу' }
+                        ]
+                    }
                 ]
             },
-            {
-                key: 'volume',
-                bot: 'Понял. Сколько обращений в месяц ожидаете?',
-                options: [
-                    { label: 'До 100', mult: 1, value: 'до 100 обращений в месяц' },
-                    { label: '100–500', mult: 1.2, value: '100–500 обращений в месяц' },
-                    { label: 'Больше 500', mult: 1.5, value: 'больше 500 обращений в месяц' }
+            shop: {
+                label: 'каталог с оплатой',
+                base: 150000,
+                weeks: 3,
+                steps: [
+                    {
+                        bot: 'Сколько позиций в каталоге?',
+                        options: [
+                            { label: 'До 50', mult: 1, value: 'до 50 позиций' },
+                            { label: '50–500', mult: 1.2, value: '50–500 позиций' },
+                            { label: 'Больше 500', mult: 1.4, value: 'больше 500 позиций' }
+                        ]
+                    },
+                    {
+                        bot: 'Как принимаем оплату?',
+                        options: [
+                            { label: 'ЮKassa / CloudPayments', add: 0, value: 'оплата картой' },
+                            { label: 'СБП и рассрочка', add: 25000, value: 'СБП и рассрочка' },
+                            { label: 'По счёту или при получении', add: 15000, value: 'оплата по счёту' }
+                        ]
+                    }
                 ]
             },
-            {
-                key: 'channel',
-                bot: 'Куда должны приходить заявки?',
-                options: [
-                    { label: 'Telegram', add: 0, value: 'в Telegram' },
-                    { label: 'amoCRM / Bitrix24', add: 20000, value: 'в CRM' },
-                    { label: 'На e-mail', add: 0, value: 'на e-mail' }
+            ai: {
+                label: 'AI-ассистент',
+                base: 35000,
+                weeks: 1,
+                steps: [
+                    {
+                        bot: 'На чём ассистент будет отвечать?',
+                        options: [
+                            { label: 'На ваших документах', add: 20000, value: 'отвечает по документам' },
+                            { label: 'На сайте и FAQ', add: 10000, value: 'отвечает по сайту и FAQ' },
+                            { label: 'База знаний + CRM', add: 45000, value: 'отвечает по базе знаний и CRM' }
+                        ]
+                    },
+                    {
+                        bot: 'Где он будет общаться с клиентами?',
+                        options: [
+                            { label: 'В Telegram', add: 0, value: 'в Telegram' },
+                            { label: 'Виджет на сайте', add: 15000, value: 'виджет на сайте' },
+                            { label: 'Telegram + сайт', add: 25000, value: 'в Telegram и на сайте' }
+                        ]
+                    }
                 ]
             }
-        ];
+        };
+
+        var firstStep = {
+            bot: 'Привет! Я демо-бот BotCraft Studio. Задам пару вопросов и посчитаю ориентир по цене и сроку. Выберите сценарий.',
+            options: [
+                { label: 'Бот для заявок', price: 90000, flow: 'leads', value: 'бот для заявок' },
+                { label: 'Бот с каталогом и оплатой', price: 150000, flow: 'shop', value: 'бот с каталогом и оплатой' },
+                { label: 'AI-ассистент', price: 35000, flow: 'ai', value: 'AI-ассистент' }
+            ]
+        };
 
         var answers = [];
-        var stepIndex = 0;
+        var queue = [];
         var busy = false;
+        var scenario = null;
         var basePrice = 0;
         var multiplier = 1;
         var extra = 0;
@@ -294,10 +347,16 @@
                     options.innerHTML = '';
                     addMessage(opt.label, 'user');
                     answers.push(opt.value);
-                    if (opt.price) basePrice = opt.price;
-                    if (opt.mult) multiplier = opt.mult;
-                    if (opt.add) extra = opt.add;
-                    stepIndex++;
+                    if (opt.flow) {
+                        scenario = scenarios[opt.flow];
+                        queue = scenario.steps.slice();
+                        basePrice = opt.price || scenario.base;
+                        var sub = document.querySelector('.demo-chat-sub');
+                        if (sub) sub.textContent = 'демо · ' + scenario.label;
+                    } else {
+                        if (opt.mult) multiplier = opt.mult;
+                        if (opt.add) extra += opt.add;
+                    }
                     nextStep();
                 });
                 options.appendChild(b);
@@ -307,8 +366,14 @@
         function finish() {
             var price = Math.round((basePrice * multiplier + extra) / 5000) * 5000;
             var formatted = new Intl.NumberFormat('ru-RU').format(price);
-            typeBot('Готово! Задача: ' + answers[0] + ', ' + answers[1] + ', заявки ' + answers[2] + '. Ориентировочная вилка — от ' + formatted + ' ₽. Точную смету фиксируем после бесплатной диагностики.', function () {
-                result.innerHTML = '<strong>Ориентир: от ' + formatted + ' ₽.</strong> Это не коммерческое предложение. Точная цена зависит от сценариев, интеграций и дизайна.';
+            var weeks = scenario ? scenario.weeks : 2;
+            if (multiplier >= 1.4) weeks += 1;
+            if (extra >= 25000) weeks += 1;
+            var task = answers[0] || 'проект';
+            task = task.charAt(0).toUpperCase() + task.slice(1);
+            var details = answers.slice(1).join(', ');
+            typeBot('Готово! ' + task + (details ? ' — ' + details : '') + '. Ориентир — от ' + formatted + ' ₽, срок — от ' + weeks + ' нед. Точную смету фиксируем после бесплатной диагностики.', function () {
+                result.innerHTML = '<strong>Ориентир: от ' + formatted + ' ₽ · от ' + weeks + ' нед.</strong> Это не коммерческое предложение. Точная цена зависит от сценариев, интеграций и дизайна.';
                 try {
                     if (window.ym && window.BC_CONFIG && window.BC_CONFIG.metrikaId) {
                         window.ym(window.BC_CONFIG.metrikaId, 'reachGoal', 'demo_bot_done');
@@ -332,7 +397,7 @@
 
         function nextStep() {
             result.innerHTML = '';
-            var step = steps[stepIndex];
+            var step = queue.shift();
             if (!step) { finish(); return; }
             typeBot(step.bot, function () { renderOptions(step); });
         }
@@ -342,11 +407,14 @@
             options.innerHTML = '';
             result.innerHTML = '';
             answers = [];
-            stepIndex = 0;
+            queue = [firstStep];
             busy = false;
+            scenario = null;
             basePrice = 0;
             multiplier = 1;
             extra = 0;
+            var sub = document.querySelector('.demo-chat-sub');
+            if (sub) sub.textContent = 'демо · синтетические данные';
             nextStep();
         }
 
