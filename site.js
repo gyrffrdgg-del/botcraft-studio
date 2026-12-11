@@ -11,6 +11,7 @@
 (function () {
   'use strict';
 
+  window.BC_SITE_JS_VERSION = '2026-12-11b';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -375,6 +376,19 @@
     document.body.appendChild(sticky);
     document.body.classList.add('bc-sticky-on');
     applyContacts();
+  }
+
+  /* ---------- CTA «Прислать задачу» ---------- */
+  var challengeCta = document.querySelector('[data-challenge-cta]');
+  if (challengeCta) {
+    challengeCta.addEventListener('click', function () {
+      var textarea = document.getElementById('commentInput');
+      if (!textarea) return;
+      if (!textarea.value.trim()) {
+        textarea.value = 'Задача, от которой отказались: ';
+      }
+      setTimeout(function () { textarea.focus({ preventScroll: true }); }, 400);
+    });
   }
 
   applyContacts();
