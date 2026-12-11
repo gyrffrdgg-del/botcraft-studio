@@ -491,11 +491,19 @@ var tgChat=String(cfg.hiringTelegramChatId||'').trim();
 var useTelegram=!endpoint&&!useWeb3Forms&&!!tgToken&&!!tgChat;
 if(!endpoint&&!useTelegram)throw new Error('Endpoint не настроен');
 var payload={
+type:'career',
 name:name,
 position:document.getElementById('careerPosition').value.trim(),
 message:document.getElementById('careerMessage').value.trim(),
-contact:contact
+contact:contact,
+page:location.href,
+referrer:document.referrer,
+source:'site'
 };
+['utm_source','utm_medium','utm_campaign','utm_content','utm_term','yclid'].forEach(function(key){
+var value=new URLSearchParams(location.search).get(key);
+if(value)payload[key]=value;
+});
 var result;
 if(useTelegram){
 var text='💼 Отклик на вакансию с сайта\nИмя: '+name+'\nПозиция: '+(payload.position||'не указана')+'\nО себе: '+(payload.message||'—')+'\nКонтакт: '+contact;
