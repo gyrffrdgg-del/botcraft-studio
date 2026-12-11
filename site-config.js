@@ -11,21 +11,21 @@ window.BC_CONFIG = {
   hiringTelegram: "https://t.me/BotCraftStudioOfferBot",
   max: "",                         // ссылка на MAX-бота, если есть
 
-  // Вариант 1: свой приёмник (Cloudflare Worker или другой сервис).
-  // URL должен принимать POST JSON и отвечать {ok:true}.
-  leadEndpoint: "",
-  careerEndpoint: "",
+  // Вариант 1: свой приёмник (Cloudflare Worker).
+  // URL принимает POST JSON и отвечает {ok:true}.
+  leadEndpoint: "https://botcraft-leads.gyrffrdgg.workers.dev/",
+  careerEndpoint: "https://botcraft-leads.gyrffrdgg.workers.dev/",
 
   // Вариант 2: Web3Forms — заявки приходят на e-mail, сервер не нужен.
   // Получите ключ на web3forms.com и вставьте сюда.
   web3formsKey: "",
 
-  // Вариант 3: прямая отправка в Telegram без сервера.
-  // Заявки уходят в личный чат владельца через Bot API.
-  telegramBotToken: "8910800113:AAEnBwszYk4YSngwejqDATaTS_mvlEYnKQw",
-  telegramChatId: "5551929342",
-  hiringTelegramBotToken: "8765159997:AAHTUGQ0N1p0S4PuvFQYgW2YlJOyvUNTANs",
-  hiringTelegramChatId: "5551929342",
+  // Вариант 3: прямая отправка в Telegram без сервера (резерв).
+  // Токены намеренно убраны из клиентского кода: заявки идут через Worker.
+  telegramBotToken: "",
+  telegramChatId: "",
+  hiringTelegramBotToken: "",
+  hiringTelegramChatId: "",
 
   metrikaId: 111198502
 };
