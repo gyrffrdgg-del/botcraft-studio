@@ -309,6 +309,11 @@
             var formatted = new Intl.NumberFormat('ru-RU').format(price);
             typeBot('Готово! Задача: ' + answers[0] + ', ' + answers[1] + ', заявки ' + answers[2] + '. Ориентировочная вилка — от ' + formatted + ' ₽. Точную смету фиксируем после бесплатной диагностики.', function () {
                 result.innerHTML = '<strong>Ориентир: от ' + formatted + ' ₽.</strong> Это не коммерческое предложение. Точная цена зависит от сценариев, интеграций и дизайна.';
+                try {
+                    if (window.ym && window.BC_CONFIG && window.BC_CONFIG.metrikaId) {
+                        window.ym(window.BC_CONFIG.metrikaId, 'reachGoal', 'demo_bot_done');
+                    }
+                } catch (e) {}
                 options.innerHTML = '';
                 var lead = document.createElement('a');
                 lead.href = 'index.html#lead';
