@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-11c';
+  window.BC_SITE_JS_VERSION = '2026-12-11d';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -390,6 +390,279 @@
       setTimeout(function () { textarea.focus({ preventScroll: true }); }, 400);
     });
   }
+
+  /* ---------- Быстрый бриф ---------- */
+  (function initBrief() {
+    if (document.getElementById('bcBriefTab')) return;
+    if (/thank-you\.html$/i.test(location.pathname)) return;
+
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'bc-brief-tab';
+    tab.id = 'bcBriefTab';
+    tab.textContent = '⚡ Быстрый бриф · 20 сек';
+    document.body.appendChild(tab);
+
+    var groupsHTML = [
+      { key: 'task', label: '1 · Что нужно', options: ['Сайт', 'Telegram-бот', 'CRM', 'AI', 'Реклама', 'Другое'] },
+      { key: 'budget', label: '2 · Бюджет', options: ['до 100 тыс', '100–300 тыс', '300 тыс +', 'Пока не знаю'] },
+      { key: 'deadline', label: '3 · Срок', options: ['Срочно', '1–2 месяца', 'Планово'] }
+    ].map(function (group) {
+      return '<div class="bc-brief-group">' +
+        '<span class="bc-brief-label">' + group.label + '</span>' +
+        '<div class="bc-brief-chips">' +
+        group.options.map(function (option) {
+          return '<button type="button" class="bc-brief-chip" data-key="' + group.key + '" data-value="' + option + '" aria-pressed="false">' + option + '</button>';
+        }).join('') +
+        '</div></div>';
+    }).join('');
+
+    var root = document.createElement('div');
+    root.className = 'bc-brief';
+    root.id = 'bcBrief';
+    root.hidden = true;
+    root.innerHTML =
+      '<div class="bc-brief-backdrop" data-brief-close></div>' +
+      '<div class="bc-brief-dialog" role="dialog" aria-modal="true" aria-labelledby="bcBriefTitle" tabindex="-1">' +
+        '<button type="button" class="bc-brief-x" data-brief-close aria-label="Закрыть">×</button>' +
+        '<div id="bcBriefForm">' +
+          '<span class="bc-brief-eyebrow">Быстрый бриф</span>' +
+          '<h2 id="bcBriefTitle">20 секунд — и мы в курсе</h2>' +
+          '<p class="bc-brief-about">Три тапа вместо анкеты. Телефон не обязателен — можно Telegram или e-mail.</p>' +
+          '<div class="bc-brief-live" aria-live="polite"><span class="bc-brief-prompt">&gt;</span><span id="bcBriefSummary">выбери, что нужно</span><span class="bc-brief-caret" aria-hidden="true"></span></div>' +
+          groupsHTML +
+          '<div class="bc-brief-group">' +
+            '<label class="bc-brief-label" for="bcBriefContact">4 · Как связаться</label>' +
+            '<input class="bc-brief-input" id="bcBriefContact" type="text" placeholder="Телефон, @telegram или e-mail" autocomplete="tel">' +
+          '</div>' +
+          '<label class="bc-brief-consent"><input type="checkbox" id="bcBriefConsent"><span>Согласен на обработку данных по <a href="privacy.html" target="_blank" rel="noopener">политике</a></span></label>' +
+          '<input type="text" name="company" class="bc-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+          '<div class="bc-brief-actions"><button type="button" class="btn-primary" id="bcBriefSend">Отправить бриф</button><a class="bc-brief-tg" id="bcBriefTg" href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener">Сразу в Telegram →</a></div>' +
+          '<p class="bc-brief-status" id="bcBriefStatus" role="status" aria-live="polite"></p>' +
+        '</div>' +
+        '<div id="bcBriefDone" class="bc-brief-done" hidden>' +
+          '<span class="bc-brief-check" aria-hidden="true">✓</span>' +
+          '<h2>Бриф улетел</h2>' +
+          '<p>Ответим в течение рабочего дня. Если срочно — напиши в Telegram, там быстрее.</p>' +
+          '<div class="bc-brief-done-line" id="bcBriefDoneLine"></div>' +
+          '<div class="bc-brief-done-actions"><button type="button" class="btn-secondary" id="bcBriefCopy">Скопировать бриф</button><a class="btn-primary" id="bcBriefDoneTg" href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener">Открыть Telegram</a></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+
+    var dialog = root.querySelector('.bc-brief-dialog');
+    var formView = root.querySelector('#bcBriefForm');
+    var doneView = root.querySelector('#bcBriefDone');
+    var summary = root.querySelector('#bcBriefSummary');
+    var contact = root.querySelector('#bcBriefContact');
+    var consent = root.querySelector('#bcBriefConsent');
+    var hp = root.querySelector('input[name="company"]');
+    var statusEl = root.querySelector('#bcBriefStatus');
+    var sendBtn = root.querySelector('#bcBriefSend');
+    var doneLine = root.querySelector('#bcBriefDoneLine');
+    var tg = root.querySelector('#bcBriefTg');
+    var doneTg = root.querySelector('#bcBriefDoneTg');
+    var tgHref = cfg.telegram || 'https://t.me/Bot_Craft_StudioBot';
+    tg.href = tgHref;
+    doneTg.href = tgHref;
+
+    var state = { task: '', budget: '', deadline: '' };
+    var lastFocus = null;
+
+    function setStatus(text, type) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'bc-brief-status' + (type ? ' ' + type : '');
+    }
+
+    function updateSummary() {
+      var parts = [];
+      if (state.task) parts.push(state.task.toLowerCase());
+      if (state.budget) parts.push(state.budget);
+      if (state.deadline) parts.push(state.deadline.toLowerCase());
+      var raw = (contact.value || '').trim();
+      if (raw) parts.push(raw);
+      summary.textContent = parts.length ? parts.join(' · ') : 'выбери, что нужно';
+    }
+
+    function reset() {
+      state = { task: '', budget: '', deadline: '' };
+      root.querySelectorAll('.bc-brief-chip').forEach(function (chip) {
+        chip.setAttribute('aria-pressed', 'false');
+      });
+      contact.value = '';
+      consent.checked = false;
+      hp.value = '';
+      setStatus('');
+      formView.hidden = false;
+      doneView.hidden = true;
+      updateSummary();
+    }
+
+    function open() {
+      lastFocus = document.activeElement;
+      reset();
+      root.hidden = false;
+      document.body.classList.add('bc-brief-open');
+      setTimeout(function () {
+        var first = root.querySelector('.bc-brief-chip');
+        if (first) first.focus();
+      }, 30);
+    }
+
+    function close() {
+      root.hidden = true;
+      document.body.classList.remove('bc-brief-open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    function detect(raw) {
+      var value = (raw || '').trim();
+      var digits = value.replace(/\D/g, '');
+      if (digits.length >= 10) return { ok: true, phone: value, contact: '' };
+      if (/^@[A-Za-z0-9_]{4,32}$/.test(value)) return { ok: true, phone: '', contact: value };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return { ok: true, phone: '', contact: value };
+      return { ok: false };
+    }
+
+    tab.addEventListener('click', open);
+
+    document.querySelectorAll('[data-brief-open]').forEach(function (el) {
+      el.addEventListener('click', function (event) {
+        event.preventDefault();
+        open();
+      });
+    });
+
+    root.addEventListener('click', function (event) {
+      if (event.target.closest('[data-brief-close]')) {
+        close();
+        return;
+      }
+      var chip = event.target.closest('.bc-brief-chip');
+      if (!chip) return;
+      var key = chip.getAttribute('data-key');
+      var value = chip.getAttribute('data-value');
+      state[key] = state[key] === value ? '' : value;
+      root.querySelectorAll('.bc-brief-chip[data-key="' + key + '"]').forEach(function (item) {
+        item.setAttribute('aria-pressed', String(!!state[key] && item.getAttribute('data-value') === state[key]));
+      });
+      updateSummary();
+    });
+
+    contact.addEventListener('input', updateSummary);
+
+    sendBtn.addEventListener('click', function () {
+      if (hp.value) return;
+      if (!state.task) {
+        setStatus('Первый тап: выбери, что нужно.', 'error');
+        return;
+      }
+      var target = detect(contact.value);
+      if (!target.ok) {
+        setStatus('Укажи телефон, @telegram или e-mail — чтобы было куда ответить.', 'error');
+        contact.focus();
+        return;
+      }
+      if (!consent.checked) {
+        setStatus('Нужно согласие на обработку данных.', 'error');
+        consent.focus();
+        return;
+      }
+      if (!cfg.leadEndpoint) {
+        setStatus('Бриф временно недоступен. Напиши в Telegram — ответим быстрее.', 'error');
+        return;
+      }
+
+      var brief = ['Задача: ' + state.task];
+      if (state.budget) brief.push('Бюджет: ' + state.budget);
+      if (state.deadline) brief.push('Срок: ' + state.deadline);
+
+      var payload = {
+        type: 'site',
+        source: 'quick-brief',
+        name: 'Быстрый бриф',
+        phone: target.phone,
+        contact: target.contact,
+        comment: brief.join('; '),
+        page: location.href,
+        referrer: document.referrer,
+        consent: true
+      };
+      UTM_KEYS.forEach(function (key) { payload[key] = utm[key] || ''; });
+
+      var controller = window.AbortController ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+      var label = sendBtn.textContent;
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Отправляем…';
+      setStatus('');
+
+      fetch(cfg.leadEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            if (!response.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + response.status));
+            return data;
+          });
+        })
+        .then(function () {
+          if (timer) clearTimeout(timer);
+          track('lead', { form: 'quick-brief' });
+          doneLine.textContent = [state.task, state.budget, state.deadline].filter(Boolean).join(' · ') + ' · ' + contact.value.trim();
+          formView.hidden = true;
+          doneView.hidden = false;
+          sendBtn.disabled = false;
+          sendBtn.textContent = label;
+        })
+        .catch(function () {
+          if (timer) clearTimeout(timer);
+          track('lead_error');
+          setStatus('Не улетело. Напиши в Telegram — там ответим быстрее.', 'error');
+          sendBtn.disabled = false;
+          sendBtn.textContent = label;
+        });
+    });
+
+    root.querySelector('#bcBriefCopy').addEventListener('click', function () {
+      var text = 'Бриф для BotCraft Studio\n' +
+        [state.task, state.budget, state.deadline].filter(Boolean).join(' · ') +
+        '\nКонтакт: ' + contact.value.trim();
+      var button = this;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          button.textContent = 'Скопировано';
+          setTimeout(function () { button.textContent = 'Скопировать бриф'; }, 2000);
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (root.hidden) return;
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      var focusable = dialog.querySelectorAll('button, a[href], input:not([type="hidden"]), [tabindex]:not([tabindex="-1"])');
+      var list = Array.prototype.filter.call(focusable, function (item) {
+        return !item.disabled && item.offsetParent !== null;
+      });
+      if (!list.length) return;
+      var first = list[0];
+      var last = list[list.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  })();
 
   /* ---------- Передача результата демо в форму ---------- */
   (function initDemoHandoff() {
