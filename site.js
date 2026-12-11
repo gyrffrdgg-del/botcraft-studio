@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-11b';
+  window.BC_SITE_JS_VERSION = '2026-12-11c';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -390,6 +390,19 @@
       setTimeout(function () { textarea.focus({ preventScroll: true }); }, 400);
     });
   }
+
+  /* ---------- Передача результата демо в форму ---------- */
+  (function initDemoHandoff() {
+    if (location.search.indexOf('demo=1') === -1) return;
+    var summary = null;
+    try {
+      summary = sessionStorage.getItem('bc_demo_summary');
+      sessionStorage.removeItem('bc_demo_summary');
+    } catch (e) {}
+    var textarea = document.getElementById('commentInput');
+    if (summary && textarea && !textarea.value.trim()) textarea.value = summary;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  })();
 
   applyContacts();
   initSticky();
