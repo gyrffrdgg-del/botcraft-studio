@@ -1107,6 +1107,13 @@
   50% { box-shadow: 0 0 24px 2px rgba(201, 168, 124, 0.18); }
 }
 
+button.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .bc-brief-inline {
   display: inline-block;
   margin-top: 14px;
