@@ -1227,6 +1227,15 @@
 
 .bc-brief-prompt { color: var(--accent); }
 
+.bc-brief-estimate {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: -10px 0 20px 2px;
+}
+
 .bc-brief-caret {
   display: inline-block;
   width: 7px;
@@ -1384,6 +1393,36 @@
   padding: 10px 14px;
   margin: 14px 0 4px;
   overflow-wrap: anywhere;
+}
+
+.bc-brief-next {
+  list-style: none;
+  counter-reset: bc-next;
+  margin: 16px 0 6px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.bc-brief-next li {
+  counter-increment: bc-next;
+  display: flex;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.bc-brief-next li::before {
+  content: "0" counter(bc-next);
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  opacity: 0.75;
+  padding-top: 1px;
 }
 
 .bc-brief-done-actions {

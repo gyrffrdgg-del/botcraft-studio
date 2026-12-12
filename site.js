@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-12a';
+  window.BC_SITE_JS_VERSION = '2026-12-12b';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -430,6 +430,7 @@
           '<h2 id="bcBriefTitle">20 секунд — и мы в курсе</h2>' +
           '<p class="bc-brief-about">Три тапа вместо анкеты. Телефон не обязателен — можно Telegram или e-mail.</p>' +
           '<div class="bc-brief-live" aria-live="polite"><span class="bc-brief-prompt">&gt;</span><span id="bcBriefSummary">выбери, что нужно</span><span class="bc-brief-caret" aria-hidden="true"></span></div>' +
+          '<p class="bc-brief-estimate" id="bcBriefEstimate" hidden></p>' +
           groupsHTML +
           '<div class="bc-brief-group">' +
             '<label class="bc-brief-label" for="bcBriefContact">4 · Как связаться</label>' +
@@ -446,6 +447,7 @@
           '<h2>Бриф улетел</h2>' +
           '<p>Ответим в течение рабочего дня. Если срочно — напиши в Telegram, там быстрее.</p>' +
           '<div class="bc-brief-done-line" id="bcBriefDoneLine"></div>' +
+          '<ol class="bc-brief-next"><li>Ответим по указанному контакту в рабочее время.</li><li>15 минут — уточним задачу и ограничения.</li><li>Пришлём смету и срок, зафиксируем в договоре.</li></ol>' +
           '<div class="bc-brief-done-actions"><button type="button" class="btn-primary" id="bcBriefCopyTg">Скопировать и открыть Telegram</button><button type="button" class="btn-secondary" data-brief-close>Закрыть</button></div>' +
         '</div>' +
       '</div>';
@@ -455,6 +457,7 @@
     var formView = root.querySelector('#bcBriefForm');
     var doneView = root.querySelector('#bcBriefDone');
     var summary = root.querySelector('#bcBriefSummary');
+    var estimate = root.querySelector('#bcBriefEstimate');
     var contact = root.querySelector('#bcBriefContact');
     var consent = root.querySelector('#bcBriefConsent');
     var hp = root.querySelector('input[name="company"]');
@@ -469,6 +472,23 @@
 
     var state = { task: '', budget: '', deadline: '' };
     var lastFocus = null;
+    var ESTIMATES = {
+      'Сайт': 'от 60 000 ₽ · от 2 недель',
+      'Telegram-бот': 'от 90 000 ₽ · от 2 недель',
+      'CRM': 'от 95 000 ₽ · от 3 недель',
+      'AI': 'от 35 000 ₽ · от 1 недели',
+      'Реклама': 'от 30 000 ₽ в месяц',
+      'Другое': 'обсудим на созвоне'
+    };
+
+    function makeRef() {
+      var now = new Date();
+      var stamp = String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+      var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var code = '';
+      for (var i = 0; i < 4; i++) code += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+      return 'BC-' + stamp + '-' + code;
+    }
 
     function setStatus(text, type) {
       statusEl.textContent = text || '';
@@ -506,6 +526,12 @@
       var raw = (contact.value || '').trim();
       if (raw) parts.push(raw);
       summary.textContent = parts.length ? parts.join(' · ') : 'выбери, что нужно';
+      if (state.task) {
+        estimate.textContent = 'Ориентир: ' + (ESTIMATES[state.task] || 'считаем после диагностики');
+        estimate.hidden = false;
+      } else {
+        estimate.hidden = true;
+      }
     }
 
     function reset() {
@@ -601,7 +627,9 @@
         return;
       }
 
-      var brief = ['Задача: ' + state.task];
+      var ref = makeRef();
+      state.ref = ref;
+      var brief = ['Номер: ' + ref, 'Задача: ' + state.task];
       if (state.budget) brief.push('Бюджет: ' + state.budget);
       if (state.deadline) brief.push('Срок: ' + state.deadline);
 
@@ -640,7 +668,7 @@
         .then(function () {
           if (timer) clearTimeout(timer);
           track('lead', { form: 'quick-brief' });
-          doneLine.textContent = [state.task, state.budget, state.deadline].filter(Boolean).join(' · ') + ' · ' + contact.value.trim();
+          doneLine.textContent = ref + ' · ' + [state.task, state.budget, state.deadline].filter(Boolean).join(' · ') + ' · ' + contact.value.trim();
           formView.hidden = true;
           doneView.hidden = false;
           sendBtn.disabled = false;
@@ -675,7 +703,7 @@
     }
 
     copyTg.addEventListener('click', function () {
-      var text = 'Бриф для BotCraft Studio\n' +
+      var text = 'Бриф ' + (state.ref || '') + ' для BotCraft Studio\n' +
         'Задача: ' + state.task +
         (state.budget ? '\nБюджет: ' + state.budget : '') +
         (state.deadline ? '\nСрок: ' + state.deadline : '') +
