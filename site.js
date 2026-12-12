@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-12e';
+  window.BC_SITE_JS_VERSION = '2026-12-12f';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -219,7 +219,7 @@
       var useTelegram = !endpoint && !useWeb3Forms && !!tgToken && !!tgChat;
 
       if (!endpoint && !useTelegram) {
-        showFallback(form, 'Форма временно недоступна. Напишите нам в Telegram — ответим в течение 15 минут.');
+        showFallback(form, 'Форма временно недоступна. Напишите нам в Telegram — ответим в рабочее время.');
         return;
       }
 
@@ -303,7 +303,7 @@
         .then(function () {
           if (timer) clearTimeout(timer);
           track('lead', { form: form.id || 'lead' });
-          setStatus(status, 'Заявка принята. Мы свяжемся с вами в течение 15 минут.', 'success');
+          setStatus(status, 'Заявка принята. Мы свяжемся с вами в рабочее время.', 'success');
           form.reset();
           setTimeout(function () {
             location.href = new URL('thank-you.html', location.href).href;
@@ -312,7 +312,7 @@
         .catch(function () {
           if (timer) clearTimeout(timer);
           track('lead_error');
-          showFallback(form, 'Не удалось отправить заявку. Напишите нам в Telegram — ответим в течение 15 минут.');
+          showFallback(form, 'Не удалось отправить заявку. Напишите нам в Telegram — ответим в рабочее время.');
         })
         .finally(function () {
           if (button) {
