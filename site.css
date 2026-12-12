@@ -1234,6 +1234,12 @@
   text-transform: uppercase;
   color: var(--faint);
   margin: -10px 0 20px 2px;
+  animation: bc-estimate-in 0.28s ease both;
+}
+
+@keyframes bc-estimate-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
 }
 
 .bc-brief-caret {
@@ -1462,5 +1468,5 @@ body.bc-brief-open { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bc-brief-tab, .bc-brief-caret { animation: none; }
+  .bc-brief-tab, .bc-brief-caret, .bc-brief-estimate { animation: none; }
 }

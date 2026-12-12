@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-12b';
+  window.BC_SITE_JS_VERSION = '2026-12-12c';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -430,7 +430,7 @@
           '<h2 id="bcBriefTitle">20 секунд — и мы в курсе</h2>' +
           '<p class="bc-brief-about">Три тапа вместо анкеты. Телефон не обязателен — можно Telegram или e-mail.</p>' +
           '<div class="bc-brief-live" aria-live="polite"><span class="bc-brief-prompt">&gt;</span><span id="bcBriefSummary">выбери, что нужно</span><span class="bc-brief-caret" aria-hidden="true"></span></div>' +
-          '<p class="bc-brief-estimate" id="bcBriefEstimate" hidden></p>' +
+          '<p class="bc-brief-estimate" id="bcBriefEstimate" aria-live="polite" hidden></p>' +
           groupsHTML +
           '<div class="bc-brief-group">' +
             '<label class="bc-brief-label" for="bcBriefContact">4 · Как связаться</label>' +
@@ -603,6 +603,13 @@
     contact.addEventListener('input', function () {
       updateSummary();
       updateHint();
+    });
+
+    contact.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        sendBtn.click();
+      }
     });
 
     sendBtn.addEventListener('click', function () {
