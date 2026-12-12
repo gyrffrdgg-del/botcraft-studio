@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-11d';
+  window.BC_SITE_JS_VERSION = '2026-12-12a';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -256,7 +256,7 @@
       var request;
       if (useTelegram) {
         var lines = [
-          '🌐 Новая заявка с сайта',
+          'Новая заявка с сайта',
           'Имя: ' + payload.name,
           'Телефон: ' + payload.phone
         ];
@@ -372,7 +372,7 @@
     sticky.className = 'bc-sticky';
     sticky.innerHTML =
       '<a href="' + leadHref + '" class="bc-sticky-primary">Обсудить проект</a>' +
-      (cfg.telegram ? '<a href="' + cfg.telegram + '" class="bc-sticky-secondary" target="_blank" rel="noopener" data-contact-telegram>Telegram</a>' : '');
+      '<button type="button" class="bc-sticky-secondary" data-brief-open>Бриф 20 сек</button>';
     document.body.appendChild(sticky);
     document.body.classList.add('bc-sticky-on');
     applyContacts();
@@ -400,7 +400,7 @@
     tab.type = 'button';
     tab.className = 'bc-brief-tab';
     tab.id = 'bcBriefTab';
-    tab.textContent = '⚡ Быстрый бриф · 20 сек';
+    tab.textContent = 'Бриф за 20 сек — без звонка';
     document.body.appendChild(tab);
 
     var groupsHTML = [
@@ -434,6 +434,7 @@
           '<div class="bc-brief-group">' +
             '<label class="bc-brief-label" for="bcBriefContact">4 · Как связаться</label>' +
             '<input class="bc-brief-input" id="bcBriefContact" type="text" placeholder="Телефон, @telegram или e-mail" autocomplete="tel">' +
+            '<p class="bc-brief-hint" id="bcBriefHint">Можно без телефона: хватит @telegram или e-mail.</p>' +
           '</div>' +
           '<label class="bc-brief-consent"><input type="checkbox" id="bcBriefConsent"><span>Согласен на обработку данных по <a href="privacy.html" target="_blank" rel="noopener">политике</a></span></label>' +
           '<input type="text" name="company" class="bc-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -441,11 +442,11 @@
           '<p class="bc-brief-status" id="bcBriefStatus" role="status" aria-live="polite"></p>' +
         '</div>' +
         '<div id="bcBriefDone" class="bc-brief-done" hidden>' +
-          '<span class="bc-brief-check" aria-hidden="true">✓</span>' +
+          '<span class="bc-brief-check" aria-hidden="true">OK</span>' +
           '<h2>Бриф улетел</h2>' +
           '<p>Ответим в течение рабочего дня. Если срочно — напиши в Telegram, там быстрее.</p>' +
           '<div class="bc-brief-done-line" id="bcBriefDoneLine"></div>' +
-          '<div class="bc-brief-done-actions"><button type="button" class="btn-secondary" id="bcBriefCopy">Скопировать бриф</button><a class="btn-primary" id="bcBriefDoneTg" href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener">Открыть Telegram</a></div>' +
+          '<div class="bc-brief-done-actions"><button type="button" class="btn-primary" id="bcBriefCopyTg">Скопировать и открыть Telegram</button><button type="button" class="btn-secondary" data-brief-close>Закрыть</button></div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(root);
@@ -460,11 +461,11 @@
     var statusEl = root.querySelector('#bcBriefStatus');
     var sendBtn = root.querySelector('#bcBriefSend');
     var doneLine = root.querySelector('#bcBriefDoneLine');
+    var hint = root.querySelector('#bcBriefHint');
+    var copyTg = root.querySelector('#bcBriefCopyTg');
     var tg = root.querySelector('#bcBriefTg');
-    var doneTg = root.querySelector('#bcBriefDoneTg');
     var tgHref = cfg.telegram || 'https://t.me/Bot_Craft_StudioBot';
     tg.href = tgHref;
-    doneTg.href = tgHref;
 
     var state = { task: '', budget: '', deadline: '' };
     var lastFocus = null;
@@ -472,6 +473,29 @@
     function setStatus(text, type) {
       statusEl.textContent = text || '';
       statusEl.className = 'bc-brief-status' + (type ? ' ' + type : '');
+    }
+
+    function updateHint() {
+      var raw = (contact.value || '').trim();
+      var target = detect(raw);
+      if (!raw) {
+        hint.textContent = 'Можно без телефона: хватит @telegram или e-mail.';
+        hint.className = 'bc-brief-hint';
+        return;
+      }
+      if (!target.ok) {
+        hint.textContent = 'Похоже на опечатку: нужен телефон, @telegram или e-mail.';
+        hint.className = 'bc-brief-hint error';
+        return;
+      }
+      if (target.phone) {
+        hint.textContent = 'Перезвоним один раз, без настойчивых звонков.';
+      } else if (target.contact.charAt(0) === '@') {
+        hint.textContent = 'Ответим в Telegram — это самый быстрый канал.';
+      } else {
+        hint.textContent = 'Ответим на e-mail в течение рабочего дня.';
+      }
+      hint.className = 'bc-brief-hint ok';
     }
 
     function updateSummary() {
@@ -496,6 +520,7 @@
       formView.hidden = false;
       doneView.hidden = true;
       updateSummary();
+      updateHint();
     }
 
     function open() {
@@ -526,11 +551,11 @@
 
     tab.addEventListener('click', open);
 
-    document.querySelectorAll('[data-brief-open]').forEach(function (el) {
-      el.addEventListener('click', function (event) {
-        event.preventDefault();
-        open();
-      });
+    document.addEventListener('click', function (event) {
+      var trigger = event.target.closest('[data-brief-open]');
+      if (!trigger) return;
+      event.preventDefault();
+      open();
     });
 
     root.addEventListener('click', function (event) {
@@ -549,7 +574,10 @@
       updateSummary();
     });
 
-    contact.addEventListener('input', updateSummary);
+    contact.addEventListener('input', function () {
+      updateSummary();
+      updateHint();
+    });
 
     sendBtn.addEventListener('click', function () {
       if (hp.value) return;
@@ -627,18 +655,43 @@
         });
     });
 
-    root.querySelector('#bcBriefCopy').addEventListener('click', function () {
+    function copyText(text) {
+      function legacyCopy() {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(area);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(legacyCopy);
+      }
+      legacyCopy();
+      return Promise.resolve();
+    }
+
+    copyTg.addEventListener('click', function () {
       var text = 'Бриф для BotCraft Studio\n' +
-        [state.task, state.budget, state.deadline].filter(Boolean).join(' · ') +
+        'Задача: ' + state.task +
+        (state.budget ? '\nБюджет: ' + state.budget : '') +
+        (state.deadline ? '\nСрок: ' + state.deadline : '') +
         '\nКонтакт: ' + contact.value.trim();
       var button = this;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          button.textContent = 'Скопировано';
-          setTimeout(function () { button.textContent = 'Скопировать бриф'; }, 2000);
-        });
-      }
+      track('telegram_click');
+      window.open(tgHref, '_blank', 'noopener');
+      copyText(text).then(function () {
+        button.textContent = 'Скопировано — вставь в чат';
+        setTimeout(function () { button.textContent = 'Скопировать и открыть Telegram'; }, 2600);
+      });
     });
+
+    if (location.hash === '#brief') {
+      setTimeout(open, 250);
+    }
 
     document.addEventListener('keydown', function (event) {
       if (root.hidden) return;

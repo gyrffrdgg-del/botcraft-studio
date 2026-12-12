@@ -194,7 +194,7 @@ footer{flex-direction:column;align-items:flex-start}
     <meta name="twitter:title" content="Вакансии BotCraft Studio — удалённая работа" />
     <meta name="twitter:description" content="Ищем веб-дизайнеров, разработчиков и копирайтеров. Полная удалёнка, интересные проекты и свобода. Отклик — через бота." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-    <link rel="stylesheet" href="site.css?v=20261211c" />
+    <link rel="stylesheet" href="site.css?v=20261212" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -516,7 +516,7 @@ if(value)payload[key]=value;
 });
 var result;
 if(useTelegram){
-var text='💼 Отклик на вакансию с сайта\nИмя: '+name+'\nПозиция: '+(payload.position||'не указана')+'\nО себе: '+(payload.message||'—')+'\nКонтакт: '+contact;
+var text='[Вакансия] Отклик с сайта\nИмя: '+name+'\nПозиция: '+(payload.position||'не указана')+'\nО себе: '+(payload.message||'—')+'\nКонтакт: '+contact;
 var tgResponse=await fetch('https://api.telegram.org/bot'+tgToken+'/sendMessage',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
@@ -565,7 +565,7 @@ stats.style.transform='translate('+x+'px,'+y+'px)';
 });
 })();
 </script>
-    <script src="site-config.js?v=20261211c"></script>
-    <script src="site.js?v=20261211c"></script>
+    <script src="site-config.js?v=20261212"></script>
+    <script src="site.js?v=20261212"></script>
 </body>
 </html>

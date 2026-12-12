@@ -540,7 +540,8 @@
     backdrop-filter: blur(16px);
   }
 
-  .bc-sticky a {
+  .bc-sticky a,
+  .bc-sticky button {
     flex: 1;
     display: inline-flex;
     align-items: center;
@@ -552,6 +553,9 @@
     letter-spacing: 1px;
     text-transform: uppercase;
     text-align: center;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
   }
 
   .bc-sticky .bc-sticky-primary {
@@ -1350,9 +1354,23 @@
   border: 1px solid var(--line-strong);
   background: rgba(201, 168, 124, 0.1);
   color: var(--accent);
-  font-size: 26px;
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 1.5px;
   margin-bottom: 16px;
 }
+
+.bc-brief-hint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--faint);
+  margin-top: 8px;
+  min-height: 17px;
+}
+
+.bc-brief-hint.ok { color: var(--accent); opacity: 0.85; }
+
+.bc-brief-hint.error { color: #e2907e; opacity: 1; }
 
 .bc-brief-done p { color: var(--muted); font-size: 14.5px; line-height: 1.7; margin-bottom: 8px; }
 
