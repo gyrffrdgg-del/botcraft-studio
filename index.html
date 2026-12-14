@@ -76,7 +76,7 @@ ym(111198502,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",
 .ticket-discount span:last-child{color:var(--signal)}
 .ticket-total{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:6px;padding-top:10px;border-top:1px solid rgba(241,236,227,.22)}
 .ticket-total span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89f90}
-.ticket-total strong{font-family:var(--sans);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.05em;color:var(--paper)}
+.ticket-total strong{font-family:var(--sans);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.05em;color:var(--paper);font-variant-numeric:tabular-nums}
 .ticket-meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-family:var(--mono);font-size:10px;color:#a89f90}
 .ticket-meta b{font-weight:400;color:var(--paper)}
 .ticket-monthly{font-family:var(--mono);font-size:9.5px;line-height:1.45;color:var(--signal);margin-top:6px}
@@ -602,6 +602,20 @@ receiptNo.textContent = saved;
 })();
 
 function money(n){ return n.toLocaleString('ru-RU') + ' ₽'; }
+function countUp(el, to){
+var from = parseInt(el.getAttribute('data-val') || '0', 10);
+if(from === to){ el.textContent = money(to); return; }
+el.setAttribute('data-val', to);
+if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent = money(to); return; }
+var start = performance.now(), dur = 340;
+function tick(now){
+var p = Math.min(1, (now - start) / dur);
+var eased = 1 - Math.pow(1 - p, 3);
+el.textContent = money(Math.round(from + (to - from) * eased));
+if(p < 1) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+}
 function getSelected(){ return options.filter(function(b){ return !!selected[b.dataset.id]; }); }
 function render(){
 var chosen = getSelected();
@@ -618,8 +632,10 @@ var pct = count >= 4 ? 17 : count >= 3 ? 12 : count >= 2 ? 7 : 0;
 var discount = Math.round(sum * pct / 100);
 var final = sum - discount;
 if(count >= 3 && weeks > 0) weeks += 1;
-totalEl.textContent = money(sum);
-finalEl.textContent = money(final);
+totalEl.dataset.val = totalEl.dataset.val || '0';
+finalEl.dataset.val = finalEl.dataset.val || '0';
+countUp(totalEl, sum);
+countUp(finalEl, final);
 if(pct > 0 && discount > 0){
 discountRow.hidden = false;
 discountLabel.textContent = 'Скидка за пакет ' + pct + '%';

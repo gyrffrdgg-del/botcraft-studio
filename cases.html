@@ -190,7 +190,6 @@
 </footer>
 
 <script>
-        (function(){var t=document.getElementById('navToggle'),m=document.getElementById('mobileMenu');t.addEventListener('click',function(){t.classList.toggle('active');m.classList.toggle('open')});m.querySelectorAll('a').forEach(function(l){l.addEventListener('click',function(){t.classList.remove('active');m.classList.remove('open')})})})();
         (function(){var c=document.body.dataset.pageName||'Кейсы';document.querySelectorAll('.nav-links a,.mobile-menu a').forEach(function(a){if(a.textContent.trim()===c)a.classList.add('current')})})();
         (function(){var r=document.querySelectorAll('.reveal');if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){e.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.1});r.forEach(function(e){o.observe(e)})}else{r.forEach(function(e){e.classList.add('visible')})}})();
     </script>

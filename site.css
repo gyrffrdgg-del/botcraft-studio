@@ -255,12 +255,15 @@ em { font-style: normal; }
   gap: 0;
   padding: 88px 24px 32px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
   overflow-y: auto;
 }
 
-.mobile-menu.open { opacity: 1; pointer-events: auto; }
+.mobile-menu.open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+body.nav-open { overflow: hidden; }
 
 .mobile-menu a {
   font-family: var(--sans);

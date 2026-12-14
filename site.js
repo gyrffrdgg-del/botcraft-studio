@@ -781,6 +781,29 @@
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   })();
 
+  /* ---------- Мобильное меню ---------- */
+  (function initNav() {
+    var toggle = document.getElementById('navToggle');
+    var menu = document.getElementById('mobileMenu');
+    if (!toggle || !menu) return;
+    function setOpen(open) {
+      toggle.classList.toggle('active', open);
+      menu.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+      document.body.classList.toggle('nav-open', open);
+    }
+    toggle.addEventListener('click', function () {
+      setOpen(!menu.classList.contains('open'));
+    });
+    menu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () { setOpen(false); });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menu.classList.contains('open')) setOpen(false);
+    });
+  })();
+
   applyContacts();
   initSticky();
 })();
