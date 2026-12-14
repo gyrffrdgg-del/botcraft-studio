@@ -184,6 +184,7 @@
 
     var name = form.querySelector('[name="name"], #nameInput');
     var phone = form.querySelector('[name="phone"], #phoneInput');
+    var contact = form.querySelector('[name="contact"]');
     var consent = form.querySelector('[name="consent"], #consentInput');
     var comment = form.querySelector('[name="comment"]');
     var honeypot = form.querySelector('[name="company"]');
@@ -199,8 +200,17 @@
       if (honeypot && honeypot.value) return;
 
       var digits = phone ? phone.value.replace(/\D/g, '') : '';
-      if (digits.length < 10) {
-        setStatus(status, 'Введите корректный номер телефона', 'error');
+      var contactValue = contact ? contact.value.trim() : '';
+      var hasPhone = digits.length >= 10;
+      var hasContact = contactValue.length >= 3;
+      if (!hasPhone && !hasContact) {
+        setStatus(status, 'Оставьте телефон или Telegram/e-mail', 'error');
+        var focusTarget = contact || phone;
+        if (focusTarget) focusTarget.focus();
+        return;
+      }
+      if (!hasPhone && digits.length > 0) {
+        setStatus(status, 'Проверьте номер телефона или оставьте Telegram/e-mail', 'error');
         if (phone) phone.focus();
         return;
       }
@@ -233,10 +243,12 @@
         name: name && name.value.trim() ? name.value.trim() : 'Аноним',
         phone: phone ? phone.value : digits,
         phone_raw: phone ? phone.value : '',
+        contact: contactValue,
         comment: comment ? comment.value.trim() : '',
         page: location.href,
         referrer: document.referrer,
         consent: true,
+        type: 'site',
         source: 'site'
       };
       UTM_KEYS.forEach(function (key) {
@@ -257,9 +269,10 @@
       if (useTelegram) {
         var lines = [
           'Новая заявка с сайта',
-          'Имя: ' + payload.name,
-          'Телефон: ' + payload.phone
+          'Имя: ' + payload.name
         ];
+        if (payload.phone) lines.push('Телефон: ' + payload.phone);
+        if (payload.contact) lines.push('Контакт: ' + payload.contact);
         if (payload.comment) lines.push('Задача: ' + payload.comment);
         if (payload.page) lines.push('Страница: ' + payload.page);
         ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'].forEach(function (key) {
@@ -333,7 +346,10 @@
     if (!form) return;
     var name = form.querySelector('[name="name"], #nameInput');
     var phone = form.querySelector('[name="phone"], #phoneInput');
-    var text = 'Заявка с сайта botcraftstudio.ru\nИмя: ' + (name ? name.value : '') + '\nТелефон: ' + (phone ? phone.value : '');
+    var contact = form.querySelector('[name="contact"]');
+    var text = 'Заявка с сайта botcraftstudio.ru\nИмя: ' + (name ? name.value : '');
+    if (phone && phone.value) text += '\nТелефон: ' + phone.value;
+    if (contact && contact.value) text += '\nКонтакт: ' + contact.value;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         button.textContent = 'Скопировано';
@@ -356,7 +372,7 @@
     }
   }, true);
 
-  /* ---------- Калькулятор ---------- */
+  /* ---------- Смета ---------- */
   document.addEventListener('bc:calculator-done', function () {
     track('calculator_done');
   });
@@ -447,7 +463,7 @@
           '<h2>Бриф улетел</h2>' +
           '<p>Ответим в течение рабочего дня. Если срочно — напиши в Telegram, там быстрее.</p>' +
           '<div class="bc-brief-done-line" id="bcBriefDoneLine"></div>' +
-          '<ol class="bc-brief-next"><li>Ответим по указанному контакту в рабочее время.</li><li>15 минут — уточним задачу и ограничения.</li><li>Пришлём смету и срок, зафиксируем в договоре.</li></ol>' +
+          '<ol class="bc-brief-next"><li>Ответим по указанному контакту в рабочее время.</li><li>Короткий созвон: уточним задачу и ограничения.</li><li>Пришлём смету и срок, зафиксируем в договоре.</li></ol>' +
           '<div class="bc-brief-done-actions"><button type="button" class="btn-primary" id="bcBriefCopyTg">Скопировать и открыть Telegram</button><button type="button" class="btn-secondary" data-brief-close>Закрыть</button></div>' +
         '</div>' +
       '</div>';
