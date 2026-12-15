@@ -422,7 +422,7 @@ body{cursor:auto}
 <meta name="twitter:title" content="Сайты, Telegram-боты и CRM под ключ — BotCraft Studio" />
 <meta name="twitter:description" content="Разрабатываем сайты, Telegram-ботов и автоматизацию для бизнеса: заявки, CRM, нейросети, оплата. Бесплатная диагностика и фиксированная цена в договоре." />
 <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-<link rel="stylesheet" href="site.css?v=20261212f" />
+<link rel="stylesheet" href="site.css?v=20261215a" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1039,8 +1039,8 @@ body{cursor:auto}
 <input type="text" id="nameInput" name="name" placeholder="Как к вам обращаться" autocomplete="given-name">
 </div>
 <div class="bc-field">
-<label for="phoneInput" class="bc-label">Телефон <span aria-hidden="true">*</span></label>
-<input type="tel" id="phoneInput" name="phone" placeholder="+7 (___) ___-__-__" required autocomplete="tel" inputmode="numeric" aria-required="true">
+<label for="phoneInput" class="bc-label">Телефон или Telegram/e-mail <span aria-hidden="true">*</span></label>
+<input type="text" id="phoneInput" name="phone" placeholder="+7 (___) ___-__-__, @telegram или e-mail" autocomplete="tel" aria-required="true">
 </div>
 <div class="bc-field">
 <label for="commentInput" class="bc-label">Задача</label>
@@ -1240,21 +1240,6 @@ last = cur;
 }, {passive:true});
 })();
 
-(function(){
-var t = document.getElementById('navToggle');
-var m = document.getElementById('mobileMenu');
-if(!t || !m) return;
-t.addEventListener('click', function(){
-m.classList.toggle('open');
-t.classList.toggle('active');
-});
-m.querySelectorAll('a').forEach(function(a){
-a.addEventListener('click', function(){
-m.classList.remove('open');
-t.classList.remove('active');
-});
-});
-})();
 
 (function(){
 var els = document.querySelectorAll('.reveal');
@@ -1461,6 +1446,6 @@ document.head.appendChild(s);
 })();
 </script>
 <script src="site-config.js?v=20261212f"></script>
-<script src="site.js?v=20261212f"></script>
+<script src="site.js?v=20261215a"></script>
 </body>
 </html>

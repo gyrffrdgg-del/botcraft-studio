@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-12f';
+  window.BC_SITE_JS_VERSION = '2026-12-15a';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -147,6 +147,8 @@
     if (!input || input.dataset.bcMask) return;
     input.dataset.bcMask = '1';
     input.addEventListener('input', function () {
+      var raw = this.value.trim();
+      if (/@/.test(raw) || (/[A-Za-z]/.test(raw) && !/^\+?\d/.test(raw))) return;
       var digits = this.value.replace(/\D/g, '');
       if (!digits) {
         this.value = '';
@@ -171,6 +173,15 @@
     if (type) status.className += ' ' + type;
   }
 
+  function detectContactValue(value) {
+    var raw = String(value || '').trim();
+    var digits = raw.replace(/\D/g, '');
+    if (digits.length >= 10) return { ok: true, phone: raw, contact: '' };
+    if (/^@[A-Za-z0-9_]{4,32}$/.test(raw)) return { ok: true, phone: '', contact: raw };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)) return { ok: true, phone: '', contact: raw };
+    return { ok: false, phone: '', contact: '' };
+  }
+
   function showFallback(form, message) {
     var status = form.querySelector('.bc-status, .form-status, #formStatus');
     setStatus(status, message, 'error');
@@ -184,6 +195,7 @@
 
     var name = form.querySelector('[name="name"], #nameInput');
     var phone = form.querySelector('[name="phone"], #phoneInput');
+    var contact = form.querySelector('[name="contact"]');
     var consent = form.querySelector('[name="consent"], #consentInput');
     var comment = form.querySelector('[name="comment"]');
     var honeypot = form.querySelector('[name="company"]');
@@ -198,9 +210,19 @@
 
       if (honeypot && honeypot.value) return;
 
-      var digits = phone ? phone.value.replace(/\D/g, '') : '';
-      if (digits.length < 10) {
-        setStatus(status, 'Введите корректный номер телефона', 'error');
+      var phoneValue = phone ? phone.value.trim() : '';
+      var extraContact = contact ? contact.value.trim() : '';
+      var detected = phoneValue ? detectContactValue(phoneValue) : { ok: true, phone: '', contact: '' };
+      var phoneOut = detected.phone;
+      var contactOut = detected.contact || extraContact;
+
+      if (!phoneOut && !contactOut) {
+        setStatus(status, 'Оставьте телефон, @telegram или e-mail', 'error');
+        if (phone) phone.focus();
+        return;
+      }
+      if (phoneValue && !detected.ok && !extraContact) {
+        setStatus(status, 'Проверьте номер или укажите @telegram/e-mail', 'error');
         if (phone) phone.focus();
         return;
       }
@@ -230,14 +252,16 @@
       setStatus(status, '', '');
 
       var payload = {
+        type: 'site',
+        source: 'site',
         name: name && name.value.trim() ? name.value.trim() : 'Аноним',
-        phone: phone ? phone.value : digits,
-        phone_raw: phone ? phone.value : '',
+        phone: phoneOut,
+        phone_raw: phoneOut,
+        contact: contactOut,
         comment: comment ? comment.value.trim() : '',
         page: location.href,
         referrer: document.referrer,
-        consent: true,
-        source: 'site'
+        consent: true
       };
       UTM_KEYS.forEach(function (key) {
         payload[key] = utm[key] || '';
@@ -257,9 +281,10 @@
       if (useTelegram) {
         var lines = [
           'Новая заявка с сайта',
-          'Имя: ' + payload.name,
-          'Телефон: ' + payload.phone
+          'Имя: ' + payload.name
         ];
+        if (payload.phone) lines.push('Телефон: ' + payload.phone);
+        if (payload.contact) lines.push('Контакт: ' + payload.contact);
         if (payload.comment) lines.push('Задача: ' + payload.comment);
         if (payload.page) lines.push('Страница: ' + payload.page);
         ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'].forEach(function (key) {
@@ -333,7 +358,10 @@
     if (!form) return;
     var name = form.querySelector('[name="name"], #nameInput');
     var phone = form.querySelector('[name="phone"], #phoneInput');
-    var text = 'Заявка с сайта botcraftstudio.ru\nИмя: ' + (name ? name.value : '') + '\nТелефон: ' + (phone ? phone.value : '');
+    var contact = form.querySelector('[name="contact"]');
+    var text = 'Заявка с сайта botcraftstudio.ru\nИмя: ' + (name ? name.value : '');
+    if (phone && phone.value) text += '\nТелефон/контакт: ' + phone.value;
+    if (contact && contact.value) text += '\nКонтакт: ' + contact.value;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         button.textContent = 'Скопировано';
@@ -447,7 +475,7 @@
           '<h2>Бриф улетел</h2>' +
           '<p>Ответим в течение рабочего дня. Если срочно — напиши в Telegram, там быстрее.</p>' +
           '<div class="bc-brief-done-line" id="bcBriefDoneLine"></div>' +
-          '<ol class="bc-brief-next"><li>Ответим по указанному контакту в рабочее время.</li><li>15 минут — уточним задачу и ограничения.</li><li>Пришлём смету и срок, зафиксируем в договоре.</li></ol>' +
+          '<ol class="bc-brief-next"><li>Ответим по указанному контакту в рабочее время.</li><li>Коротко уточним задачу и ограничения.</li><li>Пришлём смету и срок, зафиксируем в договоре.</li></ol>' +
           '<div class="bc-brief-done-actions"><button type="button" class="btn-primary" id="bcBriefCopyTg">Скопировать и открыть Telegram</button><button type="button" class="btn-secondary" data-brief-close>Закрыть</button></div>' +
         '</div>' +
       '</div>';
@@ -763,6 +791,36 @@
     var textarea = document.getElementById('commentInput');
     if (summary && textarea && !textarea.value.trim()) textarea.value = summary;
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  })();
+
+  /* ---------- Мобильное меню ---------- */
+  (function initNav() {
+    var toggle = document.getElementById('navToggle');
+    var menu = document.getElementById('mobileMenu');
+    if (!toggle || !menu) return;
+
+    function setOpen(open) {
+      toggle.classList.toggle('active', open);
+      menu.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+      if ('inert' in menu) menu.inert = !open;
+      document.body.classList.toggle('nav-open', open);
+    }
+
+    setOpen(false);
+    toggle.addEventListener('click', function () {
+      setOpen(!menu.classList.contains('open'));
+    });
+    menu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () { setOpen(false); });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menu.classList.contains('open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
   })();
 
   applyContacts();

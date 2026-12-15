@@ -5,6 +5,8 @@
 
 .bc-hidden { display: none !important; }
 
+body.nav-open { overflow: hidden; }
+
 .bc-eyebrow {
   display: inline-block;
   font-family: var(--mono);
