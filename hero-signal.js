@@ -77,7 +77,7 @@
     geo.routes = specs.map(function (spec, idx) {
       var from = spec[0] === 'IN' ? input : nodes[spec[1]];
       var to = nodes[spec[1]] || nodes.OUT;
-      if (compact && spec[1] === 'CRM') to = nodes.OUT;
+      if (compact && (spec[1] === 'CRM' || spec[1] === 'PAY')) to = nodes.OUT;
       var pts = [[from.x, from.y], [spec[2], from.y], [spec[2], to.y], [to.x, to.y]];
       var cum = [0];
       var total = 0;
@@ -90,7 +90,7 @@
         cum: cum,
         total: total,
         label: String(idx + 1).padStart(2, '0'),
-        to: compact && spec[1] === 'CRM' ? 'OUT' : spec[1],
+        to: compact && (spec[1] === 'CRM' || spec[1] === 'PAY') ? 'OUT' : spec[1],
         u: rnd() * 0.85,
         wait: 0,
         next: 1
