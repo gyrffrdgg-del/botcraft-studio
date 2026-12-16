@@ -224,23 +224,31 @@
 
   function onLeave() { mouse.on = false; }
 
+  function repaint() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    last = performance.now();
+    draw(last);
+  }
+
   function start() {
     resize();
     canvas.classList.add('ready');
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', function () {
+      resize();
+      repaint();
+    }, { passive: true });
     hero.addEventListener('mousemove', onMove, { passive: true });
     hero.addEventListener('mouseleave', onLeave, { passive: true });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
-      } else if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(draw);
+      } else {
+        repaint();
       }
     });
-    last = performance.now();
-    raf = requestAnimationFrame(draw);
+    repaint();
   }
 
   if (document.readyState === 'complete') start();
