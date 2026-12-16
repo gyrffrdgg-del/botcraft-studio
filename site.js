@@ -241,7 +241,7 @@
     if (!nums.length) return;
 
     function build(numEl) {
-      if (numEl.dataset.bcOdo) return;
+      if (numEl.dataset.bcOdo) return null;
       numEl.dataset.bcOdo = '1';
       var raw = String(numEl.dataset.target || '');
       var suffix = String(numEl.dataset.suffix || '');
@@ -272,18 +272,31 @@
         suf.textContent = suffix;
         numEl.appendChild(suf);
       }
-      return { tracks: tracks, target: parseInt(raw, 10) || 0, suffix: suffix };
+      return { tracks: tracks, raw: raw };
     }
 
     function animate(numEl) {
+      if (numEl.dataset.bcOdoDone) return;
+      numEl.dataset.bcOdoDone = '1';
       var raw = String(numEl.dataset.target || '');
       var suffix = String(numEl.dataset.suffix || '');
       var target = parseInt(raw, 10) || 0;
       if (motionOff) { numEl.textContent = raw + suffix; return; }
       var built = build(numEl);
+      // если старый скрипт уже успел — перестраиваем из исходных data-атрибутов
+      if (!built) {
+        // уже построено нами ранее, но анимация не запускалась
+        var tracksExisting = [];
+        numEl.querySelectorAll('.bc-odo-strip').forEach(function (strip, i) {
+          var d = (raw.match(/\d/g) || [])[i];
+          tracksExisting.push({ strip: strip, digit: parseInt(d, 10) || 0 });
+        });
+        built = { tracks: tracksExisting, raw: raw };
+      }
       var tracks = (built && built.tracks) || [];
+      if (!tracks.length) { numEl.textContent = raw + suffix; return; }
       var start = performance.now();
-      var duration = 1800;
+      var duration = 1700;
       function frame(now) {
         var p = Math.min((now - start) / duration, 1);
         var ease = 1 - Math.pow(1 - p, 3);
@@ -305,14 +318,19 @@
     }
 
     var block = document.querySelector('#proof .stat-strip') || nums[0].parentElement;
-    if (!('IntersectionObserver' in window)) { nums.forEach(animate); return; }
+    function run() { nums.forEach(animate); }
+
+    if (!('IntersectionObserver' in window)) { run(); return; }
+    // если блок уже виден (например после скролла/якоря) — запускаем сразу
+    var rect = block.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) { run(); return; }
     var seen = false;
     var io = new IntersectionObserver(function (entries) {
       if (seen || !entries[0] || !entries[0].isIntersecting) return;
       seen = true;
       io.disconnect();
-      nums.forEach(animate);
-    }, { threshold: 0.3 });
+      run();
+    }, { threshold: 0.25 });
     io.observe(block);
   }
 
