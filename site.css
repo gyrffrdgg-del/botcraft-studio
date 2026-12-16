@@ -1521,14 +1521,17 @@ body.bc-brief-open { overflow: hidden; }
 }
 
 @keyframes bcDraftReveal {
-  from { opacity: 0; clip-path: inset(0 100% 0 0); }
-  to { opacity: 1; clip-path: inset(0 0 0 0); }
+  0% { opacity: 0; transform: translateX(-7px) skewX(-2deg); clip-path: inset(0 100% 0 0); }
+  55% { opacity: 1; clip-path: inset(0 0 0 0); }
+  72% { transform: translateX(1px) skewX(.5deg); }
+  100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 }
 
 @keyframes bcDraftNeedle {
   0% { transform: scaleY(0); opacity: 0; }
-  16% { opacity: 1; }
-  76% { transform: scaleY(1); opacity: .85; }
+  12% { opacity: .9; }
+  70% { transform: scaleY(1); opacity: .7; }
+  78% { transform: scaleY(1) translateY(-4px); opacity: 0; }
   100% { transform: scaleY(1); opacity: 0; }
 }
 
@@ -1557,15 +1560,15 @@ body.bc-brief-open { overflow: hidden; }
 }
 
 .process-grid.bc-process-live .bc-process-runner {
-  animation: bcRunner 1.6s cubic-bezier(.35,.05,.2,1) forwards;
+  animation: bcRunner 1.6s steps(5, end) forwards;
 }
 
 @keyframes bcRunner {
-  0% { left: 30px; opacity: 0; transform: translate(-50%,0) rotate(45deg) scale(.6); }
+  0% { left: 30px; opacity: 0; transform: translate(-50%,-3px) rotate(45deg) scale(.6); }
   10% { opacity: 1; }
-  50% { transform: translate(-50%,0) rotate(45deg) scale(1); }
+  50% { transform: translate(-50%,2px) rotate(45deg) scale(1); }
   90% { opacity: 1; }
-  100% { left: calc(100% - 30px); opacity: 0; transform: translate(-50%,0) rotate(45deg) scale(.6); }
+  100% { left: calc(100% - 30px); opacity: 0; transform: translate(-50%,-2px) rotate(45deg) scale(.6); }
 }
 
 .process-grid.bc-process-live .process-step:nth-of-type(1) .p-icon { animation-delay: .16s; }
@@ -1605,8 +1608,9 @@ body.bc-brief-open { overflow: hidden; }
 }
 
 @keyframes bcStampIn {
-  from { transform: translateY(6px) scale(.96); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
+  0% { transform: translateY(7px) rotate(-4deg) scale(.95); opacity: 0; }
+  60% { transform: translateY(-2px) rotate(1.5deg) scale(1.02); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
 
 @keyframes bcStampRule {

@@ -63,7 +63,7 @@
     <meta name="twitter:title" content="Демо-бот: как бот собирает заявку — BotCraft Studio" />
     <meta name="twitter:description" content="Интерактивное демо: бот задаёт вопросы, квалифицирует заявку и считает вилку стоимости." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-    <link rel="stylesheet" href="site.css?v=20261215b" />
+    <link rel="stylesheet" href="site.css?v=20261216a" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -213,7 +213,7 @@
     <script>
     </script>
     <script src="site-config.js?v=20261212f"></script>
-    <script src="site.js?v=20261215b"></script>
+    <script src="site.js?v=20261216a"></script>
     <script>
     (function () {
         var chat = document.getElementById('demoChat');
@@ -366,14 +366,11 @@
         function finish() {
             var price = Math.round((basePrice * multiplier + extra) / 5000) * 5000;
             var formatted = new Intl.NumberFormat('ru-RU').format(price);
-            var weeks = scenario ? scenario.weeks : 2;
-            if (multiplier >= 1.4) weeks += 1;
-            if (extra >= 25000) weeks += 1;
             var task = answers[0] || 'проект';
             task = task.charAt(0).toUpperCase() + task.slice(1);
             var details = answers.slice(1).join(', ');
-            typeBot('Готово! ' + task + (details ? ' — ' + details : '') + '. Ориентир — от ' + formatted + ' ₽, срок — от ' + weeks + ' нед. Точную смету фиксируем после бесплатной диагностики.', function () {
-                result.innerHTML = '<strong>Ориентир: от ' + formatted + ' ₽ · от ' + weeks + ' нед.</strong> Это не коммерческое предложение. Точная цена зависит от сценариев, интеграций и дизайна.';
+            typeBot('Готово! ' + task + (details ? ' — ' + details : '') + '. Ориентир — от ' + formatted + ' ₽. Срок и точную смету фиксируем после бесплатной диагностики.', function () {
+                result.innerHTML = '<strong>Ориентир: от ' + formatted + ' ₽.</strong> Срок обсуждаем после диагностики. Это не коммерческое предложение. Точная цена зависит от сценариев, интеграций и дизайна.';
                 try {
                     if (window.ym && window.BC_CONFIG && window.BC_CONFIG.metrikaId) {
                         window.ym(window.BC_CONFIG.metrikaId, 'reachGoal', 'demo_bot_done');
