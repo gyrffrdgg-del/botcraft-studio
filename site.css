@@ -1476,6 +1476,183 @@ body.bc-brief-open { overflow: hidden; }
   }
 }
 
+/* ---------- Авторская анимация поверх исходного дизайна ---------- */
+.bc-hero-draw .hero-badge,
+.bc-hero-draw .hero h1 .l1,
+.bc-hero-draw .hero h1 .l2,
+.bc-hero-draw .hero h1 .l3,
+.bc-hero-draw .hero-sub,
+.bc-hero-draw .hero-cta,
+.bc-hero-draw .hero-meta {
+  position: relative;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  animation: bcDraftReveal .85s cubic-bezier(.2,.9,.25,1) forwards;
+  animation-delay: var(--bc-d, 0s);
+}
+
+.bc-hero-draw .hero-badge { --bc-d: .05s; }
+.bc-hero-draw .hero h1 .l1 { --bc-d: .18s; }
+.bc-hero-draw .hero h1 .l2 { --bc-d: .38s; }
+.bc-hero-draw .hero h1 .l3 { --bc-d: .58s; }
+.bc-hero-draw .hero-sub { --bc-d: .9s; }
+.bc-hero-draw .hero-cta { --bc-d: 1.05s; }
+.bc-hero-draw .hero-meta { --bc-d: 1.2s; }
+
+.bc-hero-draw .hero-badge::after,
+.bc-hero-draw .hero h1 .l1::after,
+.bc-hero-draw .hero h1 .l2::after,
+.bc-hero-draw .hero h1 .l3::after,
+.bc-hero-draw .hero-sub::after,
+.bc-hero-draw .hero-cta::after,
+.bc-hero-draw .hero-meta::after {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--accent) 18%, var(--accent) 82%, transparent);
+  transform: scaleY(0);
+  transform-origin: top center;
+  animation: bcDraftNeedle .85s cubic-bezier(.2,.9,.25,1) forwards;
+  animation-delay: var(--bc-d, 0s);
+  pointer-events: none;
+}
+
+@keyframes bcDraftReveal {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes bcDraftNeedle {
+  0% { transform: scaleY(0); opacity: 0; }
+  16% { opacity: 1; }
+  76% { transform: scaleY(1); opacity: .85; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+.process-grid::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 1.5s cubic-bezier(.2,.8,.2,1), opacity .5s ease;
+}
+
+.process-grid.bc-process-live::before { transform: scaleX(1); opacity: .3; }
+
+.process-grid .bc-process-runner {
+  position: absolute;
+  top: 8px;
+  left: 30px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  transform: translate(-50%, 0) rotate(45deg) scale(.6);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 0 16px rgba(201,168,124,.45);
+}
+
+.process-grid.bc-process-live .bc-process-runner {
+  animation: bcRunner 1.6s cubic-bezier(.35,.05,.2,1) forwards;
+}
+
+@keyframes bcRunner {
+  0% { left: 30px; opacity: 0; transform: translate(-50%,0) rotate(45deg) scale(.6); }
+  10% { opacity: 1; }
+  50% { transform: translate(-50%,0) rotate(45deg) scale(1); }
+  90% { opacity: 1; }
+  100% { left: calc(100% - 30px); opacity: 0; transform: translate(-50%,0) rotate(45deg) scale(.6); }
+}
+
+.process-grid.bc-process-live .process-step:nth-of-type(1) .p-icon { animation-delay: .16s; }
+.process-grid.bc-process-live .process-step:nth-of-type(2) .p-icon { animation-delay: .45s; }
+.process-grid.bc-process-live .process-step:nth-of-type(3) .p-icon { animation-delay: .74s; }
+.process-grid.bc-process-live .process-step:nth-of-type(4) .p-icon { animation-delay: 1.03s; }
+.process-grid.bc-process-live .process-step:nth-of-type(5) .p-icon { animation-delay: 1.32s; }
+
+.process-grid.bc-process-live .process-step .p-icon {
+  animation: bcNodeStamp .46s cubic-bezier(.2,1.5,.4,1) both;
+}
+
+@keyframes bcNodeStamp {
+  0% { transform: scale(.4) rotate(-12deg); opacity: 0; box-shadow: 0 0 0 0 rgba(201,168,124,0); }
+  60% { transform: scale(1.18) rotate(3deg); opacity: 1; box-shadow: 0 0 0 7px rgba(201,168,124,.09); }
+  100% { transform: scale(1) rotate(0); opacity: 1; box-shadow: 0 0 0 0 rgba(201,168,124,0); }
+}
+
+.bc-odo-digit { display: inline-block; height: 1.2em; line-height: 1.2; overflow: hidden; vertical-align: bottom; }
+.bc-odo-strip { display: block; transition: transform .18s cubic-bezier(.2,.85,.25,1); }
+.bc-odo-strip > span { display: block; height: 1.2em; line-height: 1.2; }
+.bc-odo-suffix { display: inline-block; }
+
+.bc-status.bc-stamp { animation: bcStampIn .5s cubic-bezier(.2,1.45,.4,1) both; }
+
+.bc-status.bc-stamp::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+  background: var(--accent);
+  vertical-align: middle;
+  margin-right: 8px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: bcStampRule .4s .08s ease-out forwards;
+}
+
+@keyframes bcStampIn {
+  from { transform: translateY(6px) scale(.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes bcStampRule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (max-width: 768px) {
+  .bc-hero-draw .hero-badge::after,
+  .bc-hero-draw .hero h1 .l1::after,
+  .bc-hero-draw .hero h1 .l2::after,
+  .bc-hero-draw .hero h1 .l3::after,
+  .bc-hero-draw .hero-sub::after,
+  .bc-hero-draw .hero-cta::after,
+  .bc-hero-draw .hero-meta::after { left: -9px; }
+
+  .process-grid .bc-process-runner { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bc-brief-tab, .bc-brief-caret, .bc-brief-estimate { animation: none; }
+
+  .bc-hero-draw .hero-badge,
+  .bc-hero-draw .hero h1 .l1,
+  .bc-hero-draw .hero h1 .l2,
+  .bc-hero-draw .hero h1 .l3,
+  .bc-hero-draw .hero-sub,
+  .bc-hero-draw .hero-cta,
+  .bc-hero-draw .hero-meta {
+    opacity: 1;
+    clip-path: none;
+    animation: none !important;
+  }
+
+  .bc-hero-draw .hero-badge::after,
+  .bc-hero-draw .hero h1 .l1::after,
+  .bc-hero-draw .hero h1 .l2::after,
+  .bc-hero-draw .hero h1 .l3::after,
+  .bc-hero-draw .hero-sub::after,
+  .bc-hero-draw .hero-cta::after,
+  .bc-hero-draw .hero-meta::after { display: none; }
+
+  .process-grid::before { transform: none; opacity: .3; transition: none; }
+  .process-grid .bc-process-runner { display: none; }
+  .process-grid.bc-process-live .process-step .p-icon { animation: none !important; }
+  .bc-odo-strip { transition: none; }
+  .bc-status.bc-stamp, .bc-status.bc-stamp::before { animation: none !important; }
+  .bc-status.bc-stamp::before { display: none; }
 }

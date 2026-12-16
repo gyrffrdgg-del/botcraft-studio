@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-15a';
+  window.BC_SITE_JS_VERSION = '2026-12-15b';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -169,8 +169,14 @@
   function setStatus(status, text, type) {
     if (!status) return;
     status.textContent = text || '';
-    status.className = (status.className || '').replace(/\b(error|success)\b/g, '').replace(/\s+/g, ' ').trim();
+    status.className = (status.className || '').replace(/\b(error|success|bc-stamp)\b/g, '').replace(/\s+/g, ' ').trim();
     if (type) status.className += ' ' + type;
+    if (type === 'success' && text) {
+      // перезапуск анимации «штампа» для успешной отправки
+      status.classList.remove('bc-stamp');
+      void status.offsetWidth;
+      status.classList.add('bc-stamp');
+    }
   }
 
   function detectContactValue(value) {
@@ -187,6 +193,127 @@
     setStatus(status, message, 'error');
     var fallback = form.querySelector('.bc-fallback');
     if (fallback) fallback.hidden = false;
+  }
+
+  /* ---------- Авторские анимации ---------- */
+  var motionOff = false;
+  try { motionOff = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function initDraftHero() {
+    if (motionOff) return;
+    // анимация только первого появления на главной
+    if (location.pathname.replace(/\/+$/, '') !== '' && !/\/index\.html?$/.test(location.pathname) && location.pathname !== '/') return;
+    var hero = document.getElementById('hero');
+    if (!hero) return;
+    try {
+      if (sessionStorage.getItem('bc_hero_drawn')) return;
+      sessionStorage.setItem('bc_hero_drawn', '1');
+    } catch (e) {}
+    hero.classList.add('bc-hero-draw');
+  }
+
+  function initProcessPulse() {
+    if (motionOff) return;
+    var grid = document.querySelector('.process-grid');
+    if (!grid) return;
+    var runner = document.createElement('span');
+    runner.className = 'bc-process-runner';
+    runner.setAttribute('aria-hidden', 'true');
+    grid.appendChild(runner);
+
+    function fire() {
+      grid.classList.remove('bc-process-live');
+      void grid.offsetWidth;
+      grid.classList.add('bc-process-live');
+    }
+
+    if (!('IntersectionObserver' in window)) { fire(); return; }
+    var once = new IntersectionObserver(function (entries) {
+      if (!entries[0] || !entries[0].isIntersecting) return;
+      once.disconnect();
+      fire();
+    }, { threshold: 0.35 });
+    once.observe(grid);
+  }
+
+  function initOdometerStats() {
+    var nums = document.querySelectorAll('.stat-num[data-target]');
+    if (!nums.length) return;
+
+    function build(numEl) {
+      if (numEl.dataset.bcOdo) return;
+      numEl.dataset.bcOdo = '1';
+      var raw = String(numEl.dataset.target || '');
+      var suffix = String(numEl.dataset.suffix || '');
+      numEl.textContent = '';
+      var tracks = [];
+      raw.split('').forEach(function (ch) {
+        if (/\d/.test(ch)) {
+          var d = document.createElement('span');
+          d.className = 'bc-odo-digit';
+          d.setAttribute('aria-hidden', 'true');
+          var strip = document.createElement('span');
+          strip.className = 'bc-odo-strip';
+          for (var i = 0; i <= 9; i++) {
+            var cell = document.createElement('span');
+            cell.textContent = String(i);
+            strip.appendChild(cell);
+          }
+          d.appendChild(strip);
+          numEl.appendChild(d);
+          tracks.push({ strip: strip, digit: parseInt(ch, 10) });
+        } else {
+          numEl.appendChild(document.createTextNode(ch));
+        }
+      });
+      if (suffix) {
+        var suf = document.createElement('span');
+        suf.className = 'bc-odo-suffix';
+        suf.textContent = suffix;
+        numEl.appendChild(suf);
+      }
+      return { tracks: tracks, target: parseInt(raw, 10) || 0, suffix: suffix };
+    }
+
+    function animate(numEl) {
+      var raw = String(numEl.dataset.target || '');
+      var suffix = String(numEl.dataset.suffix || '');
+      var target = parseInt(raw, 10) || 0;
+      if (motionOff) { numEl.textContent = raw + suffix; return; }
+      var built = build(numEl);
+      var tracks = (built && built.tracks) || [];
+      var start = performance.now();
+      var duration = 1800;
+      function frame(now) {
+        var p = Math.min((now - start) / duration, 1);
+        var ease = 1 - Math.pow(1 - p, 3);
+        var current = Math.floor(ease * target);
+        var s = String(current);
+        while (s.length < raw.length) s = '0' + s;
+        tracks.forEach(function (t, idx) {
+          var want = parseInt(s[idx], 10);
+          if (isNaN(want)) want = t.digit;
+          t.strip.style.transform = 'translateY(-' + (want * 1.2) + 'em)';
+        });
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          tracks.forEach(function (t) { t.strip.style.transform = 'translateY(-' + (t.digit * 1.2) + 'em)'; });
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    var block = document.querySelector('#proof .stat-strip') || nums[0].parentElement;
+    if (!('IntersectionObserver' in window)) { nums.forEach(animate); return; }
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (seen || !entries[0] || !entries[0].isIntersecting) return;
+      seen = true;
+      io.disconnect();
+      nums.forEach(animate);
+    }, { threshold: 0.3 });
+    io.observe(block);
   }
 
   function initLeadForm(form) {
@@ -823,6 +950,9 @@
     });
   })();
 
+  initDraftHero();
+  initProcessPulse();
+  initOdometerStats();
   applyContacts();
   initSticky();
 })();
