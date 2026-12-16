@@ -1496,6 +1496,9 @@ document.head.appendChild(s);
     t+=16;
     mouse.x+=(mouse.tx-mouse.x)*0.06;
     mouse.y+=(mouse.ty-mouse.y)*0.06;
+    // «синхронный импульс»: раз в ~8 с все штрихи выстраиваются в волну и вспыхивают
+    var cyc=(t%8200)/8200;
+    var burst=Math.max(0, 1-Math.abs(cyc-0.5)*7);
     ctx.clearRect(0,0,W,H);
 
     // ambient radial glow
@@ -1510,6 +1513,9 @@ document.head.appendChild(s);
     for(var i=0;i<pts.length;i++){
       var p=pts[i];
       var ang=field(p.x,p.y,t + p.ph*200);
+      // в момент импульса поле собирается в одну бегущую волну
+      var wave=Math.sin(p.x*0.011 + t*0.0022)*0.42;
+      ang=ang*(1-burst) + wave*burst;
       p.vx+=Math.cos(ang)*0.012; p.vy+=Math.sin(ang)*0.012;
       p.vx*=0.96; p.vy*=0.96;
       p.x+=p.vx; p.y+=p.vy;
@@ -1519,9 +1525,9 @@ document.head.appendChild(s);
       var x2=p.x+Math.cos(ang)*p.len;
       var y2=p.y+Math.sin(ang)*p.len;
       var pulse=(Math.sin(t*0.0014 + p.ph*3)+1)/2;
-      var alpha=p.a + pulse*0.12;
+      var alpha=Math.min(1, p.a + pulse*0.12 + burst*0.34);
       ctx.strokeStyle='rgba('+gold[0]+','+gold[1]+','+gold[2]+','+alpha.toFixed(3)+')';
-      ctx.lineWidth=p.w;
+      if(burst>0.03) ctx.lineWidth=p.w+burst*0.8; else ctx.lineWidth=p.w;
       ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(x2,y2); ctx.stroke();
 
       // occasional node spark
@@ -1572,6 +1578,30 @@ document.head.appendChild(s);
         if(a===0) ctx.moveTo(xx,yy2); else ctx.lineTo(xx,yy2);
       }
       ctx.stroke();
+    }
+
+    // на пике импульса: сеть связей + вертикальный скан
+    if(burst>0.04){
+      ctx.save();
+      ctx.globalCompositeOperation='lighter';
+      ctx.strokeStyle='rgba(223,203,163,'+(burst*0.16).toFixed(3)+')';
+      ctx.lineWidth=0.6;
+      ctx.beginPath();
+      var lim=Math.min(pts.length,46);
+      for(var a1=0;a1<lim;a1++){
+        for(var b1=a1+1;b1<lim;b1++){
+          var dx=pts[a1].x-pts[b1].x, dy=pts[a1].y-pts[b1].y;
+          if(dx*dx+dy*dy<5200){ ctx.moveTo(pts[a1].x,pts[a1].y); ctx.lineTo(pts[b1].x,pts[b1].y); }
+        }
+      }
+      ctx.stroke();
+      var sx=W*burst;
+      var sg=ctx.createLinearGradient(sx-26,0,sx+26,0);
+      sg.addColorStop(0,'rgba(201,168,124,0)');
+      sg.addColorStop(0.5,'rgba(236,220,190,'+(burst*0.5).toFixed(3)+')');
+      sg.addColorStop(1,'rgba(201,168,124,0)');
+      ctx.fillStyle=sg; ctx.fillRect(sx-26,0,52,H);
+      ctx.restore();
     }
 
     raf=requestAnimationFrame(draw);
