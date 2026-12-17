@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-17a';
+  window.BC_SITE_JS_VERSION = '2026-12-17b';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -646,12 +646,12 @@
     var state = { task: '', budget: '', deadline: '' };
     var lastFocus = null;
     var ESTIMATES = {
-      'Сайт': 'от 60 000 ₽ · от 2 недель',
-      'Telegram-бот': 'от 90 000 ₽ · от 2 недель',
-      'CRM': 'от 95 000 ₽ · от 3 недель',
-      'AI': 'от 35 000 ₽ · от 1 недели',
+      'Сайт': 'от 60 000 ₽',
+      'Telegram-бот': 'от 90 000 ₽',
+      'CRM': 'от 95 000 ₽',
+      'AI': 'от 35 000 ₽',
       'Реклама': 'от 30 000 ₽ в месяц',
-      'Другое': 'обсудим на созвоне'
+      'Другое': 'обсудим'
     };
 
     function makeRef() {
