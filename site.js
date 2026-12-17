@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-17b';
+  window.BC_SITE_JS_VERSION = '2026-12-17c';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -312,6 +312,7 @@
           requestAnimationFrame(frame);
         } else {
           tracks.forEach(function (t) { t.strip.style.transform = 'translateY(-' + (t.digit * 1.2) + 'em)'; });
+          numEl.textContent = raw + suffix;
         }
       }
       requestAnimationFrame(frame);

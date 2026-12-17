@@ -426,7 +426,7 @@ body{cursor:auto}
 <meta name="twitter:title" content="Сайты, Telegram-боты и CRM под ключ — BotCraft Studio" />
 <meta name="twitter:description" content="Разрабатываем сайты, Telegram-ботов и автоматизацию для бизнеса: заявки, CRM, нейросети, оплата. Бесплатная диагностика и фиксированная цена в договоре." />
 <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-<link rel="stylesheet" href="site.css?v=20261217b" />
+<link rel="stylesheet" href="site.css?v=20261217c" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1262,22 +1262,6 @@ b.addEventListener('click', function(){window.scrollTo({top:0,behavior:'smooth'}
 })();
 
 (function(){
-function an(){
-document.querySelectorAll('.stat-num').forEach(function(c){
-if (c.dataset.bcOdo) return;
-var t = parseInt(c.dataset.target);
-var s = c.dataset.suffix || '';
-var st = performance.now();
-function u(n){
-var p = Math.min((n - st)/2000, 1);
-var e = 1 - Math.pow(1 - p, 3);
-c.textContent = Math.floor(e * t) + s;
-if(p < 1) requestAnimationFrame(u);
-else c.textContent = t + s;
-}
-requestAnimationFrame(u);
-});
-}
 function ac(){
 var c = document.querySelector('.stat-circle .progress');
 if(!c) return;
@@ -1293,10 +1277,10 @@ requestAnimationFrame(u);
 var bl = document.querySelector('#proof .stat-strip');
 if(bl && 'IntersectionObserver' in window){
 var o = new IntersectionObserver(function(en){
-if(en[0].isIntersecting){an(); ac(); o.unobserve(bl);}
+if(en[0].isIntersecting){ac(); o.unobserve(bl);}
 }, {threshold:0.3});
 o.observe(bl);
-} else if(bl) { an(); ac(); }
+} else if(bl) { ac(); }
 })();
 
 document.addEventListener('bc:calculator-done', function(){
@@ -1443,7 +1427,7 @@ document.head.appendChild(s);
 })();
 </script>
 <script src="site-config.js?v=20261212f"></script>
-<script src="site.js?v=20261217b"></script>
-<script src="hero-signal.js?v=20261217b"></script>
+<script src="site.js?v=20261217c"></script>
+<script src="hero-signal.js?v=20261217c"></script>
 </body>
 </html>
