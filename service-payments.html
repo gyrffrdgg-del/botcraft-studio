@@ -33,7 +33,7 @@
     <meta name="twitter:title" content="Подключение платёжных систем — от 15 000 ₽ | BotCraft Studio" />
     <meta name="twitter:description" content="ЮKassa, CloudPayments и другие платёжные системы: приём оплаты в боте, на сайте и в CRM. Статусы, возвраты и тестовый режим." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-    <link rel="stylesheet" href="site.css?v=20261217c" />
+    <link rel="stylesheet" href="site.css?v=20261219b" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,20 +68,6 @@
     { "@type": "ListItem", "position": 1, "name": "Главная", "item": "https://botcraftstudio.ru/" },
     { "@type": "ListItem", "position": 2, "name": "Услуги", "item": "https://botcraftstudio.ru/#work" },
     { "@type": "ListItem", "position": 3, "name": "Платёжные системы", "item": "https://botcraftstudio.ru/service-payments.html" }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    { "@type": "Question", "name": "Какие платёжные системы подключаете?", "acceptedAnswer": { "@type": "Answer", "text": "ЮKassa, CloudPayments, Stripe и другие системы по API. Подбираем под вашу юрисдикцию и схему приёма платежей." } },
-    { "@type": "Question", "name": "Где можно принимать оплату?", "acceptedAnswer": { "@type": "Answer", "text": "В Telegram-боте, на сайте, в CRM или личном кабинете. Сценарий оплаты встраиваем в ваш продукт." } },
-    { "@type": "Question", "name": "Что входит в интеграцию?", "acceptedAnswer": { "@type": "Answer", "text": "Создание платежа, статусы, уведомления, возвраты и сверка. Плюс тестовый режим перед запуском." } },
-    { "@type": "Question", "name": "Нужен ли свой сервер?", "acceptedAnswer": { "@type": "Answer", "text": "Нет. Работаем через API платёжной системы; хостинг и домен остаются у вас." } },
-    { "@type": "Question", "name": "Сколько занимает интеграция?", "acceptedAnswer": { "@type": "Answer", "text": "От 3 дней для типового сценария. Срок зависит от количества тарифов, подписок и нестандартной логики." } },
-    { "@type": "Question", "name": "Что с безопасностью платежей?", "acceptedAnswer": { "@type": "Answer", "text": "Данные карт не храним — используем защищённые виджеты и API. Доступы передаём по акту." } }
   ]
 }
 </script>
@@ -133,90 +119,30 @@
         </nav>
         <div class="service-hero">
             <h1>Платёжные системы</h1>
-            <p>ЮKassa, Stripe, CloudPayments и другие: оплата в ботах, на сайте и в CRM с автопроверкой.</p>
-            <div class="svc-hero-meta">
-                <span class="svc-hero-badge">Бесплатная диагностика</span>
-                <span class="svc-hero-badge">Смета в договоре</span>
-                <span class="svc-hero-badge">Срок по договорённости</span>
-                <span class="svc-hero-badge">от 15 000 ₽</span>
-            </div>
+            <p>Приём оплаты в боте, на сайте или в CRM с автопроверкой.</p>
             <div class="svc-hero-actions">
-                <a href="#lead" class="btn-primary">Получить смету</a>
-                <a href="cases.html" class="btn-secondary">Смотреть кейсы</a>
-                <button type="button" class="btn-secondary" data-brief-open>Бриф за 20 секунд</button>
+                <a href="#lead" class="btn-primary">Обсудить задачу</a>
+                <a href="cases.html" class="btn-secondary">Кейсы</a>
             </div>
         </div>
         <div class="service-content">
             <h2>Что входит</h2>
             <ul>
-                <li>Подключение популярных платёжных систем (ЮKassa, Stripe, CloudPayments, Robokassa и др.)</li>
-                <li>Интеграция платежей в Telegram-ботов, сайты, CRM</li>
-                <li>Автоматическая проверка статуса оплаты</li>
-                <li>Уведомления о платежах в чат или на почту</li>
-                <li>Настройка подписки и регулярных платежей</li>
-                <li>Обработка возвратов и чеков</li>
+                <li>ЮKassa, CloudPayments и другие провайдеры</li>
+                <li>Счета, статусы, уведомления и возвраты</li>
+                <li>Подключение к сайту, боту или CRM</li>
             </ul>
-            <h2>Для кого</h2>
-            <p>Для бизнеса, который принимает платежи через ботов, сайты или CRM. Меньше ручных проверок и ошибок.</p>
-            <div class="price-tag">от 15 000 ₽ — цена зависит от сложности интеграции</div>
-            <div class="btn-row">
-                <a href="index.html#lead" class="btn-primary">Обсудить проект</a>
-                <a href="index.html#prices" class="btn-secondary">Смотреть цены</a>
-            </div>
+            <p class="price-tag">от 20 000 ₽</p>
+            <p style="color:var(--muted);font-size:15px;line-height:1.7;margin-top:10px;">Бизнесу, которому нужно принимать оплату без ручной сверки.</p>
         </div>
-
-        <section class="svc-block" aria-labelledby="svcResultsTitle">
-            <h2 id="svcResultsTitle">Что получаете</h2>
-            <ul class="svc-results">
-                <li>Оплата в боте, на сайте и в CRM</li>
-                <li>Статусы платежей, возвраты и уведомления</li>
-                <li>Тестовый режим до запуска</li>
-                <li>Сверка платежей с учётной системой</li>
-            </ul>
-        </section>
-
-        <section class="svc-block" aria-labelledby="svcProcessTitle">
-            <h2 id="svcProcessTitle">Как проходит работа</h2>
-            <div class="svc-steps">
-                <div class="svc-step">
-                    <span class="svc-step-num">01</span>
-                    <h3>Диагностика</h3>
-                    <p>Бесплатно разбираем задачу и точки потерь.</p>
-                </div>
-                <div class="svc-step">
-                    <span class="svc-step-num">02</span>
-                    <h3>Смета и договор</h3>
-                    <p>Фиксируем объём, стоимость и срок. Цена не растёт в процессе.</p>
-                </div>
-                <div class="svc-step">
-                    <span class="svc-step-num">03</span>
-                    <h3>Разработка</h3>
-                    <p>Собираем сценарии, дизайн и интеграции. Показываем промежуточные результаты.</p>
-                </div>
-                <div class="svc-step">
-                    <span class="svc-step-num">04</span>
-                    <h3>Запуск и поддержка</h3>
-                    <p>Тестируем, передаём доступы по акту и донастраиваем.</p>
-                </div>
-            </div>
-        </section>
 
 <section id="lead" class="bc-lead-section">
   <div class="site-wrapper" style="padding-left:0;padding-right:0;max-width:none;">
     <div class="bc-lead-grid">
       <div class="bc-lead-copy reveal">
-        <span class="bc-eyebrow">Бесплатная диагностика</span>
-        <h2>Разберём задачу и <em>назовём точную цену</em></h2>
-        <p>Оставьте телефон, Telegram или e-mail — свяжемся в рабочее время и пришлём смету.</p>
-        <ul class="bc-checks">
-          <li>Бесплатно: аудит процессов и точек потерь</li>
-          <li>Смета и сроки фиксируются в договоре</li>
-          <li>Хостинг, домен и доступы остаются у вас</li>
-        </ul>
-        <div class="bc-contact-row">
-          <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a>
-        </div>
-        <button type="button" class="bc-brief-inline" data-brief-open>Не любишь формы? Собери бриф за 20 секунд →</button>
+        <span class="bc-eyebrow">Контакт</span>
+        <h2>Опишите задачу</h2>
+        <p>Ответим в Telegram в рабочее время. Смету и срок фиксируем в договоре.</p>
       </div>
       <div class="bc-form-card reveal">
         <form data-lead-form id="serviceLeadForm">
@@ -225,12 +151,12 @@
             <input type="text" id="svcName" name="name" placeholder="Как к вам обращаться" autocomplete="given-name">
           </div>
           <div class="bc-field">
-            <label class="bc-label" for="svcPhone">Телефон или Telegram/e-mail <span aria-hidden="true">*</span></label>
-            <input type="text" id="svcPhone" name="phone" placeholder="+7 (___) ___-__-__, @telegram или e-mail" autocomplete="tel" aria-required="true">
+            <label class="bc-label" for="svcPhone">Телефон, Telegram или e-mail <span aria-hidden="true">*</span></label>
+            <input type="text" id="svcPhone" name="phone" placeholder="+7... или @telegram" autocomplete="tel" aria-required="true">
           </div>
           <div class="bc-field">
             <label class="bc-label" for="svcComment">Задача</label>
-            <textarea id="svcComment" name="comment" rows="3" placeholder="Например: нужен приём платежей с оплатой и интеграцией с CRM"></textarea>
+            <textarea id="svcComment" name="comment" rows="3" placeholder="Например: нужно принимать оплату в Telegram-боте"></textarea>
           </div>
           <div class="bc-hp" aria-hidden="true">
             <label for="svcCompany">Компания</label>
@@ -240,10 +166,10 @@
             <input type="checkbox" name="consent" required>
             <span>Согласен на обработку персональных данных в соответствии с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a></span>
           </label>
-          <button type="submit" class="bc-submit">Получить смету</button>
+          <button type="submit" class="bc-submit">Отправить</button>
           <div class="bc-status" role="status" aria-live="polite"></div>
           <div class="bc-fallback" hidden>
-            Не удалось отправить заявку. Напишите напрямую — ответим в рабочее время:
+            Не удалось отправить. Напишите в Telegram:
             <div class="bc-contact-row" style="margin-top:10px;">
               <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a>
             </div>
@@ -251,34 +177,6 @@
           </div>
         </form>
       </div>
-    </div>
-
-    <div class="bc-faq-list">
-      <h2 class="bc-faq-title">Частые вопросы</h2>
-      <details class="bc-faq">
-        <summary>Какие платёжные системы подключаете?</summary>
-        <p>ЮKassa, CloudPayments, Stripe и другие системы по API. Подбираем под вашу юрисдикцию и схему приёма платежей.</p>
-      </details>
-      <details class="bc-faq">
-        <summary>Где можно принимать оплату?</summary>
-        <p>В Telegram-боте, на сайте, в CRM или личном кабинете. Сценарий оплаты встраиваем в ваш продукт.</p>
-      </details>
-      <details class="bc-faq">
-        <summary>Что входит в интеграцию?</summary>
-        <p>Создание платежа, статусы, уведомления, возвраты и сверка. Плюс тестовый режим перед запуском.</p>
-      </details>
-      <details class="bc-faq">
-        <summary>Нужен ли свой сервер?</summary>
-        <p>Нет. Работаем через API платёжной системы; хостинг и домен остаются у вас.</p>
-      </details>
-      <details class="bc-faq">
-        <summary>Сколько занимает интеграция?</summary>
-        <p>От 3 дней для типового сценария. Срок зависит от количества тарифов, подписок и нестандартной логики.</p>
-      </details>
-      <details class="bc-faq">
-        <summary>Что с безопасностью платежей?</summary>
-        <p>Данные карт не храним — используем защищённые виджеты и API. Доступы передаём по акту.</p>
-      </details>
     </div>
   </div>
 </section>
@@ -339,6 +237,6 @@
     <script>
     </script>
     <script src="site-config.js?v=20261212f"></script>
-    <script src="site.js?v=20261217c"></script>
+    <script src="site.js?v=20261219b"></script>
 </body>
 </html>
