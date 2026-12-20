@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="yandex-verification" content="e450012de3114567" />
+<title>Сайт + бот для заявок — лендинг с формой и Telegram</title>
+<meta name="description" content="Сайт + бот для заявок: лендинг с формой, заявка в Telegram и уведомление менеджеру. Цена после разбора задачи." />
+<meta name="theme-color" content="#0A0B10" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@200;300;400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet" />
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=111198502','ym');
+ym(111198502,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+</script>
+<style>
+:root{--bg:#0A0B10;--text:#E8E5DC;--muted:#b0b3b8;--dim:#7a7d86;--accent:#C9A87C;--accent-soft:rgba(201,168,124,.06);--line:rgba(201,168,124,.1);--line-strong:rgba(201,168,124,.25);--serif:'Playfair Display',Georgia,serif;--sans:'Inter',sans-serif;--mono:'IBM Plex Mono',monospace;--gradient-hero:linear-gradient(135deg,#c9a87c 0%,#dfcba3 60%,#c9a87c 100%);--gradient-btn:linear-gradient(135deg,#c9a87c,#dabf92);--gradient-card:linear-gradient(145deg,rgba(201,168,124,.04),rgba(201,168,124,.01))}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}body{font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.7;color:var(--text);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased;cursor:none}
+a{color:inherit;text-decoration:none;cursor:none}
+::selection{background:var(--accent);color:var(--bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-size:200px 200px}
+#cursor-overlay{position:fixed;inset:0;z-index:9997;pointer-events:none;background:rgba(0,0,0,.65);mask-image:radial-gradient(circle 200px at var(--mouse-x) var(--mouse-y),transparent 60%,black 100%);-webkit-mask-image:radial-gradient(circle 200px at var(--mouse-x) var(--mouse-y),transparent 60%,black 100%);transition:opacity .8s ease}
+#cursor-overlay.hidden{opacity:0}
+#cursor-dot{position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference}
+#cursor-dot.hover{width:30px;height:30px;background:#fff}
+#loader{position:fixed;inset:0;z-index:100000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .9s ease,visibility .9s ease}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loader-chat{max-width:680px;width:100%;display:flex;flex-direction:column;gap:22px}
+.loader-chat .msg{font-size:clamp(17px,3.5vw,28px);line-height:1.45;max-width:92%;word-wrap:break-word}
+.loader-chat .msg.user{align-self:flex-end;text-align:right;color:var(--accent)}
+.loader-chat .msg.bot{align-self:flex-start;text-align:left;color:var(--text)}
+.typing-dots{display:inline-flex;gap:6px}.typing-dots span{width:9px;height:9px;background:var(--accent);border-radius:50%;display:inline-block;animation:typing 1.4s infinite both}
+.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,80%,100%{transform:scale(.5);opacity:.3}40%{transform:scale(1);opacity:1}}
+.site-wrapper{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 40px}
+.wordmark{font-family:var(--serif);display:inline-flex;align-items:baseline;gap:5px;line-height:1;font-size:20px}
+.wordmark .wm-accent{background:var(--gradient-hero);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+.wordmark .wm-sub{font-family:var(--mono);font-size:.55em;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.wordmark-sm{font-size:14px}
+.navbar{position:sticky;top:0;z-index:100;padding:16px 0;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);background:rgba(10,11,16,.9)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1280px;margin:0 auto;padding:0 40px}
+.nav-right{display:flex;align-items:center;gap:22px}
+.nav-links{display:flex;gap:20px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:1.4px}
+.nav-links a{color:var(--muted);white-space:nowrap}.nav-links a:hover,.nav-links a.current{color:var(--accent)}
+.nav-cta{font-family:var(--mono);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--bg);background:var(--gradient-btn);padding:9px 18px;border-radius:4px;white-space:nowrap}
+.nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:8px}
+.nav-toggle span{width:22px;height:1px;background:var(--text);display:block}
+.nav-toggle.active span:nth-child(1){transform:translateY(6px) rotate(45deg)}.nav-toggle.active span:nth-child(2){opacity:0}.nav-toggle.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.mobile-menu{position:fixed;inset:0;z-index:150;background:rgba(10,11,16,.98);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;pointer-events:none;transition:opacity .4s;padding:60px 20px;overflow-y:auto}
+.mobile-menu.open{opacity:1;pointer-events:auto}
+.mobile-menu a{font-family:var(--serif);font-size:23px;font-style:italic;color:var(--text);opacity:.8;text-align:center}
+.mobile-menu .mm-cta{font-family:var(--mono);font-size:12px;font-style:normal;letter-spacing:1.4px;text-transform:uppercase;color:var(--bg);background:var(--gradient-btn);padding:12px 28px;border-radius:4px}
+.btn-primary{display:inline-block;padding:14px 34px;font-family:var(--sans);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--bg);background:var(--gradient-btn);border:none;border-radius:4px;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,168,124,.25)}
+.btn-secondary{display:inline-block;padding:13px 30px;font-family:var(--sans);font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text);border:1px solid var(--line-strong);border-radius:4px}
+.hero{min-height:78vh;display:flex;align-items:center;padding:80px 0 60px;position:relative;overflow:clip}
+.hero-content{max-width:820px;position:relative;z-index:2}
+#heroSignal{position:absolute;inset:-6% -12% -10% auto;width:min(74vw,980px);height:118%;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease;mix-blend-mode:screen}
+#heroSignal.ready{opacity:.9}
+.hero-badge{font-family:var(--mono);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:22px;display:inline-block}
+.hero h1{font-family:var(--sans);font-weight:200;line-height:1.06;margin-bottom:22px;display:flex;flex-direction:column;letter-spacing:-.02em}
+.hero h1 .l1{font-size:clamp(26px,4.2vw,50px);color:#9a9da4;font-weight:200}
+.hero h1 .l2{font-family:var(--serif);font-style:italic;font-size:clamp(40px,6.8vw,80px);font-weight:400;background:var(--gradient-hero);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .l3{font-size:clamp(38px,7vw,88px);font-weight:200;color:var(--text);letter-spacing:-.04em}
+.hero-sub{font-size:15.5px;color:var(--muted);max-width:600px;line-height:1.8;margin-bottom:24px;padding-left:16px;border-left:2px solid var(--line-strong)}
+.bc-checks{list-style:none;margin:0 0 30px;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px}
+.bc-checks li{position:relative;padding-left:18px;font-size:14px;color:var(--muted)}
+.bc-checks li::before{content:'—';position:absolute;left:0;color:var(--accent)}
+section{padding:70px 0;border-top:1px solid var(--line)}
+.section-marker{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.section-index{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.section-rule{width:22px;height:1px;background:var(--line-strong)}
+.section-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
+.section-title{font-family:var(--serif);font-size:clamp(26px,3.6vw,34px);font-weight:400;margin-bottom:14px;line-height:1.25}
+.section-title::after{content:'';display:block;width:40px;height:2px;background:var(--gradient-hero);margin-top:12px}
+.section-sub{color:var(--muted);font-size:15px;max-width:680px;margin-bottom:32px;line-height:1.75}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{border:1px solid var(--line);background:var(--gradient-card);padding:26px 22px;border-radius:8px}
+.card h3{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--text);margin-bottom:10px;line-height:1.35}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.card .price{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--accent);margin-top:18px}
+.card .result{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.card a.inline{color:var(--accent);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{border-top:1px solid var(--line-strong);padding-top:18px}
+.step .n{font-family:var(--mono);color:var(--accent);font-size:12px;margin-bottom:8px;display:block}
+.step h3{font-family:var(--serif);font-size:18px;font-weight:400;margin-bottom:6px}
+.step p{font-size:13px;color:var(--muted);line-height:1.6}
+.faq-item{border-bottom:1px solid var(--line);padding:20px 0;max-width:800px}
+.faq-item h3{font-family:var(--serif);font-size:17.5px;font-weight:400;margin-bottom:6px}
+.faq-item p{font-size:14px;color:var(--muted);line-height:1.7}
+.lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.lead-copy h2{font-family:var(--serif);font-size:clamp(26px,3.6vw,36px);font-weight:400;margin-bottom:14px}
+.lead-copy p{font-size:15px;color:var(--muted);max-width:440px;line-height:1.8}
+.bc-contact-row{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:22px}
+.bc-contact-row a{font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid transparent}
+.bc-contact-row a:hover{color:var(--accent);border-color:var(--line-strong)}
+.bc-note{border-left:2px solid var(--accent);padding:8px 0 8px 16px;color:var(--muted);font-size:14px;line-height:1.7;max-width:760px;margin-top:18px}
+.form-card{border:1px solid var(--line-strong);background:var(--accent-soft);padding:26px 24px}
+.form{display:flex;flex-direction:column;gap:12px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea{width:100%;background:rgba(255,255,255,.035);border:1px solid var(--line-strong);color:var(--text);padding:14px 16px;font-family:var(--sans);font-size:15px;font-weight:300;outline:none;appearance:none}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.6}
+.consent input{margin-top:5px}
+.submit{width:100%;padding:16px;background:var(--gradient-btn);color:var(--bg);border:none;font-size:15px;cursor:pointer}
+.status{font-size:14px;color:var(--muted);min-height:1.5em}
+.status.success{color:#6FA98A}.status.error{color:#E85A5A}
+.form-note{font-size:12px;color:var(--dim);line-height:1.6}
+.bc-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-size:12px}
+.footer-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:1px}
+.footer-bottom{padding-top:14px;margin-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;line-height:1.8}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:900px){.nav-links{display:none}.nav-cta{display:none}.nav-toggle{display:flex}.cards,.steps{grid-template-columns:repeat(2,1fr)}.lead-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.site-wrapper,.nav-inner{padding:0 18px}.cards,.steps{grid-template-columns:1fr}body{cursor:auto}a{cursor:auto}#cursor-overlay,#cursor-dot{display:none}.hero{min-height:auto;padding:60px 0 50px}section{padding:58px 0}.hero h1 span{display:block}}
+@media(prefers-reduced-motion:reduce){.reveal{transition:none;transform:none}*{animation-duration:.01ms!important}}
+</style>
+<link rel="canonical" href="https://botcraftstudio.ru/site-bot.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BotCraft Studio" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:title" content="Сайт + бот для заявок — лендинг с формой и Telegram" />
+<meta property="og:description" content="Сайт + бот для заявок: лендинг с формой, заявка в Telegram и уведомление менеджеру. Цена после разбора задачи." />
+<meta property="og:url" content="https://botcraftstudio.ru/site-bot.html" />
+<meta property="og:image" content="https://botcraftstudio.ru/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Сайт + бот для заявок — лендинг с формой и Telegram" />
+<meta name="twitter:description" content="Сайт + бот для заявок: лендинг с формой, заявка в Telegram и уведомление менеджеру. Цена после разбора задачи." />
+<link rel="stylesheet" href="site.css?v=20261220a" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://botcraftstudio.ru/"},{"@type":"ListItem","position":2,"name":"Сайт + бот для заявок — лендинг с формой и Telegram","item":"https://botcraftstudio.ru/site-bot.html"}]}
+</script>
+</head>
+<body data-page-name="Сайт + бот для заявок — лендинг с формой и Telegram">
+<div id="cursor-overlay"></div>
+<div id="cursor-dot"></div>
+<div id="loader"><div class="loader-chat" id="loaderChat"></div></div>
+
+<nav class="navbar">
+<div class="nav-inner site-wrapper">
+<a href="index.html" class="nav-brand"><span class="wordmark">Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span></span></a>
+<div class="nav-right">
+<div class="nav-links">
+<a href="#work">Услуги</a>
+<a href="#prices">Цены</a>
+<a href="cases.html">Кейсы</a>
+<a href="#faq">Вопросы</a>
+<a href="contacts.html">Контакты</a>
+</div>
+<a href="#lead" class="nav-cta">Получить бесплатный разбор</a>
+<button class="nav-toggle" id="navToggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+</div>
+</div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+<a href="#work">Услуги</a>
+<a href="#prices">Цены</a>
+<a href="cases.html">Кейсы</a>
+<a href="#faq">Вопросы</a>
+<a href="contacts.html">Контакты</a>
+<a href="#lead" class="mm-cta">Получить бесплатный разбор</a>
+</div>
+
+<div class="site-wrapper">
+<main id="main">
+<header class="hero" id="hero">
+<canvas id="heroSignal" aria-hidden="true"></canvas>
+<div class="hero-content">
+<div class="hero-badge">BotCraft Studio · с 2024</div>
+<h1><span class="l1">Сайт + бот</span><span class="l2">для заявок</span><span class="l3">без потерь обращений</span></h1>
+<p class="hero-sub">Лендинг с формой и Telegram-ботом: клиент оставляет заявку, менеджер получает уведомление. Доступы и аналитика остаются у вас.</p>
+<ul class="bc-checks"><li>Форма на сайте сразу уходит в Telegram</li>
+<li>Менеджер получает уведомление о заявке</li>
+<li>Аналитика и доступы остаются у вас</li></ul>
+<div><a href="#lead" class="btn-primary">Получить бесплатный разбор</a></div>
+</div>
+</header>
+<section id="work">
+<div class="section-marker reveal"><span class="section-index">01</span><span class="section-rule"></span><span class="section-eyebrow">Услуги и цены</span></div>
+<h2 class="section-title reveal">Что сделаем</h2>
+<p class="section-sub reveal">Ориентиры по цене. Точную смету даём после разбора задачи.</p>
+<div class="cards" id="prices"><div class="card reveal"><h3>Сайт или лендинг</h3><p>Дизайн, вёрстка, формы, интеграции, аналитика.</p><div class="price">от 60 000 ₽</div></div>
+<div class="card reveal"><h3>Бот для заявок</h3><p>Приём обращений, FAQ, уведомления и CRM.</p><div class="price">от 90 000 ₽</div></div>
+<div class="card reveal"><h3>AI в CRM</h3><p>Карточки, напоминания и разбор заявок.</p><div class="price">от 95 000 ₽</div></div></div>
+</section>
+<section id="cases">
+<div class="section-marker reveal"><span class="section-index">02</span><span class="section-rule"></span><span class="section-eyebrow">Кейсы</span></div>
+<h2 class="section-title reveal">Что делали</h2>
+<p class="section-sub reveal">Демо-бот доступен сейчас. Названия клиентов и метрики проектов под NDA — детали покажем по запросу.</p>
+<div class="cards"><div class="card reveal"><span class="section-eyebrow">Демо-бот</span><h3 style="margin-top:10px">Открыть прямо сейчас</h3><p>Сценарий обращения, ответы и заявка в демо-боте.</p><div class="result"><a href="demo-bot.html" class="inline">Открыть демо-бота →</a></div></div>
+<div class="card reveal"><span class="section-eyebrow">Лендинг с заявкой</span><h3 style="margin-top:10px">Форма и уведомление</h3><p>Сайт с формой, заявкой в Telegram и уведомлением менеджеру.</p><div class="result">Детали и результаты по запросу.</div></div>
+<div class="card reveal"><span class="section-eyebrow">Такси и логистика</span><h3 style="margin-top:10px">Бот для водителей</h3><p>Заказы, статусы, баланс. Интеграция с Яндекс.Такси.</p><div class="result">Детали и результаты по запросу.</div></div></div>
+<p class="bc-note">Мы не публикуем имена и цифры без разрешения. Скриншоты и результаты покажем на созвоне.</p>
+</section>
+<section id="process">
+<div class="section-marker reveal"><span class="section-index">03</span><span class="section-rule"></span><span class="section-eyebrow">Процесс</span></div>
+<h2 class="section-title reveal">Как работаем</h2>
+<div class="steps">
+<div class="step reveal"><span class="n">01</span><h3>Заявка</h3><p>Описываете задачу и контакт — отвечаем в рабочее время.</p></div>
+<div class="step reveal"><span class="n">02</span><h3>Разбор</h3><p>Уточняем сценарии, интеграции и ограничения.</p></div>
+<div class="step reveal"><span class="n">03</span><h3>Смета и прототип</h3><p>Фиксируем состав работ и показываем логику.</p></div>
+<div class="step reveal"><span class="n">04</span><h3>Запуск и поддержка</h3><p>Подключаем к вашим системам и донастраиваем.</p></div>
+</div>
+</section>
+<section id="faq">
+<div class="section-marker reveal"><span class="section-index">04</span><span class="section-rule"></span><span class="section-eyebrow">Вопросы</span></div>
+<h2 class="section-title reveal">Ответы на вопросы</h2>
+<div class="faq-item reveal"><h3>Что входит в сайт + бот для заявок?</h3><p>Лендинг с формой, передача заявки в Telegram и уведомление менеджеру. Состав интеграций фиксируем после разбора задачи.</p></div>
+<div class="faq-item reveal"><h3>Нужен ли телефон для заявки?</h3><p>Нет. Достаточно @telegram или e-mail — как вам удобнее.</p></div>
+<div class="faq-item reveal"><h3>Как считается цена?</h3><p>Ориентиры указаны на странице. Точную смету даём после разбора задачи и фиксируем в договоре.</p></div>
+<div class="faq-item reveal"><h3>Кто владеет доступами и хостингом?</h3><p>Хостинг и домен остаются у вас. Работаем через официальные API и доступы по ролям.</p></div>
+<div class="faq-item reveal"><h3>Что после запуска?</h3><p>Дорабатываем логику по отдельному соглашению. Объём поддержки фиксируем в договоре.</p></div>
+</section>
+<section id="lead">
+<div class="section-marker reveal"><span class="section-index">05</span><span class="section-rule"></span><span class="section-eyebrow">Контакты</span></div>
+<div class="lead-grid">
+<div class="lead-copy reveal">
+<h2>Получить бесплатный разбор</h2>
+<p>Опишите, откуда должны приходить заявки, и оставьте @telegram или e-mail. Ответим в рабочее время.</p>
+<div class="bc-contact-row"><a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a></div>
+<p class="bc-note">Телефон не обязателен — достаточно @telegram или e-mail.</p>
+</div>
+<div class="reveal">
+<div class="form-card">
+<form id="siteBotLeadForm" data-lead-form class="form">
+<div class="field"><label for="siteBotLeadForm-name">Имя</label><input type="text" id="siteBotLeadForm-name" name="name" placeholder="Как к вам обращаться" autocomplete="given-name"></div>
+<div class="field"><label for="siteBotLeadForm-phone">Телефон или Telegram/e-mail *</label><input type="text" id="siteBotLeadForm-phone" name="phone" placeholder="+7 (___) ___-__-__, @telegram или e-mail" autocomplete="tel" aria-required="true"></div>
+<div class="field"><label for="siteBotLeadForm-comment">Задача</label><textarea id="siteBotLeadForm-comment" name="comment" rows="3" placeholder="Коротко: что нужно"></textarea></div>
+<div class="bc-hp" aria-hidden="true"><label for="siteBotLeadForm-company">Компания</label><input type="text" id="siteBotLeadForm-company" name="company" tabindex="-1" autocomplete="off"></div>
+<label class="consent"><input type="checkbox" name="consent" required><span>Согласен на обработку персональных данных по <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>
+<button type="submit" class="submit">Получить бесплатный разбор</button>
+<div class="status bc-status" role="status" aria-live="polite"></div>
+<div class="bc-fallback" hidden>Не удалось отправить заявку. Напишите в Telegram: <a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>@Bot_Craft_StudioBot</a><div><button type="button" class="bc-copy" data-bc-copy>Скопировать заявку</button></div></div>
+<p class="form-note">Нажимая кнопку, вы соглашаетесь с обработкой персональных данных. Мы не передаём контакты третьим лицам.</p>
+</form>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-top"><div class="footer-left"><span class="wordmark wordmark-sm">Bot<span class="wm-accent">Craft</span> <span class="wm-sub">Studio</span></span><span>ИП Танский Леонид Анатольевич · © 2026</span></div>
+<div class="footer-links"><a href="index.html">Главная</a><a href="#work">Услуги</a><a href="#prices">Кейсы</a><a href="#faq">Вопросы</a><a href="contacts.html">Контакты</a><a href="cases.html">Все кейсы</a><a href="demo-bot.html">Демо-бот</a><a href="career.html">Карьера</a><a href="privacy.html">Политика</a></div></div>
+<div class="bc-contact-row"><a href="https://t.me/Bot_Craft_StudioBot" target="_blank" rel="noopener" data-contact-telegram>Telegram @Bot_Craft_StudioBot</a></div>
+<div class="footer-bottom">ИНН 773373624748 · ОГРНИП 324774600552225 · Юридический адрес: 125464, г. Москва, ш. Пятницкое, д. 6, к. 6</div>
+</footer>
+</div>
+<script>(function(){
+if(window.innerWidth<768) return;
+var o=document.getElementById('cursor-overlay'),d=document.getElementById('cursor-dot');
+if(!o||!d) return;
+document.addEventListener('mousemove',function(e){o.style.setProperty('--mouse-x',e.clientX+'px');o.style.setProperty('--mouse-y',e.clientY+'px');d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';});
+setTimeout(function(){o.classList.add('hidden')},3000);
+document.querySelectorAll('a,button,.btn-primary').forEach(function(el){el.addEventListener('mouseenter',function(){d.classList.add('hover')});el.addEventListener('mouseleave',function(){d.classList.remove('hover')});});
+})();
+(function(){
+var l=document.getElementById('loader'),c=document.getElementById('loaderChat');
+if(!l||!c) return;
+function msg(text,cls,delay){return new Promise(function(r){setTimeout(function(){var m=document.createElement('div');m.className='msg '+cls;m.innerHTML=text;c.appendChild(m);r();},delay)})}
+function typing(){var t=document.createElement('div');t.className='msg bot';t.id='typingIndicator';t.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';c.appendChild(t)}
+function untyping(){var t=document.getElementById('typingIndicator');if(t)t.remove()}
+msg('Здравствуйте. Что нужно автоматизировать?','user',900).then(function(){return new Promise(function(r){setTimeout(r,900)})}).then(function(){typing();return new Promise(function(r){setTimeout(r,900)})}).then(function(){untyping();return msg('Показываем страницу. Опишите задачу ниже — ответим в рабочее время.','bot',0)}).then(function(){return new Promise(function(r){setTimeout(r,600)})}).finally(function(){l.classList.add('hide')});
+})();
+(function(){var r=document.querySelectorAll('.reveal');if('IntersectionObserver' in window){var o=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.08});r.forEach(function(e){o.observe(e)})}else{r.forEach(function(e){e.classList.add('visible')})}})();
+</script>
+<script src="site-config.js?v=20261220a"></script>
+<script src="site.js?v=20261220a"></script>
+<script src="hero-signal.js?v=20261220a"></script>
+</body>
+</html>

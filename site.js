@@ -4,14 +4,14 @@
   - подключает Яндекс.Метрику на страницах, где её нет;
   - подставляет телефон/e-mail/Telegram из site-config.js;
   - отправляет формы с согласием, UTM и yclid;
-  - считает цели lead / phone_click / telegram_click / calculator_done;
+  - считает цели lead / phone_click / email_click / telegram_click;
   - добавляет мобильную кнопку «Обсудить проект»;
   - показывает запасной канал связи, если форма недоступна.
 */
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '2026-12-19b';
+  window.BC_SITE_JS_VERSION = '20261220a';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -236,104 +236,6 @@
     once.observe(grid);
   }
 
-  function initOdometerStats() {
-    var nums = document.querySelectorAll('.stat-num[data-target]');
-    if (!nums.length) return;
-
-    function build(numEl) {
-      if (numEl.dataset.bcOdo) return null;
-      numEl.dataset.bcOdo = '1';
-      var raw = String(numEl.dataset.target || '');
-      var suffix = String(numEl.dataset.suffix || '');
-      numEl.textContent = '';
-      var tracks = [];
-      raw.split('').forEach(function (ch) {
-        if (/\d/.test(ch)) {
-          var d = document.createElement('span');
-          d.className = 'bc-odo-digit';
-          d.setAttribute('aria-hidden', 'true');
-          var strip = document.createElement('span');
-          strip.className = 'bc-odo-strip';
-          for (var i = 0; i <= 9; i++) {
-            var cell = document.createElement('span');
-            cell.textContent = String(i);
-            strip.appendChild(cell);
-          }
-          d.appendChild(strip);
-          numEl.appendChild(d);
-          tracks.push({ strip: strip, digit: parseInt(ch, 10) });
-        } else {
-          numEl.appendChild(document.createTextNode(ch));
-        }
-      });
-      if (suffix) {
-        var suf = document.createElement('span');
-        suf.className = 'bc-odo-suffix';
-        suf.textContent = suffix;
-        numEl.appendChild(suf);
-      }
-      return { tracks: tracks, raw: raw };
-    }
-
-    function animate(numEl) {
-      if (numEl.dataset.bcOdoDone) return;
-      numEl.dataset.bcOdoDone = '1';
-      var raw = String(numEl.dataset.target || '');
-      var suffix = String(numEl.dataset.suffix || '');
-      var target = parseInt(raw, 10) || 0;
-      if (motionOff) { numEl.textContent = raw + suffix; return; }
-      var built = build(numEl);
-      // если старый скрипт уже успел — перестраиваем из исходных data-атрибутов
-      if (!built) {
-        // уже построено нами ранее, но анимация не запускалась
-        var tracksExisting = [];
-        numEl.querySelectorAll('.bc-odo-strip').forEach(function (strip, i) {
-          var d = (raw.match(/\d/g) || [])[i];
-          tracksExisting.push({ strip: strip, digit: parseInt(d, 10) || 0 });
-        });
-        built = { tracks: tracksExisting, raw: raw };
-      }
-      var tracks = (built && built.tracks) || [];
-      if (!tracks.length) { numEl.textContent = raw + suffix; return; }
-      var start = performance.now();
-      var duration = 1700;
-      function frame(now) {
-        var p = Math.min((now - start) / duration, 1);
-        var ease = 1 - Math.pow(1 - p, 3);
-        var current = Math.floor(ease * target);
-        var s = String(current);
-        while (s.length < raw.length) s = '0' + s;
-        tracks.forEach(function (t, idx) {
-          var want = parseInt(s[idx], 10);
-          if (isNaN(want)) want = t.digit;
-          t.strip.style.transform = 'translateY(-' + (want * 1.2) + 'em)';
-        });
-        if (p < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          tracks.forEach(function (t) { t.strip.style.transform = 'translateY(-' + (t.digit * 1.2) + 'em)'; });
-          numEl.textContent = raw + suffix;
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    var block = document.querySelector('#proof .stat-strip') || nums[0].parentElement;
-    function run() { nums.forEach(animate); }
-
-    if (!('IntersectionObserver' in window)) { run(); return; }
-    // если блок уже виден (например после скролла/якоря) — запускаем сразу
-    var rect = block.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) { run(); return; }
-    var seen = false;
-    var io = new IntersectionObserver(function (entries) {
-      if (seen || !entries[0] || !entries[0].isIntersecting) return;
-      seen = true;
-      io.disconnect();
-      run();
-    }, { threshold: 0.25 });
-    io.observe(block);
-  }
 
   function initLeadForm(form) {
     if (form.dataset.bcReady) return;
@@ -530,40 +432,8 @@
     }
   }, true);
 
-  /* ---------- Калькулятор ---------- */
-  document.addEventListener('bc:calculator-done', function () {
-    track('calculator_done');
-  });
 
-  /* ---------- Мобильный CTA ---------- */
-  function initSticky() {
-    if (document.body.dataset.bcSticky === 'off') return;
-    if (!document.querySelector('#lead, [data-lead-form]')) return;
-    if (document.querySelector('.bc-sticky')) return;
 
-    var leadHref = document.getElementById('lead') ? '#lead' : 'index.html#lead';
-    var sticky = document.createElement('div');
-    sticky.className = 'bc-sticky';
-    sticky.innerHTML =
-      '<a href="' + leadHref + '" class="bc-sticky-primary">Обсудить проект</a>' +
-      '<button type="button" class="bc-sticky-secondary" data-brief-open>Бриф 20 сек</button>';
-    document.body.appendChild(sticky);
-    document.body.classList.add('bc-sticky-on');
-    applyContacts();
-  }
-
-  /* ---------- CTA «Прислать задачу» ---------- */
-  var challengeCta = document.querySelector('[data-challenge-cta]');
-  if (challengeCta) {
-    challengeCta.addEventListener('click', function () {
-      var textarea = document.getElementById('commentInput');
-      if (!textarea) return;
-      if (!textarea.value.trim()) {
-        textarea.value = 'Задача, от которой отказались: ';
-      }
-      setTimeout(function () { textarea.focus({ preventScroll: true }); }, 400);
-    });
-  }
 
   /* ---------- Быстрый бриф ---------- */
   (function initBrief() {
@@ -971,7 +841,5 @@
 
   initDraftHero();
   initProcessPulse();
-  initOdometerStats();
   applyContacts();
-  initSticky();
 })();
