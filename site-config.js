@@ -1,13 +1,13 @@
 /*
   Единая конфигурация сайта.
-  Публичный контакт — живой e-mail: gyrffrdgg@icloud.com.
-  Публичного Telegram-бота больше нет: бот гонит только заявки с сайта, диалог не ведёт.
+  Публичные контакты: e-mail и личный Telegram владельца.
+  Публичный Telegram-бот не используется; бот принимает только заявки с сайта.
 */
 window.BC_CONFIG = {
   phone: "",                       // не публикуем: нет проверенного номера
   email: "gyrffrdgg@icloud.com",   // живой контакт, отвечаем лично
-  telegram: "",                    // публичный контакт убран
-  telegramLabel: "",
+  telegram: "https://t.me/Bot_Craft_Studio", // личный Telegram владельца
+  telegramLabel: "@Bot_Craft_Studio",
   hiringTelegram: "",              // вакансии тоже через e-mail
   max: "",                         // ссылка на MAX-бот, если есть
 
