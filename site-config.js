@@ -1,27 +1,24 @@
 /*
   Единая конфигурация сайта.
-  phone и email намеренно пустые: публичная связь идёт только через Telegram.
-  Если понадобится вернуть телефон/e-mail — заполните поля, и ссылки появятся автоматически.
+  Публичный контакт — живой e-mail: gyrffrdgg@icloud.com.
+  Публичного Telegram-бота больше нет: бот гонит только заявки с сайта, диалог не ведёт.
 */
 window.BC_CONFIG = {
-  phone: "",                       // не публикуем: связь только в Telegram
-  email: "",                       // не публикуем: связь только в Telegram
-  telegram: "https://t.me/Bot_Craft_StudioBot",
-  telegramLabel: "@Bot_Craft_StudioBot",
-  hiringTelegram: "https://t.me/BotCraftStudioOfferBot",
-  max: "",                         // ссылка на MAX-бота, если есть
+  phone: "",                       // не публикуем: нет проверенного номера
+  email: "gyrffrdgg@icloud.com",   // живой контакт, отвечаем лично
+  telegram: "",                    // публичный контакт убран
+  telegramLabel: "",
+  hiringTelegram: "",              // вакансии тоже через e-mail
+  max: "",                         // ссылка на MAX-бот, если есть
 
-  // Вариант 1: свой приёмник (Cloudflare Worker).
-  // URL принимает POST JSON и отвечает {ok:true}.
+  // Свой приёмник: Cloudflare Worker. Принимает POST JSON и отвечает {ok:true}.
   leadEndpoint: "https://botcraft-leads.gyrffrdgg.workers.dev/",
   careerEndpoint: "https://botcraft-leads.gyrffrdgg.workers.dev/",
 
-  // Вариант 2: Web3Forms — заявки приходят на e-mail, сервер не нужен.
-  // Получите ключ на web3forms.com и вставьте сюда.
+  // Резервный вариант: Web3Forms — заявки приходят на e-mail.
   web3formsKey: "",
 
-  // Вариант 3: прямая отправка в Telegram без сервера (резерв).
-  // Токены намеренно убраны из клиентского кода: заявки идут через Worker.
+  // Токены не храним в клиентском коде: заявки идут через Worker.
   telegramBotToken: "",
   telegramChatId: "",
   hiringTelegramBotToken: "",
