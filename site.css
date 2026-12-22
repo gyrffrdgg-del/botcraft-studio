@@ -59,6 +59,11 @@ body.nav-open { overflow: hidden; }
 }
 
 .bc-contact-row svg { width: 15px; height: 15px; flex: 0 0 auto; }
+/* ---------- Logo ---------- */
+
+.nav-brand-wrap { display: inline-flex; align-items: center; gap: 10px; }
+.nav-logo-img { height: 30px; width: auto; display: block; }
+.footer-logo-img { height: 40px; width: auto; display: block; opacity: .9; }
 
 .bc-trust-person {
   display: flex;
