@@ -114,7 +114,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opa
 .hero h1 .l1{font-size:clamp(26px,4.2vw,52px);color:#9a9da4;font-weight:200;display:block}
 .hero h1 .l2{font-family:var(--serif);font-style:italic;font-size:clamp(40px,6.8vw,84px);font-weight:400;background:linear-gradient(135deg,#c9a87c 20%,#dfcba3 60%,#c9a87c 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:-4px;letter-spacing:-.005em;display:block}
 .hero h1 .l3{font-size:clamp(46px,8.4vw,114px);font-weight:200;color:var(--text);margin-top:-8px;letter-spacing:-.04em;display:block}
-.hero h1 .l1.hero-slogan{font-size:clamp(22px,3vw,36px);color:var(--text);font-weight:200;letter-spacing:-.02em;line-height:1.25;max-width:100%}
+.hero h1 .l1.hero-slogan{font-size:clamp(34px,5.6vw,68px);color:var(--text);font-weight:200;letter-spacing:-.02em;line-height:1.15;max-width:100%}
 .hero-sub{font-size:15px;font-weight:300;color:#b0b3b8;max-width:560px;line-height:1.8;margin-bottom:30px;background:rgba(201,168,124,.03);padding:14px 18px;border-radius:4px;border-left:2px solid rgba(201,168,124,.2)}
 .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:30px}
 .hero-meta{font-family:var(--mono);font-size:10.5px;font-weight:300;letter-spacing:1.8px;color:#8f94a1;display:flex;gap:20px;flex-wrap:wrap;opacity:1;border-top:1px solid rgba(201,168,124,.08);padding-top:18px}
@@ -307,20 +307,32 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;flex-directi
 .step{display:none;animation:fadeStep .4s ease}
 .step.active{display:block}
 @keyframes fadeStep{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
-.option-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.option-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.option-card{border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:border-color .3s,background .3s,transform .2s;background:rgba(255,255,255,.02);user-select:none}
-.option-card:hover{transform:translateY(-2px)}
-.option-card.selected{border-color:var(--accent);background:var(--accent-soft)}
-.option-card .icon{display:block;margin-bottom:6px;color:var(--accent)}
-.option-card .icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin:0 auto;display:block}
-.option-card .label{font-size:13.5px;color:var(--text);font-weight:400;line-height:1.4}
-.option-card .desc{font-size:11px;color:var(--dim);margin-top:4px;font-weight:300;line-height:1.5}
-.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+.calc-progress{display:flex;gap:6px;margin-bottom:36px}
+.calc-progress .seg{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.calc-progress .seg.fill{background:var(--gradient-hero)}
+.calc-progress .seg.current::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:segShine 1.5s linear infinite}
+@keyframes segShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.calc-q{font-family:var(--serif);font-size:clamp(22px,3vw,30px);font-weight:400;color:var(--text);margin-bottom:6px}
+.calc-q-sub{color:var(--muted);font-size:14px;margin-bottom:26px;font-weight:300}
+.option-grid,.option-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:640px){.option-grid,.option-grid-2{grid-template-columns:1fr}}
+.option-card{position:relative;border:1px solid var(--line);border-radius:16px;padding:24px 20px 20px;text-align:left;cursor:pointer;transition:border-color .35s,background .35s,transform .18s,box-shadow .35s;background:rgba(255,255,255,.02);user-select:none;overflow:hidden}
+.option-card::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(201,168,124,.10),transparent 45%);opacity:0;transition:opacity .35s;pointer-events:none}
+.option-card:hover{border-color:rgba(201,168,124,.45);transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.option-card:hover::before{opacity:1}
+.option-card:active{transform:translateY(-1px) scale(.985)}
+.option-card.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.option-card.selected::after{content:'\2713';position:absolute;top:12px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--gradient-btn);color:var(--bg);font-size:12px;line-height:22px;text-align:center;font-family:var(--mono);animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.option-card .icon{display:block;margin-bottom:14px;color:var(--accent)}
+.option-card .icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+.option-card .label{font-size:16.5px;color:var(--text);font-weight:400;line-height:1.35}
+.option-card .desc{font-size:12.5px;color:var(--dim);margin-top:5px;font-weight:300;line-height:1.5}
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:12px}
 .step-nav .btn-prev{background:none;border:1px solid var(--line-strong);color:var(--muted);padding:8px 24px;border-radius:8px;font-family:var(--mono);font-size:12px;font-weight:300;cursor:pointer;transition:.3s}
 .step-nav .btn-prev:hover{border-color:var(--accent);color:var(--accent)}
-.step-nav .btn-next{background:var(--gradient-btn);color:var(--bg);padding:10px 32px;border-radius:8px;font-family:var(--mono);font-size:12px;font-weight:400;border:none;cursor:pointer;transition:.3s}
-.step-nav .btn-next:hover{opacity:.85;transform:translateY(-2px)}
+.btn-next{display:inline-block;background:var(--gradient-btn);color:var(--bg);padding:12px 34px;border-radius:8px;font-family:var(--mono);font-size:12px;font-weight:400;border:none;cursor:pointer;transition:.3s}
+.btn-next:hover{opacity:.85;transform:translateY(-2px)}
 .result-card{background:var(--accent-soft);border-radius:16px;padding:24px;margin-bottom:16px;border:1px solid var(--line-strong)}
 .result-card .total-price{font-family:var(--serif);font-size:40px;font-weight:400;background:var(--gradient-hero);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
 .result-card .price-breakdown{font-size:14px;color:var(--muted);margin-top:8px;font-weight:300;line-height:1.7}
@@ -418,7 +430,7 @@ body{cursor:auto}
 <meta name="twitter:title" content="Ваш бизнес достоин нормальной цифровизации — BotCraft Studio" />
 <meta name="twitter:description" content="BotCraft Studio — цифровизация для бизнеса: боты, сайты, CRM и автоматизация. Бесплатный разбор задачи." />
 <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-<link rel="stylesheet" href="site.css?v=20261222c" />
+<link rel="stylesheet" href="site.css?v=20261222d" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -571,12 +583,12 @@ body{cursor:auto}
 <div class="service-grid">
 <div class="tilt-card reveal reveal-delay-1">
 <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><circle cx="8.5" cy="11" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r=".6" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r=".6" fill="currentColor" stroke="none"/></svg></div>
-<h3><a href="taxi-bot.html">Боты под задачу</a></h3>
+<h3><a href="service-bots.html">Боты под задачу</a></h3>
 <p>Telegram, MAX или сайт: приём заявок, ответы клиентам, уведомления команде.</p>
 </div>
 <div class="tilt-card reveal reveal-delay-2">
 <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg></div>
-<h3><a href="max-bot.html">Сайты, которые приносят заявки</a></h3>
+<h3><a href="service-web.html">Сайты, которые приносят заявки</a></h3>
 <p>Сайт, посадочные под рекламу и форма, которая доводит заявку до CRM.</p>
 </div>
 <div class="tilt-card reveal reveal-delay-3">
@@ -620,53 +632,49 @@ body{cursor:auto}
 <h2 class="section-title reveal">Соберите задачу за минуту</h2>
 <p class="section-sub reveal" style="max-width:640px;">Четыре вопроса — и мы поймём, с чем вы пришли. Никаких цен на этом шаге: стоимость называем после разбора, устно или письменно.</p>
 <div class="constructor-wrapper reveal">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px;">
-<div style="font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:1px;white-space:nowrap;">Шаг <span id="stepNum">1</span> из 4</div>
-<div style="flex:1;height:2px;background:var(--line-strong);border-radius:2px;overflow:hidden;"><div id="progressBar" style="width:25%;height:100%;background:var(--gradient-hero);transition:width .5s ease;"></div></div>
-<div style="font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;"><span id="progressText">25%</span></div>
-</div>
+<div class="calc-progress" id="calcProgress" aria-hidden="true"></div>
+
 <div id="stepContainer">
 <div class="step active" data-step="1">
-<h3 style="font-family:var(--serif);font-size:21px;font-weight:400;color:var(--text);margin-bottom:8px;">1. Какой у вас бизнес?</h3>
-<p style="color:var(--muted);font-size:14px;margin-bottom:22px;font-weight:300;">Направление подскажет нам, с чем работать.</p>
+<h3 class="calc-q">Где вы работаете?</h3>
+<p class="calc-q-sub">Один клик — и идём дальше.</p>
 <div class="option-grid" id="step1Options">
 <div class="option-card" data-value="services" onclick="selectOption(this,1)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg></span><div class="label">Услуги</div><div class="desc">Клиника, салон, сервис</div></div>
 <div class="option-card" data-value="trade" onclick="selectOption(this,1)"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.6 11h10.8L21 8H7"/></svg></span><div class="label">Торговля</div><div class="desc">Магазин, опт, селлер</div></div>
 <div class="option-card" data-value="logistics" onclick="selectOption(this,1)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M5 16h14l-1-5-2-4H8L6 11z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg></span><div class="label">Логистика</div><div class="desc">Доставка, таксопарк</div></div>
 <div class="option-card" data-value="other" onclick="selectOption(this,1)"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span><div class="label">Другое</div><div class="desc">Опишу в заявке</div></div>
 </div>
-<div class="validation-hint" id="step1Hint"></div>
 </div>
 <div class="step" data-step="2">
-<h3 style="font-family:var(--serif);font-size:21px;font-weight:400;color:var(--text);margin-bottom:8px;">2. Что нужно сделать?</h3>
-<p style="color:var(--muted);font-size:14px;margin-bottom:22px;font-weight:300;">Одно или несколько направлений.</p>
+<h3 class="calc-q">Что делаем?</h3>
+<p class="calc-q-sub">Главное направление — остальное уточним на разборе.</p>
 <div class="option-grid" id="step2Options">
-<div class="option-card package-card" data-group="package" data-value="bot" onclick="selectPackage(this)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg></span><div class="label">Бот</div><div class="desc">Telegram, MAX или сайт</div></div>
-<div class="option-card package-card" data-group="package" data-value="site" onclick="selectPackage(this)"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><div class="label">Сайт</div><div class="desc">Лендинг или с заявками</div></div>
-<div class="option-card package-card" data-group="package" data-value="crm" onclick="selectPackage(this)"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.1"/><circle cx="5" cy="18" r="2.1"/><circle cx="19" cy="12" r="2.1"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><line x1="7" y1="7" x2="16.6" y2="11.2"/><line x1="7" y1="17" x2="16.6" y2="12.8"/></svg></span><div class="label">CRM</div><div class="desc">amoCRM, Bitrix24</div></div>
+<div class="option-card" data-value="bot" data-group="package" onclick="selectPackage(this)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg></span><div class="label">Бот</div><div class="desc">Telegram, MAX или сайт</div></div>
+<div class="option-card" data-value="site" data-group="package" onclick="selectPackage(this)"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><div class="label">Сайт</div><div class="desc">Лендинг или с заявками</div></div>
+<div class="option-card" data-value="crm" data-group="package" onclick="selectPackage(this)"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.1"/><circle cx="5" cy="18" r="2.1"/><circle cx="19" cy="12" r="2.1"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><line x1="7" y1="7" x2="16.6" y2="11.2"/><line x1="7" y1="17" x2="16.6" y2="12.8"/></svg></span><div class="label">CRM</div><div class="desc">amoCRM, Bitrix24</div></div>
 </div>
-<p style="color:var(--muted);font-size:13px;margin:20px 0 12px;font-weight:300;">После запуска:</p>
-<div class="option-grid" id="supportOptions">
-<div class="option-card support-card-option" data-group="support" data-value="none" onclick="selectSupport(this)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div class="label">Сами справимся</div><div class="desc">3 месяца поддержки уже включены</div></div>
-<div class="option-card support-card-option" data-group="support" data-value="growth" onclick="selectSupport(this)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg></span><div class="label">Развиваем дальше</div><div class="desc">Новые сценарии и отчёты</div></div>
-</div>
-<div style="margin-top:12px;font-size:13px;color:var(--dim);font-weight:300;">Выбрано: <span id="serviceCount">0</span></div>
-<div class="validation-hint" id="step2Hint"></div>
 </div>
 <div class="step" data-step="3">
-<h3 style="font-family:var(--serif);font-size:21px;font-weight:400;color:var(--text);margin-bottom:8px;">3. Что мешает расти?</h3>
-<p style="color:var(--muted);font-size:14px;margin-bottom:22px;font-weight:300;">Выберите главную проблему.</p>
-<div class="option-grid-2" id="step3Options">
-<div class="option-card" data-value="rutine" onclick="selectOption(this,3)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><div class="label">Ручная работа</div><div class="desc">Повторяющиеся задачи</div></div>
-<div class="option-card" data-value="lose" onclick="selectOption(this,3)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div class="label">Теряем обращения</div><div class="desc">Долго отвечаем</div></div>
-<div class="option-card" data-value="conversion" onclick="selectOption(this,3)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg></span><div class="label">Мало заявок</div><div class="desc">Слабая конверсия</div></div>
-<div class="option-card" data-value="ads-cost" onclick="selectOption(this,3)"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span><div class="label">Дорогая реклама</div><div class="desc">Нет отдачи</div></div>
+<h3 class="calc-q">Что после запуска?</h3>
+<p class="calc-q-sub">Первые 3 месяца поддержки входят бесплатно — в любом варианте.</p>
+<div class="option-grid" id="supportOptions">
+<div class="option-card" data-value="none" data-group="support" onclick="selectSupport(this)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div class="label">Сами справимся</div><div class="desc">3 месяца поддержки уже включены</div></div>
+<div class="option-card" data-value="growth" data-group="support" onclick="selectSupport(this)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg></span><div class="label">Развиваем дальше</div><div class="desc">Новые сценарии и отчёты</div></div>
 </div>
-<div class="validation-hint" id="step3Hint"></div>
 </div>
 <div class="step" data-step="4">
-<h3 style="font-family:var(--serif);font-size:21px;font-weight:400;color:var(--text);margin-bottom:8px;">4. Готово</h3>
-<p style="color:var(--muted);font-size:14px;margin-bottom:22px;font-weight:300;">Мы уже видим вводные. Осталось отправить — и назовём состав и стоимость.</p>
+<h3 class="calc-q">Что мешает расти?</h3>
+<p class="calc-q-sub">Выберите то, что бесит больше всего.</p>
+<div class="option-grid-2" id="step3Options">
+<div class="option-card" data-value="rutine" onclick="selectOption(this,4)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><div class="label">Ручная работа</div><div class="desc">Повторяющиеся задачи</div></div>
+<div class="option-card" data-value="lose" onclick="selectOption(this,4)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div class="label">Теряем обращения</div><div class="desc">Долго отвечаем</div></div>
+<div class="option-card" data-value="conversion" onclick="selectOption(this,4)"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg></span><div class="label">Мало заявок</div><div class="desc">Слабая конверсия</div></div>
+<div class="option-card" data-value="ads-cost" onclick="selectOption(this,4)"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span><div class="label">Дорогая реклама</div><div class="desc">Нет отдачи</div></div>
+</div>
+</div>
+<div class="step" data-step="5">
+<h3 class="calc-q">Готово</h3>
+<p class="calc-q-sub">Мы уже видим вводные. Отправьте — назовём состав и стоимость.</p>
 <div id="resultContainer">
 <div class="result-card">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
@@ -688,14 +696,14 @@ body{cursor:auto}
 <div style="margin-top:8px;font-size:13px;color:var(--dim);font-weight:300;">Сфера: <span id="resultBusiness" style="color:var(--text);">—</span></div>
 <div style="margin-top:4px;font-size:13px;color:var(--dim);font-weight:300;">Проблема: <span id="resultPain" style="color:var(--text);">—</span></div>
 </div>
-<div style="margin-top:22px;padding:16px;background:rgba(255,255,255,.02);border-radius:12px;border:1px solid var(--line);font-size:13.5px;color:var(--muted);font-weight:300;line-height:1.7;">Стоимость не считаем машинно — её называет человек после разбора задачи. Это бесплатно и ни к чему не обязывает.</div>
+<div style="margin-top:22px;padding:16px;background:rgba(255,255,255,.02);border-radius:12px;border:1px solid var(--line);font-size:13.5px;color:var(--muted);font-weight:300;line-height:1.7;">Стоимость не считаем машинно — её называет человек после разбора. Это бесплатно и ни к чему не обязывает.</div>
+<div style="margin-top:20px;"><button class="btn-next" onclick="goToLead()">Отправить и узнать цену</button></div>
 </div>
 </div>
 </div>
 <div class="step-nav">
-<button class="btn-prev" id="prevBtn" onclick="prevStep()" style="visibility:hidden;">← Назад</button>
-<div><button class="btn-next" id="nextBtn" onclick="nextStep()">Далее →</button></div>
-</div>
+<button class="btn-prev" id="prevBtn" onclick="prevStep()" style="visibility:hidden;">&larr; Назад</button>
+<span style="font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;">4 вопроса &middot; 30 секунд</span>
 </div>
 </section>
 
@@ -876,13 +884,40 @@ if (el) el.remove();
 }
 async function start() {
 try {
-await addMsg('Где всё? Куда пропал сайт? Я ничего не вижу…', 'user', 1600);
-await new Promise(function(r){ setTimeout(r, 2400); });
+var scenes = [
+  [
+    ['Где всё? Куда пропал сайт? Я ничего не вижу…', 'user', 1600],
+    ['Всё ясно и без слов, <b style="font-weight:400;color:var(--accent)">BotCraft Studio</b>.<br>Мы уже загружаем для вас полный цифровой инструментарий.<br>Подождите пару секунд — сайт появится.', 'bot', 0]
+  ],
+  [
+    ['Мне нужен бот. И сайт. И чтобы всё само работало.', 'user', 1500],
+    ['Разумный запрос. Собираем… <b style="font-weight:400;color:var(--accent)">BotCraft Studio</b> уже на линии.', 'bot', 0]
+  ],
+  [
+    ['А долго?', 'user', 1200],
+    ['Разбор — бесплатно и быстро. Сайт — уже через пару секунд. Остальное обсудим лично.', 'bot', 0]
+  ],
+  [
+    ['Слушайте, а вы вообще кто?', 'user', 1600],
+    ['Те, кто доводит цифровизацию до работающего процесса. Секунду, открываем дверь.', 'bot', 0]
+  ],
+  [
+    ['У меня задача, от которой все отказались.', 'user', 1500],
+    ['Наш любимый тип задачи. Загружаем инструментарий…', 'bot', 0]
+  ],
+  [
+    ['Так, минутку, тут что-то грузится…', 'user', 1400],
+    ['Это мы. Уже почти. Пару секунд.', 'bot', 0]
+  ]
+];
+var pick = scenes[Math.floor(Math.random() * scenes.length)];
+await addMsg(pick[0][0], pick[0][1], pick[0][2]);
+await new Promise(function(r){ setTimeout(r, 2000 + Math.floor(Math.random() * 600)); });
 showTyping();
-await new Promise(function(r){ setTimeout(r, 1400); });
+await new Promise(function(r){ setTimeout(r, 1100 + Math.floor(Math.random() * 500)); });
 hideTyping();
-await addMsg('Всё ясно и без слов, <b style="font-weight:400;color:var(--accent)">BotCraft Studio</b>.<br>Мы уже загружаем для вас полный цифровой инструментарий.<br>Подождите пару секунд — сайт появится.', 'bot', 0);
-await new Promise(function(r){ setTimeout(r, 1400); });
+await addMsg(pick[1][0], pick[1][1], 0);
+await new Promise(function(r){ setTimeout(r, 1300); });
 } catch(e) { console.warn(e); }
 finally {
 loader.classList.add('hide');
@@ -1025,7 +1060,7 @@ document.addEventListener('bc:calculator-done', function(){
 
 (function(){
   if (!document.getElementById('stepContainer')) return;
-  var cs = 1, ts = 4, finished = false;
+  var cs = 1, ts = 5, finished = false, lock = false;
   var st = { business: null, package: null, support: null, pain: null };
   var packages = {
     bot: { label: 'Бот (Telegram, MAX или сайт)' },
@@ -1046,88 +1081,96 @@ document.addEventListener('bc:calculator-done', function(){
     return out;
   }
   function resetResultIfNeeded() {
-    if (finished) { finished = false; renderResult(); }
+    if (finished) { finished = false; renderProgress(); }
+  }
+
+  /* подсветка плитки под курсором */
+  document.querySelectorAll('.option-card').forEach(function(card){
+    card.addEventListener('mousemove', function(e){
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* сегментный прогресс */
+  var prog = byId('calcProgress');
+  if (prog && !prog.children.length) {
+    for (var i = 0; i < ts; i++) { var d = document.createElement('div'); d.className = 'seg'; prog.appendChild(d); }
+  }
+  function renderProgress() {
+    if (!prog) return;
+    [].forEach.call(prog.children, function(seg, i) {
+      var cls = 'seg';
+      if (finished || i < cs - 1) cls += ' fill';
+      else if (i === cs - 1) cls += ' current';
+      seg.className = cls;
+    });
+  }
+
+  function setStep(n) {
+    cs = n;
+    document.querySelectorAll('.step').forEach(function(e){ e.classList.remove('active'); });
+    var step = document.querySelector('.step[data-step="' + n + '"]');
+    if (step) step.classList.add('active');
+    renderProgress();
+    byId('prevBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+  }
+
+  function autoNext(delay) {
+    lock = true;
+    setTimeout(function(){ lock = false; nextStep(); }, delay || 430);
   }
 
   window.selectOption = function(el, step) {
+    if (lock) return;
     var grid = el.closest('.option-grid') || el.closest('.option-grid-2');
     if (!grid) return;
     grid.querySelectorAll('.option-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     if (step === 1) st.business = el.dataset.value;
-    if (step === 3) st.pain = el.dataset.value;
-    var hint = byId('step' + step + 'Hint');
-    if (hint) hint.textContent = '';
-    resetResultIfNeeded();
+    if (step === 4) st.pain = el.dataset.value;
+    autoNext();
   };
 
   window.selectPackage = function(el) {
+    if (lock) return;
     document.querySelectorAll('#step2Options .option-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     st.package = el.dataset.value;
-    var hint = byId('step2Hint');
-    if (hint) hint.textContent = '';
-    syncCount();
-    resetResultIfNeeded();
+    autoNext();
   };
 
   window.selectSupport = function(el) {
-    var wasSelected = el.classList.contains('selected');
+    if (lock) return;
     document.querySelectorAll('#supportOptions .option-card').forEach(function(c){ c.classList.remove('selected'); });
-    st.support = wasSelected ? null : el.dataset.value;
-    if (!wasSelected) el.classList.add('selected');
-    syncCount();
-    resetResultIfNeeded();
+    el.classList.add('selected');
+    st.support = el.dataset.value;
+    autoNext(520);
   };
 
-  function syncCount() {
-    var count = byId('serviceCount');
-    if (count) count.textContent = String(labels().length);
-  }
-
-  function setStep(n) {
-    document.querySelectorAll('.step').forEach(function(e){ e.classList.remove('active'); });
-    var step = document.querySelector('.step[data-step="' + n + '"]');
-    if (step) step.classList.add('active');
-    cs = n;
-    var p = cs / ts * 100;
-    byId('progressBar').style.width = p + '%';
-    byId('progressText').textContent = Math.round(p) + '%';
-    byId('stepNum').textContent = cs;
-    byId('prevBtn').style.visibility = cs === 1 ? 'hidden' : 'visible';
-    byId('nextBtn').textContent = cs === ts ? 'Готово' : 'Далее →';
-  }
-
-  function hint(step, msg) {
-    var h = byId('step' + step + 'Hint');
-    if (h) h.textContent = msg;
-  }
-
-  function finalize() {
-    renderResult();
-    finished = true;
-    byId('nextBtn').textContent = 'Отправить и узнать цену';
-    try { sessionStorage.setItem('bc_calc', JSON.stringify(labels())); } catch(e) {}
-    document.dispatchEvent(new CustomEvent('bc:calculator-done'));
-  }
-
   window.nextStep = function() {
-    if (finished) {
-      var lead = byId('lead');
-      if (lead) lead.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    if (cs === 1 && !st.business) return hint(1, 'Выберите сферу');
-    if (cs === 2 && !st.package) return hint(2, 'Выберите, что нужно');
-    if (cs === 3 && !st.pain) return hint(3, 'Выберите проблему');
-    if (cs === ts) return finalize();
+    if (cs === ts) return;
     setStep(cs + 1);
     if (cs === ts) finalize();
   };
 
   window.prevStep = function() {
-    if (cs > 1) { finished = false; setStep(cs - 1); }
+    if (cs > 1) { finished = false; lock = false; setStep(cs - 1); }
   };
+
+  window.goToLead = function() {
+    var lead = byId('lead');
+    if (lead) lead.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  function finalize() {
+    renderResult();
+    finished = true;
+    renderProgress();
+    try { sessionStorage.setItem('bc_calc', JSON.stringify(labels())); } catch(e) {}
+    document.dispatchEvent(new CustomEvent('bc:calculator-done'));
+  }
 
   function renderResult() {
     var main = st.package && packages[st.package] ? packages[st.package].label : '';
@@ -1146,8 +1189,8 @@ document.addEventListener('bc:calculator-done', function(){
   setStep(1);
 })();
 </script>
-<script src="site-config.js?v=20261222c"></script>
-<script src="site.js?v=20261222c"></script>
-<script src="hero-signal.js?v=20261222c"></script>
+<script src="site-config.js?v=20261222d"></script>
+<script src="site.js?v=20261222d"></script>
+<script src="hero-signal.js?v=20261222d"></script>
 </body>
 </html>

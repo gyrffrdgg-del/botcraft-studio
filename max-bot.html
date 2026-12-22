@@ -17,6 +17,31 @@ ym(111198502,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",
 </script>
 <style>
 :root{--bg:#0A0B10;--text:#E8E5DC;--muted:#b0b3b8;--dim:#7a7d86;--accent:#C9A87C;--accent-soft:rgba(201,168,124,.06);--line:rgba(201,168,124,.1);--line-strong:rgba(201,168,124,.25);--serif:'Playfair Display',Georgia,serif;--sans:'Inter',sans-serif;--mono:'IBM Plex Mono',monospace;--gradient-hero:linear-gradient(135deg,#c9a87c 0%,#dfcba3 60%,#c9a87c 100%);--gradient-btn:linear-gradient(135deg,#c9a87c,#dabf92);--gradient-card:linear-gradient(145deg,rgba(201,168,124,.04),rgba(201,168,124,.01))}
+/* ---------- GLASS SHOWCASE THEME (MAX) ---------- */
+.mx-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mx-scene .band{position:absolute;width:140vmax;height:220px;left:-20vmax;top:18%;background:linear-gradient(100deg,transparent 20%,rgba(201,168,124,.10) 50%,transparent 80%);transform:rotate(-8deg);filter:blur(6px);animation:bandDrift 14s ease-in-out infinite}
+.mx-scene .band.b2{top:64%;animation-duration:19s;animation-direction:reverse;opacity:.6}
+@keyframes bandDrift{0%,100%{transform:rotate(-8deg) translateX(-4%)}50%{transform:rotate(-8deg) translateX(4%)}}
+.mx-glass{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);border-radius:22px;backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);position:relative;overflow:hidden}
+.mx-ticker{overflow:hidden;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding:18px 0;margin:34px 0 8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mx-ticker-track{display:flex;gap:56px;width:max-content;animation:tick 30s linear infinite}
+.mx-ticker:hover .mx-ticker-track{animation-play-state:paused}
+.mx-chip{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.mx-chip b{color:var(--accent);font-weight:400}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mx-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:38px}
+.mx-flow .mx-glass{padding:24px 20px;transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .45s}
+.mx-flow .mx-glass:hover{transform:translateY(-6px);border-color:rgba(201,168,124,.4)}
+.mx-flow .stage{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--accent);display:block;margin-bottom:38px}
+.mx-flow h3{font-family:var(--serif);font-size:19px;font-weight:400;margin-bottom:10px}
+.mx-flow p{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0}
+.mx-cta{margin-top:64px;padding:42px 38px;display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
+.mx-cta h2{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);font-weight:400;margin:0 0 8px}
+.mx-cta p{color:var(--muted);font-size:15px;margin:0;max-width:460px;line-height:1.75}
+@media(max-width:900px){.mx-flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.mx-flow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.mx-scene .band,.mx-ticker-track{animation:none}}
+
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden}body{font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.7;color:var(--text);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased;cursor:none}
 a{color:inherit;text-decoration:none;cursor:none}
@@ -89,9 +114,7 @@ section{padding:70px 0;border-top:1px solid var(--line)}
 .step .n{font-family:var(--mono);color:var(--accent);font-size:12px;margin-bottom:8px;display:block}
 .step h3{font-family:var(--serif);font-size:18px;font-weight:400;margin-bottom:6px}
 .step p{font-size:13px;color:var(--muted);line-height:1.6}
-.faq-item{border-bottom:1px solid var(--line);padding:20px 0;max-width:800px}
-.faq-item h3{font-family:var(--serif);font-size:17.5px;font-weight:400;margin-bottom:6px}
-.faq-item p{font-size:14px;color:var(--muted);line-height:1.7}
+
 .lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 .lead-copy h2{font-family:var(--serif);font-size:clamp(26px,3.6vw,36px);font-weight:400;margin-bottom:14px}
 .lead-copy p{font-size:15px;color:var(--muted);max-width:440px;line-height:1.8}
@@ -132,7 +155,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-siz
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Бот для MAX: заявки сообщества в CRM" />
 <meta name="twitter:description" content="Бот для MAX: заявки, ответы на вопросы и навигация в сообществе. Состав и цена — после бесплатного разбора." />
-<link rel="stylesheet" href="site.css?v=20261222c" />
+<link rel="stylesheet" href="site.css?v=20261222d" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://botcraftstudio.ru/"},{"@type":"ListItem","position":2,"name":"Бот для MAX: заявки сообщества в CRM","item":"https://botcraftstudio.ru/max-bot.html"}]}
 </script>
@@ -166,47 +189,52 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-siz
 
 <div class="site-wrapper">
 <main id="main">
+<div class="mx-scene" aria-hidden="true"><div class="band"></div><div class="band b2"></div></div>
+
 <header class="hero" id="hero">
-<canvas id="heroSignal" aria-hidden="true"></canvas>
 <div class="hero-content">
-<div class="hero-badge">BotCraft Studio · бот для MAX</div>
-<h1><span class="l1">Бот для MAX:</span><span class="l2">заявки сообщества не теряются и попадают в CRM</span></h1>
-<ul class="bc-checks"><li>Заявки из сообщества собираются в одном месте</li>
-<li>Типовые вопросы и навигацию ведёт бот</li>
-<li>Данные уходят в CRM, доступы остаются у вас</li></ul>
-<div><a href="#lead" class="btn-primary">Получить бесплатный разбор</a></div>
+<div class="hero-badge">BotCraft Studio · витрина возможностей</div>
+<h1><span class="l1">MAX-сообщество</span><span class="l2">работает, а не просто существует</span></h1>
+<p class="hero-sub">Заявки из сообщества не теряются в ленте: бот подхватывает, отвечает и кладёт готовую карточку в CRM. Вы видите каждое обращение.</p>
+<div><a href="#lead" class="btn-primary">Собрать свой сценарий</a></div>
 </div>
 </header>
-<section id="work">
-<div class="section-marker reveal"><span class="section-index">01</span><span class="section-rule"></span><span class="section-eyebrow">Что сделаем</span></div>
-<h2 class="section-title reveal">Что сделаем</h2>
-<p class="section-sub reveal">Разбор задачи, сценарии, интеграции и поддержка. Состав и стоимость фиксируем после бесплатного разбора.</p>
-<div class="cards" id="prices"><div class="card reveal"><h3>Приём заявок</h3><p>3 сценария заявок, ответы на типовые вопросы и уведомление администратору.</p></div>
-<div class="card reveal"><h3>Работающий процесс</h3><p>Всё из первого этапа, интеграция с amoCRM или Bitrix24, навигация для новичков и отчёт по обращениям.</p></div>
-<div class="card reveal"><h3>Несколько сообществ</h3><p>Всё из второго, несколько сообществ, роли и приоритетная поддержка месяц.</p></div></div><div class="guarantee-block" style="margin-top:26px;text-align:left;">
-<h3>Поддержка после запуска</h3>
-<p>Первые 3 месяца поддержки входят бесплатно — правим сценарии, следим за работой и отвечаем на вопросы.</p>
+
+<div class="mx-ticker" aria-hidden="true">
+<div class="mx-ticker-track">
+<span class="mx-chip"><b>→</b> заявка из комментария</span>
+<span class="mx-chip"><b>→</b> ответ за 4 секунды</span>
+<span class="mx-chip"><b>→</b> карточка в amoCRM</span>
+<span class="mx-chip"><b>→</b> навигация новичка</span>
+<span class="mx-chip"><b>→</b> отчёт за неделю</span>
+<span class="mx-chip"><b>→</b> заявка из комментария</span>
+<span class="mx-chip"><b>→</b> ответ за 4 секунды</span>
+<span class="mx-chip"><b>→</b> карточка в amoCRM</span>
+<span class="mx-chip"><b>→</b> навигация новичка</span>
+<span class="mx-chip"><b>→</b> отчёт за неделю</span>
+</div>
+</div>
+
+<section id="flow" style="padding:40px 0 10px">
+<div class="section-marker reveal"><span class="section-index">01</span><span class="section-rule"></span><span class="section-eyebrow">Путь заявки</span></div>
+<h2 class="section-title reveal">От сообщения до сделки — четыре шага</h2>
+<div class="mx-flow">
+<div class="mx-glass reveal"><span class="stage">шаг 01</span><h3>Сообщение</h3><p>Человек пишет в сообщество MAX — как обычно, без форм и регистраций.</p></div>
+<div class="mx-glass reveal reveal-delay-1"><span class="stage">шаг 02</span><h3>Бот отвечает</h3><p>Мгновенно закрывает типовые вопросы и уточняет, что нужно.</p></div>
+<div class="mx-glass reveal reveal-delay-2"><span class="stage">шаг 03</span><h3>CRM получает</h3><p>Готовая карточка с историей переписки падает менеджеру.</p></div>
+<div class="mx-glass reveal reveal-delay-3"><span class="stage">шаг 04</span><h3>Вы видите цифры</h3><p>Недельный отчёт: сколько заявок, какие вопросы, что спросили, а ответа нет.</p></div>
 </div>
 </section>
-<section id="process">
-<div class="section-marker reveal"><span class="section-index">02</span><span class="section-rule"></span><span class="section-eyebrow">Процесс</span></div>
-<h2 class="section-title reveal">Как работаем</h2>
-<div class="steps">
-<div class="step reveal"><span class="n">01</span><h3>Аудит</h3><p>Смотрим текущие обращения и цифры.</p></div>
-<div class="step reveal"><span class="n">02</span><h3>Проверка</h3><p>Отбираем сценарии, которые дают результат.</p></div>
-<div class="step reveal"><span class="n">03</span><h3>Смета и прототип</h3><p>Фиксируем состав работ и подписываем NDA.</p></div>
-<div class="step reveal"><span class="n">04</span><h3>Запуск и рост</h3><p>Внедряем, считаем эффект, масштабируем.</p></div>
+
+<section id="lead">
+<div id="leadFormAnchor" style="margin-top:36px">
+<div class="mx-glass mx-cta reveal">
+<div>
+<h2>Покажем на вашем сообществе</h2>
+<p>Бесплатный разбор: приносите сценарий — показываем, что заберёт бот и сколько заявок перестанет теряться. NDA до передачи доступов.</p>
 </div>
-</section>
-<section id="faq">
-<div class="section-marker reveal"><span class="section-index">04</span><span class="section-rule"></span><span class="section-eyebrow">Вопросы</span></div>
-<h2 class="section-title reveal">Ответы на вопросы</h2>
-<div class="faq-item reveal"><h3>Что делает бот в MAX?</h3><p>Принимает заявки, отвечает на типовые вопросы, помогает новичкам и передаёт данные в CRM.</p></div>
-<div class="faq-item reveal"><h3>Можно ли начать с малого?</h3><p>Да. Стартуем с бота для заявок, дальше добавляем сценарии по фактическим обращениям.</p></div>
-<div class="faq-item reveal"><h3>Сколько стоит?</h3><p>Зависит от состава работ. После бесплатного разбора называем одну цифру за всё — без «от» и скрытых доплат.</p></div>
-<div class="faq-item reveal"><h3>Подписываете ли NDA?</h3><p>Да. Всегда, до передачи доступов и материалов.</p></div>
-<div class="faq-item reveal"><h3>Есть ли поддержка после запуска?</h3><p>Да. Первые 3 месяца входят бесплатно, дальше — по договорённости.</p></div>
-</section>
+<a href="#leadFormAnchor" class="btn-primary" id="mxOpenForm">Оставить заявку</a>
+</div>
 <section id="lead">
 <div class="section-marker reveal"><span class="section-index">05</span><span class="section-rule"></span><span class="section-eyebrow">Контакты</span></div>
 <div class="lead-grid">
@@ -232,6 +260,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-siz
 </div>
 </div>
 </div>
+</div>
 </section>
 </main>
 <footer>
@@ -251,15 +280,21 @@ document.querySelectorAll('a,button,.btn-primary').forEach(function(el){el.addEv
 (function(){
 var l=document.getElementById('loader'),c=document.getElementById('loaderChat');
 if(!l||!c) return;
-function msg(text,cls,delay){return new Promise(function(r){setTimeout(function(){var m=document.createElement('div');m.className='msg '+cls;m.innerHTML=text;c.appendChild(m);r();},delay)})}
+function msg(t,cls,d){return new Promise(function(r){setTimeout(function(){var m=document.createElement('div');m.className='msg '+cls;m.innerHTML=t;c.appendChild(m);r()},d)})}
 function typing(){var t=document.createElement('div');t.className='msg bot';t.id='typingIndicator';t.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';c.appendChild(t)}
 function untyping(){var t=document.getElementById('typingIndicator');if(t)t.remove()}
-msg('Здравствуйте. Что нужно автоматизировать?','user',900).then(function(){return new Promise(function(r){setTimeout(r,900)})}).then(function(){typing();return new Promise(function(r){setTimeout(r,900)})}).then(function(){untyping();return msg('Показываем страницу. Опишите задачу ниже — ответим в рабочее время.','bot',0)}).then(function(){return new Promise(function(r){setTimeout(r,600)})}).finally(function(){l.classList.add('hide')});
+var hello=['Проверяем сообщество…','Считаем заявки…','Настраиваем витрину…'][Math.floor(Math.random()*3)];
+msg(hello,'user',700).then(function(){return new Promise(function(r){setTimeout(r,700)})}).then(function(){typing();return new Promise(function(r){setTimeout(r,800)})}).then(function(){untyping();return msg('Витрина MAX готова. Смотрите путь заявки — от сообщения до сделки.','bot',0)}).then(function(){return new Promise(function(r){setTimeout(r,500)})}).finally(function(){l.classList.add('hide')});
+})();
+(function(){
+var b=document.getElementById('mxOpenForm');
+if(!b) return;
+b.addEventListener('click',function(e){var t=document.getElementById('leadFormAnchor');if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}});
 })();
 (function(){var r=document.querySelectorAll('.reveal');if('IntersectionObserver' in window){var o=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.08});r.forEach(function(e){o.observe(e)})}else{r.forEach(function(e){e.classList.add('visible')})}})();
 </script>
-<script src="site-config.js?v=20261222c"></script>
-<script src="site.js?v=20261222c"></script>
-<script src="hero-signal.js?v=20261222c"></script>
+<script src="site-config.js?v=20261222d"></script>
+<script src="site.js?v=20261222d"></script>
+<script src="hero-signal.js?v=20261222d"></script>
 </body>
 </html>

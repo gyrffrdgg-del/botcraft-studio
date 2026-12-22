@@ -17,6 +17,35 @@ ym(111198502,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",
 </script>
 <style>
 :root{--bg:#0A0B10;--text:#E8E5DC;--muted:#b0b3b8;--dim:#7a7d86;--accent:#C9A87C;--accent-soft:rgba(201,168,124,.06);--line:rgba(201,168,124,.1);--line-strong:rgba(201,168,124,.25);--serif:'Playfair Display',Georgia,serif;--sans:'Inter',sans-serif;--mono:'IBM Plex Mono',monospace;--gradient-hero:linear-gradient(135deg,#c9a87c 0%,#dfcba3 60%,#c9a87c 100%);--gradient-btn:linear-gradient(135deg,#c9a87c,#dabf92);--gradient-card:linear-gradient(145deg,rgba(201,168,124,.04),rgba(201,168,124,.01))}
+/* ---------- GLASS SHOWCASE THEME ---------- */
+.tb-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.tb-scene .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.tb-scene .orb-a{width:520px;height:520px;background:radial-gradient(circle,rgba(201,168,124,.32),transparent 70%);top:-160px;right:-120px;animation:orbFloat 16s ease-in-out infinite}
+.tb-scene .orb-b{width:420px;height:420px;background:radial-gradient(circle,rgba(120,140,255,.14),transparent 70%);bottom:-140px;left:-100px;animation:orbFloat 21s ease-in-out infinite reverse}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,50px) scale(1.08)}}
+.tb-glass{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);border-radius:22px;backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);position:relative;overflow:hidden}
+.tb-glass::after{content:'';position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.045) 48%,transparent 60%);pointer-events:none}
+.tb-vitrine{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.tb-vcard{padding:30px 26px;transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .45s}
+.tb-vcard:hover{transform:translateY(-8px);border-color:rgba(201,168,124,.4)}
+.tb-vcard .num{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--accent);opacity:.85;display:block;margin-bottom:44px}
+.tb-vcard h3{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin-bottom:12px}
+.tb-vcard p{font-size:14px;color:var(--muted);line-height:1.75;margin:0}
+.tb-phone{width:min(330px,86vw);margin:0 auto;border-radius:38px;padding:14px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.tb-screen{border-radius:28px;background:#0D0E14;border:1px solid rgba(255,255,255,.07);padding:22px 18px;min-height:400px;display:flex;flex-direction:column;gap:12px}
+.tb-screen .hdr{text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.tb-bub{max-width:82%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.tb-bub.on{opacity:1;transform:translateY(0)}
+.tb-bub.u{align-self:flex-end;background:linear-gradient(135deg,#C9A87C,#D8BC93);color:#0A0B10;border-bottom-right-radius:4px}
+.tb-bub.b{align-self:flex-start;background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.07);border-bottom-left-radius:4px}
+.tb-bub .ok{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#8fd6a5;border:1px solid rgba(143,214,165,.35);border-radius:20px;padding:2px 10px}
+.tb-demo-hint{text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-top:16px}
+.tb-cta-band{margin-top:70px;padding:44px 40px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.tb-cta-band h2{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);font-weight:400;margin:0 0 8px}
+.tb-cta-band p{color:var(--muted);font-size:15px;margin:0;max-width:460px;line-height:1.75}
+@media(max-width:900px){.tb-vitrine{grid-template-columns:1fr}.tb-cta-band{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.tb-scene .orb{animation:none}.tb-bub{transition:none}}
+
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden}body{font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.7;color:var(--text);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased;cursor:none}
 a{color:inherit;text-decoration:none;cursor:none}
@@ -132,7 +161,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-siz
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Бот для таксопарка: заявки водителей в CRM | BotCraft Studio" />
 <meta name="twitter:description" content="Бот для таксопарка: заявки от водителей и интеграция с Яндекс.Такси. Состав и цена — после бесплатного разбора." />
-<link rel="stylesheet" href="site.css?v=20261222c" />
+<link rel="stylesheet" href="site.css?v=20261222d" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://botcraftstudio.ru/"},{"@type":"ListItem","position":2,"name":"Бот для таксопарка: заявки водителей в CRM | BotCraft Studio","item":"https://botcraftstudio.ru/taxi-bot.html"}]}
 </script>
@@ -166,55 +195,57 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-siz
 
 <div class="site-wrapper">
 <main id="main">
+<div class="tb-scene" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div></div>
+
 <header class="hero" id="hero">
-<canvas id="heroSignal" aria-hidden="true"></canvas>
 <div class="hero-content">
-<div class="hero-badge">BotCraft Studio · бот для таксопарка</div>
-<h1><span class="l1">Бот для таксопарка:</span><span class="l2">заявки водителей сами попадают диспетчеру и в CRM</span></h1>
-<ul class="bc-checks"><li>Водитель отправляет заявку без звонка диспетчеру</li>
-<li>Статусы и типовые вопросы закрывает бот</li>
-<li>Заявка уходит в CRM, доступы остаются у вас</li></ul>
-<div><a href="#lead" class="btn-primary">Получить бесплатный разбор</a></div>
+<div class="hero-badge">BotCraft Studio · витрина возможностей</div>
+<h1><span class="l1">Таксопарк</span><span class="l2">без диспетчерской из 2000-х</span></h1>
+<p class="hero-sub">Водитель пишет боту — заявка сама падает диспетчеру и в CRM. Статусы, типовые вопросы, баланс — без звонков и «алло, вы где?».</p>
+<div><a href="#lead" class="btn-primary">Запустить в своём таксопарке</a></div>
 </div>
 </header>
-<section id="work">
-<div class="section-marker reveal"><span class="section-index">01</span><span class="section-rule"></span><span class="section-eyebrow">Что сделаем</span></div>
-<h2 class="section-title reveal">Что сделаем</h2>
-<p class="section-sub reveal">Разбор задачи, сценарии, интеграции и поддержка. Состав и стоимость фиксируем после бесплатного разбора.</p>
-<div class="cards" id="prices"><div class="card reveal"><h3>Приём заявок</h3><p>3 сценария от водителей, FAQ, уведомление диспетчеру и передача заявки по webhook.</p></div>
-<div class="card reveal"><h3>Работающий процесс</h3><p>Всё из первого этапа, интеграция с amoCRM или Bitrix24, сценарии под роли и отчёт по обращениям.</p></div>
-<div class="card reveal"><h3>Несколько филиалов</h3><p>Всё из второго, связка с процессами Яндекс.Такси, права доступа и несколько филиалов.</p></div></div><div class="guarantee-block" style="margin-top:26px;text-align:left;">
-<h3>Поддержка после запуска</h3>
-<p>Первые 3 месяца поддержки входят бесплатно — правим сценарии, следим за работой и отвечаем на вопросы.</p>
+
+<section id="demo" style="padding:40px 0 30px">
+<div class="tb-phone">
+<div class="tb-screen" id="tbScreen">
+<div class="hdr">Бот таксопарка · демо</div>
+<div class="tb-bub u" data-t="0">Смена с 8 утра, машина свободна</div>
+<div class="tb-bub b" data-t="400">Принял. Заявка №1042 ушла диспетчеру.</div>
+<div class="tb-bub b" data-t="900">Заказ найден: Тверская → Шереметьево. Взять?</div>
+<div class="tb-bub u" data-t="1400">Взять</div>
+<div class="tb-bub b" data-t="1900">Закрепил. <span class="ok">записано в CRM</span></div>
+</div>
+</div>
+<div class="tb-demo-hint">Живой сценарий · так он работает у водителя</div>
+</section>
+
+<section id="abilities">
+<div class="section-marker reveal"><span class="section-index">01</span><span class="section-rule"></span><span class="section-eyebrow">Что умеет</span></div>
+<h2 class="section-title reveal">Три витрины возможностей</h2>
+<div class="tb-vitrine">
+<div class="tb-glass tb-vcard reveal"><span class="num">/01</span><h3>Заявки без диспетчера</h3><p>Водитель выбирает смену и заказы в боте. Диспетчер видит всё в CRM и вмешивается, только когда правда нужно.</p></div>
+<div class="tb-glass tb-vcard reveal reveal-delay-1"><span class="num">/02</span><h3>Яндекс.Такси внутри</h3><p>Официальное API: заказы, статусы, баланс парка. Не «поверх», а вшито в процессы.</p></div>
+<div class="tb-glass tb-vcard reveal reveal-delay-2"><span class="num">/03</span><h3>Масштаб на филиалы</h3><p>Роли, права доступа, несколько парков в одном боте. Открыли второй парк — бот уже готов.</p></div>
 </div>
 </section>
-<section id="process">
-<div class="section-marker reveal"><span class="section-index">02</span><span class="section-rule"></span><span class="section-eyebrow">Процесс</span></div>
-<h2 class="section-title reveal">Как работаем</h2>
-<div class="steps">
-<div class="step reveal"><span class="n">01</span><h3>Аудит</h3><p>Смотрим текущие обращения и цифры.</p></div>
-<div class="step reveal"><span class="n">02</span><h3>Проверка</h3><p>Отбираем сценарии, которые дают результат.</p></div>
-<div class="step reveal"><span class="n">03</span><h3>Смета и прототип</h3><p>Фиксируем состав работ и подписываем NDA.</p></div>
-<div class="step reveal"><span class="n">04</span><h3>Запуск и рост</h3><p>Внедряем, считаем эффект, масштабируем.</p></div>
+
+<section id="lead" style="border-top:none">
+<div class="tb-glass tb-cta-band reveal">
+<div>
+<h2>Покажем на вашей смене</h2>
+<p>Бесплатный разбор: приносите сценарий вашего парка — показываем, что заберёт бот. NDA подписываем до передачи доступов.</p>
 </div>
-</section>
-<section id="faq">
-<div class="section-marker reveal"><span class="section-index">04</span><span class="section-rule"></span><span class="section-eyebrow">Вопросы</span></div>
-<h2 class="section-title reveal">Ответы на вопросы</h2>
-<div class="faq-item reveal"><h3>Что делает бот для таксопарка?</h3><p>Принимает заявки от водителей, отвечает на типовые вопросы, отправляет уведомления диспетчеру и передаёт данные в CRM.</p></div>
-<div class="faq-item reveal"><h3>Работаете ли вы с Яндекс.Такси?</h3><p>Да. Подключаем бот к вашим процессам через доступы по ролям и официальные API. Состав интеграции фиксируем после аудита.</p></div>
-<div class="faq-item reveal"><h3>Сколько стоит?</h3><p>Зависит от состава работ. После бесплатного разбора называем одну цифру за всё — без «от» и скрытых доплат.</p></div>
-<div class="faq-item reveal"><h3>Подписываете ли NDA?</h3><p>Да. Всегда, до передачи доступов и материалов.</p></div>
-<div class="faq-item reveal"><h3>Есть ли поддержка после запуска?</h3><p>Да. Первые 3 месяца входят бесплатно, дальше — по договорённости.</p></div>
-</section>
-<section id="lead">
-<div class="section-marker reveal"><span class="section-index">05</span><span class="section-rule"></span><span class="section-eyebrow">Контакты</span></div>
+<a href="#leadFormAnchor" class="btn-primary" id="tbOpenForm">Оставить заявку</a>
+</div>
+
+<div id="leadFormAnchor" style="margin-top:40px">
 <div class="lead-grid">
 <div class="lead-copy reveal">
 <h2>Получить бесплатный разбор</h2>
 <p>Опишите, какие заявки должны приходить от водителей, и оставьте контакт. Ответим в рабочее время.</p>
 <div class="bc-contact-row"><a href="mailto:gyrffrdgg@icloud.com" target="_blank" rel="noopener" data-contact-email>E-mail: gyrffrdgg@icloud.com</a><a href="https://t.me/Bot_Craft_Studio" target="_blank" rel="noopener">Личный Telegram</a></div>
-<p class="bc-note">Леонид Танский · ИП · ИНН 773475339010 · ОГРНИП 326774600272770 · NDA всегда</p>
+<p class="bc-note">Леонид Танский · ИП · ИНН 773475339010 · NDA всегда</p>
 </div>
 <div class="reveal">
 <div class="form-card">
@@ -229,6 +260,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-siz
 <div class="bc-fallback" hidden>Не удалось отправить заявку. Напишите на gyrffrdgg@icloud.com: <a href="mailto:gyrffrdgg@icloud.com" target="_blank" rel="noopener" data-contact-email>gyrffrdgg@icloud.com</a><div><button type="button" class="bc-copy" data-bc-copy>Скопировать заявку</button></div></div>
 <p class="form-note">Нажимая кнопку, вы соглашаетесь с обработкой персональных данных. Мы не передаём контакты третьим лицам.</p>
 </form>
+</div>
 </div>
 </div>
 </div>
@@ -254,12 +286,27 @@ if(!l||!c) return;
 function msg(text,cls,delay){return new Promise(function(r){setTimeout(function(){var m=document.createElement('div');m.className='msg '+cls;m.innerHTML=text;c.appendChild(m);r();},delay)})}
 function typing(){var t=document.createElement('div');t.className='msg bot';t.id='typingIndicator';t.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';c.appendChild(t)}
 function untyping(){var t=document.getElementById('typingIndicator');if(t)t.remove()}
+var openers=[
+'Здарова. Это бот таксопарка?',
+'Он самый. Пять секунд — и покажу, как он забирает заявки у диспетчера.'
+];
+var pick=Math.floor(Math.random()*2)===0;
 msg('Здравствуйте. Что нужно автоматизировать?','user',900).then(function(){return new Promise(function(r){setTimeout(r,900)})}).then(function(){typing();return new Promise(function(r){setTimeout(r,900)})}).then(function(){untyping();return msg('Показываем страницу. Опишите задачу ниже — ответим в рабочее время.','bot',0)}).then(function(){return new Promise(function(r){setTimeout(r,600)})}).finally(function(){l.classList.add('hide')});
+})();
+(function(){
+var scr=document.getElementById('tbScreen');
+if(!scr) return;
+var bubbles=scr.querySelectorAll('.tb-bub');
+function play(){bubbles.forEach(function(b){b.classList.remove('on')});bubbles.forEach(function(b){setTimeout(function(){b.classList.add('on')},parseInt(b.dataset.t,10))})}
+var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){play();io.disconnect()}})},{threshold:.35});
+io.observe(scr);
+var openBtn=document.getElementById('tbOpenForm');
+if(openBtn){openBtn.addEventListener('click',function(e){var t=document.getElementById('leadFormAnchor');if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})}
 })();
 (function(){var r=document.querySelectorAll('.reveal');if('IntersectionObserver' in window){var o=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.08});r.forEach(function(e){o.observe(e)})}else{r.forEach(function(e){e.classList.add('visible')})}})();
 </script>
-<script src="site-config.js?v=20261222c"></script>
-<script src="site.js?v=20261222c"></script>
-<script src="hero-signal.js?v=20261222c"></script>
+<script src="site-config.js?v=20261222d"></script>
+<script src="site.js?v=20261222d"></script>
+<script src="hero-signal.js?v=20261222d"></script>
 </body>
 </html>
