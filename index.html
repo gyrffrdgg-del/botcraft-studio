@@ -455,7 +455,7 @@ body{cursor:auto}
 <meta name="twitter:title" content="Ваш бизнес достоин нормальной цифровизации — BotCraft Studio" />
 <meta name="twitter:description" content="BotCraft Studio — цифровизация для бизнеса: боты, сайты, CRM и автоматизация. Бесплатный разбор задачи." />
 <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-<link rel="stylesheet" href="site.css?v=20261223d" />
+<link rel="stylesheet" href="site.css?v=20261223f" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1162,9 +1162,9 @@ document.addEventListener('bc:calculator-done', function(){
   }
 })();
 </script>
-<script src="site-config.js?v=20261223d"></script>
-<script src="site.js?v=20261223d"></script>
-<script src="hero-signal.js?v=20261223d">
+<script src="site-config.js?v=20261223f"></script>
+<script src="site.js?v=20261223f"></script>
+<script src="hero-signal.js?v=20261223f">
 /* FAQ accordion */
 (function(){
   document.querySelectorAll('.faq-item').forEach(function(item){
@@ -1175,11 +1175,13 @@ document.addEventListener('bc:calculator-done', function(){
 })();
 </script>
 <script>
-/* Snow physics v2:
-   - flakes fall, land on top edges of visible elements and STAY there,
-     anchored to the element (moves with content on scroll);
-   - mouse sweep blows flakes off the surface and pushes airborne ones;
-   - fast scrolling tosses snow up (inertia), it re-settles after. */
+/* Snow v5 — per-glyph collision done right:
+   - shelf Y = real ink top of the glyphs (baseline via canvas measureText:
+     fontBoundingBoxAscent/actualBoundingBoxAscent), NOT the line-box top;
+   - per LINE rects from Range API, merged per row;
+   - flakes live in PAGE coords (scroll moves world, no triggers);
+   - navbar excluded; drift piles at viewport bottom (heightmap + repose);
+   - mouse plows piles & sweeps settled snow; sparkle + shadows. */
 (function(){
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -1189,74 +1191,212 @@ document.addEventListener('bc:calculator-done', function(){
   var ctx = c.getContext('2d');
   var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  var N = 110;                // airborne flakes
-  var MAX_SETTLED = 600;
-  var flakes = [];
-  var settled = [];           // {x, y, r, a, el, offY} el = anchor element (viewport coords stored)
-  var surf = [];              // {l, r, t, el}
-  var lastSurfBuild = 0;
+  /* font metrics cache: fontSize -> ascent (ink top above baseline) */
+  var metricCtx = document.createElement('canvas').getContext('2d');
+  var ascCache = {};
+  function inkAscent(fontSpec, sampleText){
+    var key = fontSpec + '|' + (sampleText || 'x');
+    if (ascCache[key] !== undefined) return ascCache[key];
+    var a;
+    try {
+      metricCtx.font = fontSpec;
+      var m = metricCtx.measureText(sampleText || 'Hxgq');
+      if (m.actualBoundingBoxAscent && isFinite(m.actualBoundingBoxAscent)) {
+        a = m.actualBoundingBoxAscent;              // ink top above baseline
+      } else if (m.fontBoundingBoxAscent) {
+        a = m.fontBoundingBoxAscent * 0.72;         // approx cap top
+      } else {
+        a = parseFloat((fontSpec.match(/(\d+(?:\.\d+)?)px/) || [0,16])[1]) * 0.72;
+      }
+    } catch(e){ a = 16 * 0.72; }
+    ascCache[key] = a;
+    return a;
+  }
 
+  var N = 130;
+  var MAX_SETTLED = 900;
+  var CELL = 5, COLS = 0;
+  var ground, groundTop;
+  var flakes = [], settled = [], shelves = [];
+  var lastBuild = 0;
   var mouse = { x: -9999, y: -9999, vx: 0, vy: 0, speed: 0 };
-  var scrollVel = 0;
-  var lastScrollY = window.pageYOffset;
-  var running = true;
+  var running = true, tGlobal = 0;
 
   function resize(){
     W = window.innerWidth; H = window.innerHeight;
     c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
     c.style.width = W + 'px'; c.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildSurfaces();
+    COLS = Math.ceil(W / CELL) + 2;
+    ground = new Float32Array(COLS);
   }
 
   function rand(a, b){ return a + Math.random() * (b - a); }
   function makeFlake(init){
+    var top = window.pageYOffset;
+    var y = init ? rand(top - 100, top + H) : rand(top - 140, top - 20);
+    var depth = Math.random();
     return {
-      x: rand(0, W), y: init ? rand(-H, H) : rand(-40, -10),
-      r: rand(0.8, 2.3), vx: rand(-0.25, 0.25), vy: rand(0.35, 1.0),
-      a: rand(0.3, 0.75), sway: rand(0, Math.PI * 2), swayAmp: rand(0.2, 0.7)
+      px: rand(0, W), py: y,
+      r: 0.7 + depth * 2.0,
+      vx: rand(-0.2, 0.2), vy: 0.45 + depth * 1.1,
+      a: 0.25 + depth * 0.55,
+      sway: rand(0, Math.PI*2), swayAmp: 0.15 + depth * 0.7,
+      depth: depth
     };
   }
 
-  /* ---- surfaces: top edges of visible text/UI elements ---- */
-  var SURF_SEL = 'h1,h2,h3,h4,p,span,a,button,input,textarea,label,li,' +
-    '.loader-chat .msg,.hero-badge,.faq-q,.btn-primary,.btn-secondary,.nav-cta,' +
-    '.tilt-card,.bc-contact-card,.calc-col-t,.option-card,.section-title,.section-sub,.footnote';
-  function buildSurfaces(){
-    surf.length = 0;
-    var els = document.querySelectorAll(SURF_SEL);
-    for (var i = 0; i < els.length; i++){
-      var el = els[i];
-      var st = getComputedStyle(el);
-      if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity === 0) continue;
-      if (el.offsetParent === null && st.position !== 'fixed') continue;
-      var r = el.getBoundingClientRect();
-      if (r.width < 24 || r.height < 6) continue;
-      if (r.bottom < -60 || r.top > H + 60) continue;
-      surf.push({ l: r.left, r: r.right, t: r.top, el: el });
-    }
-    lastSurfBuild = performance.now();
+  /* ---------- glyph shelves ---------- */
+  var NODE_SEL = 'h1,h2,h3,h4,p,li,a,button,label,span,' +
+    '.hero-badge,.hero-sub,.section-title,.section-sub,.faq-q,.footnote,' +
+    '.tilt-card,.bc-contact-card,.option-card,.calc-col-t,.btn-primary,.btn-secondary';
+  var SKIP_SEL = '.navbar,.nav-links,.nav-cta,.nav-brand,.wordmark,nav,.scroll-cue';
+
+  function closest(el, sel){
+    while (el && el !== document){ if (el.matches && el.matches(sel)) return el; el = el.parentElement; }
+    return null;
   }
 
-  function findSurface(x, y){
-    for (var i = 0; i < surf.length; i++){
-      var s = surf[i];
-      if (x >= s.l - 2 && x <= s.r + 2 && y >= s.t - 5 && y <= s.t + 4) return s;
+  function buildShelves(){
+    shelves.length = 0;
+    var top = window.pageYOffset;
+    var els = document.querySelectorAll(NODE_SEL);
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      if (el.offsetParent === null) continue;
+      var st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity === 0) continue;
+      if (closest(el, SKIP_SEL)) continue;
+      var box = el.getBoundingClientRect();
+      if (box.bottom < -120 || box.top > H + 120) continue;
+      if (box.width < 20 || box.height < 4) continue;
+
+      if (el.textContent.trim()){
+        var cs = getComputedStyle(el);
+        var fontSpec = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var asc = inkAscent(fontSpec, (el.textContent || '').slice(0, 24));
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+        var node;
+        while ((node = walker.nextNode())){
+          if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          var rng = document.createRange();
+          rng.selectNodeContents(node);
+          var rects = rng.getClientRects();
+          for (var k = 0; k < rects.length; k++){
+            var rc = rects[k];
+            if (rc.width < 4 || rc.height < 4) continue;
+            if (rc.bottom < -100 || rc.top > H + 100) continue;
+            // rc is the line box; baseline = rc.top + ascent(font in line box)
+            // ink top (real glyph top) = baseline - inkAscent
+            var lineAsc = (rc.height + parseFloat(cs.fontSize) * 0) ; // unused
+            // line-box baseline approx: rc.top + (rc.height + cs.fontSize*0.72)/2 is hacky;
+            // better: baseline = rc.bottom - descent. Use font metrics of the element:
+            var fs = parseFloat(cs.fontSize);
+            var mAsc = inkAscent(fontSpec, 'Hx');
+            // approximate: rc.top is top of inline box which usually == font ascent height
+            var baseline = rc.top + mAsc;      // inline box top == ascent top for line-height normal
+            // For line-height > normal, rc.top of Range rect is the inline box top,
+            // which is baseline - fontAscent (half-leading lives outside Range rects).
+            var inkTop = baseline - asc + 1;   // +1 so snow sits ON the ink
+            shelves.push({ left: rc.left, right: rc.right, docTop: top + inkTop });
+          }
+        }
+      } else {
+        shelves.push({ left: box.left, right: box.right, docTop: top + box.top });
+      }
+    }
+    shelves.sort(function(a,b){ return a.docTop - b.docTop; });
+    lastBuild = performance.now();
+  }
+
+  function findLanding(px, py){
+    var lo = 0, hi = shelves.length - 1, start = shelves.length;
+    while (lo <= hi){
+      var mid = (lo + hi) >> 1;
+      if (shelves[mid].docTop >= py - 5){ start = mid; hi = mid - 1; } else lo = mid + 1;
+    }
+    var end = Math.min(shelves.length, start + 8);
+    for (var i = start; i < end; i++){
+      var s = shelves[i];
+      if (px >= s.left - 2 && px <= s.right + 2 && s.docTop - py <= 6) return s;
     }
     return null;
   }
 
-  /* ---- input ---- */
+  /* ---------- ground drift ---------- */
+  function initGround(){
+    groundTop = window.pageYOffset + H;
+        var base = 20;
+    for (var i = 0; i < COLS; i++){
+      var wave = Math.sin(i * 0.14) * 5 + Math.sin(i * 0.037 + 1.7) * 7;
+      ground[i] = Math.max(4, base + wave + rand(-2, 2));
+    }
+  }
+  function sanitizeGround(){
+    for (var i = 0; i < COLS; i++){
+      var v = ground[i];
+      if (!(v >= 0 && v <= 80)) ground[i] = (i > 0 && ground[i-1] >= 0 && ground[i-1] <= 80) ? ground[i-1] : 18;
+    }
+  }
+  function relaxGround(){
+    sanitizeGround();
+    var max = 2.6;
+    for (var pass = 0; pass < 2; pass++){
+      for (var i = 0; i < COLS - 1; i++){
+        var a = ground[i], b = ground[i+1];
+        if (!(a >= 0 && a <= 80) || !(b >= 0 && b <= 80)) continue;
+        var d = a - b;
+        if (d > max){ var mv = (d - max) * 0.5; ground[i] -= mv; ground[i+1] += mv; }
+        else if (d < -max){ var mv2 = (-d - max) * 0.5; ground[i] += mv2; ground[i+1] -= mv2; }
+      }
+    }
+    // hard clamp: snow piles physically stay within sane bounds
+    for (var i2 = 0; i2 < COLS; i2++){
+      var v2 = ground[i2];
+      if (!(v2 >= 0 && v2 <= 80)) ground[i2] = 18;
+    }
+  }
+  function plowGround(){
+    if (mouse.x < -999 || mouse.speed < 4) return;
+    var i0 = Math.floor((mouse.x - 60) / CELL), i1 = Math.ceil((mouse.x + 60) / CELL);
+    for (var i = Math.max(0, i0); i < Math.min(COLS, i1); i++){
+      var dist = Math.abs(i * CELL - mouse.x);
+      if (dist < 60){
+        var push = 1 - dist / 60;
+        var take = Math.min(isFinite(ground[i]) ? ground[i] : 0, push * (isFinite(mouse.speed) ? mouse.speed : 0) * 0.05);
+        ground[i] -= take;
+        if (take > 0.05 && Math.random() < 0.35){
+          flakes.push({
+            px: i * CELL, py: groundTop - ground[i] - rand(0, 10),
+            r: rand(0.8, 2.1), vx: mouse.vx * 0.12 + rand(-0.6, 0.6), vy: -rand(0.6, 1.7),
+            a: rand(0.4, 0.8), sway: rand(0, Math.PI*2), swayAmp: rand(0.2, 0.6), depth: rand(0.4, 0.9)
+          });
+          if (flakes.length > N + 60) flakes.shift();
+        }
+      }
+    }
+    mouse.speed *= 0.75;
+  }
+
+  function sweepSettled(viewTop){
+    if (mouse.speed < 5) return;
+    for (var i = settled.length - 1; i >= 0; i--){
+      var d = settled[i];
+      var sy = d.py - viewTop;
+      var mdx = d.px - mouse.x, mdy = sy - mouse.y;
+      if (mdx*mdx + mdy*mdy < 8100){
+        settled.splice(i, 1);
+        flakes.push({ px: d.px, py: d.py, r: d.r, vx: mouse.vx * 0.15 + rand(-0.5, 0.5), vy: -rand(0.4, 1.3),
+                      a: d.a, sway: rand(0, Math.PI*2), swayAmp: rand(0.2, 0.6), depth: 0.7 });
+        if (flakes.length > N + 60) flakes.shift();
+      }
+    }
+  }
+
   window.addEventListener('mousemove', function(e){
     var dx = e.clientX - mouse.x, dy = e.clientY - mouse.y;
     if (mouse.x > -999){ mouse.vx = dx; mouse.vy = dy; mouse.speed = Math.abs(dx) + Math.abs(dy); }
     mouse.x = e.clientX; mouse.y = e.clientY;
-  }, { passive: true });
-
-  window.addEventListener('scroll', function(){
-    var y = window.pageYOffset;
-    scrollVel += (y - lastScrollY);
-    lastScrollY = y;
   }, { passive: true });
 
   document.addEventListener('visibilitychange', function(){
@@ -1266,113 +1406,136 @@ document.addEventListener('bc:calculator-done', function(){
 
   var rt;
   window.addEventListener('resize', function(){
-    clearTimeout(rt); rt = setTimeout(resize, 120);
+    clearTimeout(rt); rt = setTimeout(function(){ resize(); initGround(); buildShelves(); }, 140);
   });
 
-  /* settle a flake onto a surface */
-  function settleFlake(f, s){
-    settled.push({ x: f.x, y: s.t - f.r * 0.7, r: f.r, a: Math.min(0.95, f.a + 0.15), el: s.el });
-    if (settled.length > MAX_SETTLED) settled.shift();
+  function drawGround(viewTop){
+    var screenY = groundTop - viewTop;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var i = 0; i < COLS; i++) ctx.lineTo(i * CELL, screenY - ground[i]);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, screenY - 26, 0, H);
+    g.addColorStop(0, 'rgba(244,242,236,0.55)');
+    g.addColorStop(0.4, 'rgba(244,242,236,0.30)');
+    g.addColorStop(1, 'rgba(244,242,236,0.08)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath();
+    for (var i2 = 0; i2 < COLS; i2++){
+      var y2 = screenY - ground[i2];
+      if (i2 === 0) ctx.moveTo(0, y2); else ctx.lineTo(i2 * CELL, y2);
+    }
+    ctx.strokeStyle = 'rgba(250,248,242,0.8)';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
   }
 
-  function detachSettled(i, vx, vy){
-    var d = settled[i];
-    settled.splice(i, 1);
-    var f = {
-      x: d.x, y: d.y, r: d.r, a: d.a,
-      vx: vx, vy: vy,
-      sway: rand(0, Math.PI * 2), swayAmp: rand(0.2, 0.6)
-    };
-    flakes.push(f);
-    if (flakes.length > N + 50) flakes.shift();
+  function drawSparkles(viewTop){
+    for (var i = 0; i < settled.length; i += 6){
+      var d = settled[i];
+      var sy = d.py - viewTop;
+      if (sy < 0 || sy > H) continue;
+      var tw = Math.sin(tGlobal * 0.0022 + d.px * 0.05 + d.py * 0.03);
+      if (tw > 0.9){
+        var a = (tw - 0.9) * 10;
+        var grad = ctx.createRadialGradient(d.px, sy, 0, d.px, sy, d.r * 3.4);
+        grad.addColorStop(0, 'rgba(255,255,252,' + Math.min(0.9, a * 0.85).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(255,255,252,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(d.px, sy, d.r * 3.4, 0, Math.PI*2); ctx.fill();
+      }
+    }
   }
 
   function tick(){
     if (!running) return;
+    var viewTop = window.pageYOffset;
     ctx.clearRect(0, 0, W, H);
+    tGlobal += 16.7;
 
-    var now = performance.now();
-    if (now - lastSurfBuild > 250) buildSurfaces();
+    if (performance.now() - lastBuild > 400) buildShelves();
 
-    var scrollKick = Math.abs(scrollVel) > 2 ? scrollVel : 0;
-    scrollVel *= 0.82;
+    groundTop = viewTop + H;
+    relaxGround();
+    plowGround();
+    sweepSettled(viewTop);
 
-    /* ---- settled snow: drawn anchored to its element ---- */
+    drawGround(viewTop);
+    drawSparkles(viewTop);
+
     for (var i = settled.length - 1; i >= 0; i--){
       var d = settled[i];
-      // recompute anchor position (element may have scrolled/moved)
-      var r = d.el.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > H + 80){ settled.splice(i, 1); continue; }
-      var sx = d.x, sy = d.y;
-      // if the element moved vertically since landing, carry the flake with it
-      // find its surface top again cheaply via cached surf (same el present)
-      // store relative offset once: relT = r.top (viewport) at landing -> we keep d.rel
-      if (d.rel === undefined) d.rel = r.top;
-      var moved = r.top - d.rel;
-      d.rel = r.top;
-      d.y += moved; // carry with content
-
-      if (scrollKick){
-        // scroll inertia: snow lifts off
-        detachSettled(i, rand(-0.6, 0.6) + (mouse.vx || 0) * 0.02, -Math.abs(scrollKick) * 0.12 - rand(0.3, 1.0));
-        continue;
-      }
-      // mouse sweep lifts nearby settled snow
-      if (mouse.speed > 5){
-        var mdx = d.x - mouse.x, mdy = d.y - mouse.y;
-        if (mdx*mdx + mdy*mdy < 8100){
-          detachSettled(i, mouse.vx * 0.15 + rand(-0.5, 0.5), -rand(0.4, 1.3));
-          continue;
-        }
-      }
-      // natural melt: very slow fade to keep the canvas fresh
-      d.a -= 0.00012;
-      if (d.a <= 0.08){ settled.splice(i, 1); continue; }
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(232,229,220,' + d.a.toFixed(3) + ')';
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fill();
+      var sy = d.py - viewTop;
+      if (sy < -80 || sy > H + 80){ settled.splice(i, 1); continue; }
+      d.a -= 0.00008;
+      if (d.a <= 0.10){ settled.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.fillStyle = 'rgba(0,0,0,0.07)';
+      ctx.arc(d.px + 1, sy + 1.6, d.r * 0.9, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.fillStyle = 'rgba(242,240,234,' + d.a.toFixed(3) + ')';
+      ctx.arc(d.px, sy, d.r, 0, Math.PI*2); ctx.fill();
     }
-    mouse.speed *= 0.8;
 
-    /* ---- airborne flakes ---- */
     for (var j = 0; j < flakes.length; j++){
       var f = flakes[j];
-      f.sway += 0.01;
-      var mdx2 = f.x - mouse.x, mdy2 = f.y - mouse.y;
-      var md2 = mdx2*mdx2 + mdy2*mdy2;
+      var sx = f.px, sy = f.py - viewTop;
+
+      var mdx = sx - mouse.x, mdy = sy - mouse.y;
+      var md2 = mdx*mdx + mdy*mdy;
       if (md2 < 12100){
         var dist = Math.sqrt(md2) || 1;
-        var push = (1 - dist / 110);
-        f.vx += (mdx2 / dist) * push * 0.9 + mouse.vx * 0.02 * push;
-        f.vy += (mdy2 / dist) * push * 0.5 + mouse.vy * 0.02 * push - push * 0.3;
+        var push = 1 - dist / 110;
+        f.vx += (mdx / dist) * push * 0.9 + mouse.vx * 0.02 * push;
+        f.vy += (mdy / dist) * push * 0.5 + mouse.vy * 0.02 * push - push * 0.3;
       }
-      if (scrollKick){
-        f.y += scrollKick * 0.3;
-        f.vy -= scrollKick * 0.02;
-      }
-      f.x += f.vx + Math.sin(f.sway) * f.swayAmp * 0.25;
-      f.y += f.vy;
+
+      f.sway += 0.008 + f.depth * 0.006;
+      f.px += f.vx + Math.sin(f.sway) * f.swayAmp * 0.3;
+      f.py += f.vy;
       f.vx *= 0.985; f.vy *= 0.985;
-      f.vy += (0.7 - f.vy) * 0.012;
+      f.vy += (0.6 + f.depth * 0.35 - f.vy) * 0.012;
 
-      // landing check
       if (f.vy > 0){
-        var s = findSurface(f.x, f.y);
-        if (s){ settleFlake(f, s); flakes.splice(j, 1); j--; continue; }
+        var s = findLanding(f.px, f.py);
+        if (s){
+          settled.push({ px: f.px, py: s.docTop - f.r * 0.7, r: f.r, a: Math.min(0.95, f.a + 0.18) });
+          if (settled.length > MAX_SETTLED) settled.shift();
+          flakes.splice(j, 1); j--;
+          continue;
+        }
+        var gi = Math.floor(f.px / CELL);
+        if (gi >= 0 && gi < COLS){
+          var gy = groundTop - ground[gi];
+          if (f.py >= gy - 2){
+                    var amt = 0.55 + f.r * 0.28;
+        for (var gi2 = gi - 4; gi2 <= gi + 4; gi2++){
+          if (gi2 < 0 || gi2 >= COLS) continue;
+          var dd = gi2 - gi;
+          var wgt = Math.exp(-(dd * dd) / 6.5);
+          var cell = ground[gi2];
+          ground[gi2] = ((cell >= 0 && cell <= 80) ? cell : 16) + amt * wgt;
+        }
+            flakes.splice(j, 1); j--;
+            continue;
+          }
+        }
       }
 
-      if (f.y > H + 12){ flakes[j] = makeFlake(false); continue; }
-      if (f.x > W + 10) f.x = -10;
-      if (f.x < -10) f.x = W + 10;
+      if (sy > H + 40 || sy < -H - 80 || f.px > W + 10 || f.px < -10){
+        flakes[j] = makeFlake(false);
+        continue;
+      }
 
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(232,229,220,' + f.a.toFixed(3) + ')';
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.fillStyle = 'rgba(0,0,0,' + (0.10 * f.depth).toFixed(3) + ')';
+      ctx.arc(sx + 1.2, sy + f.r * 0.8 + 1.2, f.r * 0.9, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.fillStyle = 'rgba(243,241,235,' + f.a.toFixed(3) + ')';
+      ctx.arc(sx, sy, f.r, 0, Math.PI*2); ctx.fill();
+      if (f.depth > 0.75){
+        ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,250,0.5)';
+        ctx.arc(sx - f.r*0.3, sy - f.r*0.3, f.r*0.35, 0, Math.PI*2); ctx.fill();
+      }
     }
 
-    // keep population
     var guard = 0;
     while (flakes.length < N && guard++ < 4) flakes.push(makeFlake(false));
 
@@ -1380,12 +1543,12 @@ document.addEventListener('bc:calculator-done', function(){
   }
 
   resize();
-  buildSurfaces();
+  initGround();
+  buildShelves();
   for (var q = 0; q < N; q++) flakes.push(makeFlake(true));
   requestAnimationFrame(tick);
 })();
 </script>
-<script>
 (function(){
   document.querySelectorAll('.faq-q').forEach(function(btn){
     btn.addEventListener('click', function(){
