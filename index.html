@@ -455,7 +455,7 @@ body{cursor:auto}
 <meta name="twitter:title" content="Ваш бизнес достоин нормальной цифровизации — BotCraft Studio" />
 <meta name="twitter:description" content="BotCraft Studio — цифровизация для бизнеса: боты, сайты, CRM и автоматизация. Бесплатный разбор задачи." />
 <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-<link rel="stylesheet" href="site.css?v=20261223b" />
+<link rel="stylesheet" href="site.css?v=20261223c" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -526,9 +526,7 @@ body{cursor:auto}
 </script>
 <style id="snowFx">
 #snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100005;opacity:.9}
-.loader-chat{position:relative}
-.loader-chat::before{content:'';position:absolute;left:-6px;right:-6px;top:-10px;height:10px;background:linear-gradient(180deg,rgba(232,229,220,0) 0%,rgba(232,229,220,.10) 60%,rgba(232,229,220,.22) 100%);border-radius:10px 10px 2px 2px;filter:blur(.3px);pointer-events:none;opacity:.9}
-.loader-chat .msg{position:relative}
+
 @media(prefers-reduced-motion:reduce){#snowCanvas{display:none}}
 </style></head>
 <body>
@@ -1164,9 +1162,9 @@ document.addEventListener('bc:calculator-done', function(){
   }
 })();
 </script>
-<script src="site-config.js?v=20261223b"></script>
-<script src="site.js?v=20261223b"></script>
-<script src="hero-signal.js?v=20261223b">
+<script src="site-config.js?v=20261223c"></script>
+<script src="site.js?v=20261223c"></script>
+<script src="hero-signal.js?v=20261223c">
 /* FAQ accordion */
 (function(){
   document.querySelectorAll('.faq-item').forEach(function(item){
@@ -1197,50 +1195,14 @@ document.addEventListener('bc:calculator-done', function(){
   function init(){ flakes=[]; for(var i=0;i<N;i++) flakes.push(makeFlake(true)); }
   var running=true;
   document.addEventListener('visibilitychange', function(){ running=!document.hidden; if(running) requestAnimationFrame(tick); });
-  function surfaces(){
-    var sels = ['.loader-chat .msg', '.loader-chat', '.hero-sub', '.hero-badge'];
-    var rects = [];
-    for (var s=0;s<sels.length;s++){
-      var els = document.querySelectorAll(sels[s]);
-      for (var j=0;j<els.length;j++){
-        var el = els[j];
-        var r = el.getBoundingClientRect();
-        if (r.width > 30 && r.height > 6 && r.bottom > 0 && r.top < H) rects.push({l:r.left-2, r:r.right+2, t:r.top-1});
-      }
-    }
-    return rects;
-  }
   function tick(){
     if(!running) return;
     ctx.clearRect(0,0,W,H);
-    var surf = surfaces();
-    // tiny settled snow caps on surfaces
-    ctx.fillStyle = 'rgba(232,229,220,0.22)';
-    for (var s=0;s<surf.length;s++){
-      var sr = surf[s];
-      ctx.fillRect(sr.l, sr.t, sr.r-sr.l, 2);
-    }
     for(var i=0;i<flakes.length;i++){
       var f=flakes[i];
       f.sway += 0.008;
       f.x += f.vx + Math.sin(f.sway)*f.swayAmp*0.25;
       f.y += f.vy;
-      // land on surfaces gently
-      var landed = false;
-      for (var s=0;s<surf.length;s++){
-        var sr = surf[s];
-        if (f.x >= sr.l && f.x <= sr.r && f.y >= sr.t-3 && f.y <= sr.t+2 && f.vy > 0) {
-          // draw a tiny dot at landing point and respawn
-          ctx.beginPath();
-          ctx.fillStyle = 'rgba(232,229,220,'+Math.min(0.9,f.a+0.2).toFixed(3)+')';
-          ctx.arc(f.x, sr.t-1, f.r*0.9, 0, Math.PI*2);
-          ctx.fill();
-          flakes[i]=makeFlake(false);
-          landed = true;
-          break;
-        }
-      }
-      if (landed) continue;
       if (f.y > H+10){ flakes[i]=makeFlake(false); flakes[i].y = -10; continue; }
       if (f.x > W+10) f.x = -10;
       if (f.x < -10) f.x = W+10;
