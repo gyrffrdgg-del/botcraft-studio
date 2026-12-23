@@ -88,6 +88,7 @@ h1 em{font-family:var(--serif);font-style:italic;font-weight:400;background:line
 .cta-band h2{font-family:var(--serif);font-size:clamp(22px,3vw,30px);font-weight:400;margin-bottom:8px}
 .cta-band p{color:var(--muted);max-width:480px;margin:0;line-height:1.75}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-size:12px;text-align:center}
+
 </style>
 </head>
 <body>
@@ -98,6 +99,26 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
 #spinOpen .spin-logo{width:92px;height:auto;animation:spinIn 1s cubic-bezier(.6,.05,.25,1) forwards;filter:drop-shadow(0 6px 26px rgba(201,168,124,.35))}
 @keyframes spinIn{0%{transform:rotateY(0) scale(.72);opacity:.4}55%{transform:rotateY(540deg) scale(1.06);opacity:1}100%{transform:rotateY(720deg) scale(1.5);opacity:0}}
 #spinOpen.spin{background:transparent}
+
+/* === CRM: настоящая плата + живые импульсы === */
+.board-photo{position:relative;border:1px solid var(--line-strong);border-radius:22px;overflow:hidden;min-height:460px;margin-top:8px;background:#0b0c10}
+.board-photo img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.52) contrast(1.18) saturate(.9)}
+.board-photo::after{content:'';position:absolute;inset:0;background:
+  radial-gradient(620px 340px at 72% 30%,rgba(201,168,124,.16),transparent 65%),
+  linear-gradient(180deg,rgba(10,11,16,.25) 0%,rgba(10,11,16,.72) 100%)}
+.board-photo .bp-chip{position:absolute;z-index:3;border:1px solid rgba(201,168,124,.45);border-radius:12px;background:rgba(10,10,13,.82);padding:12px 16px;font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#B7B9C0;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.board-photo .bp-chip b{display:block;font-family:var(--sans);font-size:14px;letter-spacing:0;text-transform:none;font-weight:400;color:#E8E5DC;margin-bottom:2px}
+.board-photo .bp-chip.c1{left:6%;top:12%}
+.board-photo .bp-chip.c2{left:50%;top:42%;transform:translate(-50%,-50%);border-color:var(--accent);box-shadow:0 0 34px rgba(201,168,124,.3);padding:16px 22px;background:rgba(18,15,10,.9)}
+.board-photo .bp-chip.c3{left:7%;bottom:14%}
+.board-photo .bp-chip.c4{right:7%;top:16%}
+.board-photo .bp-chip.c5{right:7%;bottom:15%}
+.board-photo svg.wires{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.board-photo svg.wires path{fill:none;stroke:rgba(201,168,124,.38);stroke-width:1.2;stroke-dasharray:4 7;animation:bpDash 1.6s linear infinite}
+@keyframes bpDash{to{stroke-dashoffset:-22}}
+.board-photo .spark{position:absolute;z-index:2;width:9px;height:9px;border-radius:50%;background:#F3DFB6;box-shadow:0 0 14px 3px rgba(201,168,124,.85),0 0 3px #fff;top:0;left:0;pointer-events:none}
+.board-photo .bp-note{position:absolute;left:0;right:0;bottom:14px;z-index:3;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(232,229,220,.65)}
+@media(max-width:768px){.board-photo{min-height:380px}.board-photo .bp-chip{padding:9px 12px;font-size:9px}.board-photo .bp-chip b{font-size:12.5px}.board-photo .bp-chip.c2{padding:12px 16px}}
 </style>
 
 <nav class="navbar">
@@ -125,16 +146,21 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
 </header>
 
 <section class="board-sec wrap">
-<div class="board" id="board" aria-label="Схема: заявки стекаются в CRM и превращаются в деньги">
-<div class="glow"></div>
-<div class="chip client"><b>Клиент</b>заявка с сайта / бота</div>
-<div class="chip crm"><b>CRM · мозг</b>всё стекается сюда</div>
-<div class="chip sotrudnik"><b>Сотрудник</b>видит задачу сразу</div>
-<div class="chip zakaz"><b>Заказ</b>статусы сами</div>
-<div class="chip dengi"><b>Деньги</b>оплата и отчёт</div>
-<div class="track t1"></div><div class="track t2"></div><div class="track t3"></div><div class="track t4"></div>
+<div class="board-photo" id="boardPhoto" aria-label="Материнская плата: заявки клиентов стекаются в CRM, превращаются в заказ и деньги">
+<img class="bg" src="img/motherboard.jpg" alt="" loading="lazy">
+<div class="bp-chip c1"><b>Клиент</b>заявка с сайта / бота</div>
+<div class="bp-chip c2"><b>CRM · мозг</b>всё стекается сюда</div>
+<div class="bp-chip c3"><b>Сотрудник</b>видит задачу сразу</div>
+<div class="bp-chip c4"><b>Заказ</b>статусы сами</div>
+<div class="bp-chip c5"><b>Деньги</b>оплата и отчёт</div>
+<svg class="wires" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true">
+  <path id="wp1" d="M100,70 C 260,80 380,170 500,200"/>
+  <path id="wp2" d="M500,200 C 560,260 470,380 90,400"/>
+  <path id="wp3" d="M500,200 C 640,150 780,110 920,90"/>
+  <path id="wp4" d="M500,200 C 620,280 760,330 920,400"/>
+</svg>
+<div class="bp-note">живая плата · импульсы = заявки, которые не теряются</div>
 </div>
-<div class="board-note">живая схема · импульсы = заявки, которые не теряются</div>
 </section>
 
 <section class="feats wrap">
@@ -162,24 +188,31 @@ ym(111198502,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webv
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/111198502" style="position:absolute;left:-9999px" alt=""></div></noscript>
 <script>
-/* impulses: one dot per track, runs left->right inside the track line */
+/* impulses along the motherboard wires */
 (function(){
-  var board=document.getElementById('board');
-  if(!board) return;
-  var classes=['run','run p2','run p3'];
-  function build(){
-    board.querySelectorAll('.pulse').forEach(function(p){p.remove()});
-    var tracks=board.querySelectorAll('.track');
-    tracks.forEach(function(tr,i){
-      var pulse=document.createElement('div');
-      pulse.className='pulse '+classes[i%3];
-      pulse.style.setProperty('--tw', tr.getBoundingClientRect().width + 'px');
-      tr.appendChild(pulse);
-    });
-  }
-  build();
-  var t;
-  window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(build,250)});
+  var root = document.getElementById('boardPhoto');
+  if (!root) return;
+  var paths = root.querySelectorAll('svg.wires path');
+  if (!paths.length) return;
+  paths.forEach(function(pth, i){
+    var len = 0;
+    try { len = pth.getTotalLength(); } catch(e) {}
+    if (!len) return;
+    var dot = document.createElement('span');
+    dot.className = 'spark';
+    root.appendChild(dot);
+    var dur = 3200 + i * 700, t0 = performance.now() + i * 900;
+    function frame(now){
+      var t = ((now - t0) % dur) / dur;
+      if (t < 0) t += 1;
+      var pt = pth.getPointAtLength(len * t);
+      dot.style.left = (pt.x / 1000 * 100) + '%';
+      dot.style.top = (pt.y / 460 * 100) + '%';
+      dot.style.opacity = (Math.sin(Math.PI * t) * 0.95).toFixed(3);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
 })();
 </script>
 <script>

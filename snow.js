@@ -60,7 +60,7 @@
   var MAX_SETTLED = mobile ? 500 : 900;
   var CELL = 6;
   var flakes = [], settled = [], shelves = [];
-  var lastBuild = 0, lastScrollY = -1;
+  var lastBuild = 0, lastScrollY = -1, scrollDir = 0;
   var running = true, tGlobal = 0;
   var mouse = { x: -9999, y: -9999, vx: 0, vy: 0, speed: 0 };
 
@@ -176,11 +176,11 @@
       if (el.textContent.trim()) {
         var cs = getComputedStyle(el);
         var fontSpec = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        var asc = inkMetrics(fontSpec, (el.textContent || '').slice(0, 24));
-        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+            var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
         var node;
         while ((node = walker.nextNode())) {
           if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          var nM = inkMetrics(fontSpec, node.nodeValue.trim().slice(0, 20));
           var rng = document.createRange();
           rng.selectNodeContents(node);
           var rects = rng.getClientRects();
@@ -190,9 +190,9 @@
             if (rc.bottom < -100 || rc.top > H + 100) continue;
             // Range rect top == inline box top == baseline - fontBoundingBoxAscent,
             // so the real glyph top = baseline - actualBoundingBoxAscent.
-            var lineM = asc.fbb ? asc : inkMetrics(fontSpec, 'Hx');
+            var lineM = nM;
             var baseline = rc.top + (lineM.fbb || lineM.a);
-            var inkTop = baseline - lineM.a + 1;   // +1 so snow sits ON the ink
+            var inkTop = baseline - lineM.a;   // right on the glyph ink
             shelves.push({ left: rc.left, right: rc.right, docTop: top + inkTop });
           }
         }
@@ -322,6 +322,7 @@
     // lazy shelf rebuild: only after real scrolling, throttled harder on mobile
     var interval = mobile ? 1100 : 450;
     var moved = Math.abs(viewTop - lastScrollY) > 2;
+    if (moved) scrollDir = viewTop > lastScrollY ? 1 : -1;
     if (now - lastBuild > interval && (moved || now - lastBuild > 2500)) {
       buildShelves();
       lastScrollY = viewTop;
@@ -378,7 +379,7 @@
             if (Math.abs(cd.py - s.docTop) < 6 && Math.abs(cd.px - f.px) < 11) crowd++;
           }
           if (crowd < 2) {
-            settled.push({ px: f.px, py: s.docTop - f.r * 0.7, r: f.r, a: Math.min(0.95, f.a + 0.18) });
+            settled.push({ px: f.px, py: s.docTop - f.r * 0.35, r: f.r, a: Math.min(0.95, f.a + 0.18) });
             if (settled.length > MAX_SETTLED) settled.shift();
             flakes.splice(j, 1); j--;
             continue;
@@ -403,8 +404,11 @@
         }
       }
 
-      if (sy > H + 40 || sy < -H - 80 || f.px > W + 10 || f.px < -10) {
-        flakes[j] = makeFlake(false);
+      if (sy > H + 40 || sy < -140 || f.px > W + 10 || f.px < -10) {
+        var nf = makeFlake(false);
+        if (scrollDir > 0) nf.py = viewTop + rand(H * 0.55, H + 140);      /* scrolled down: refill from below */
+        else if (scrollDir < 0) nf.py = viewTop - rand(20, 160);
+        flakes[j] = nf;
         continue;
       }
 
