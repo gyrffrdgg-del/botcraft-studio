@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '20261223a';
+  window.BC_SITE_JS_VERSION = '20261223b';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
