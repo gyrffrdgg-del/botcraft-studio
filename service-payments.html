@@ -43,6 +43,21 @@
 .sp-receipt .rc-card .status i{width:8px;height:8px;border-radius:50%;background:#8fb89a;display:block;animation:snPulse 1.8s ease-in-out infinite}
 .sp-receipt .rc-card .status span{color:var(--dim);margin-left:auto;letter-spacing:0;text-transform:none;font-size:11px}
 @media(max-width:860px){.sp-receipt{grid-template-columns:1fr}}
+
+/* лёгкая нестандартная загрузка страницы (один раз за сессию) */
+#bcPreload{position:fixed;inset:0;z-index:20000;background:#0A0B10;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease,visibility .55s ease}
+#bcPreload.hide{opacity:0;visibility:hidden;pointer-events:none}
+#bcPreload .pl-logo{height:42px;width:auto;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.9));animation:plLine .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes plAssemble{0%{transform:scale(.6) rotate(-8deg);opacity:0}60%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes plCurtain{0%{clip-path:inset(0 0 100% 0);transform:translateY(10px)}100%{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes plGrid{0%{opacity:0;transform:scale(.9);filter:blur(2px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes plLine{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+#bcPreload .pl-bar{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);width:180px;height:2px;background:rgba(201,168,124,.18);overflow:hidden;border-radius:2px}
+#bcPreload .pl-bar i{display:block;height:100%;width:45%;background:linear-gradient(90deg,#c9a87c,#dabf92);animation:plBar 1s ease-in-out infinite}
+@keyframes plBar{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+@media(prefers-reduced-motion:reduce){#bcPreload{display:none}}
+
+#bcPreload .pl-bar{display:block}
 </style>
     <link rel="canonical" href="https://botcraftstudio.ru/service-payments.html" />
     <meta property="og:type" content="website" />
@@ -58,7 +73,7 @@
     <meta name="twitter:title" content="Подключение платёжных систем | BotCraft Studio" />
     <meta name="twitter:description" content="ЮKassa, CloudPayments и другие платёжные системы: приём оплаты в боте, на сайте и в CRM. Статусы, возвраты и тестовый режим." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-    <link rel="stylesheet" href="site.css?v=20261223n" />
+    <link rel="stylesheet" href="site.css?v=20261223o" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -98,6 +113,23 @@
 </script>
 </head>
 <body>
+<noscript><style>#bcPreload{display:none!important}</style></noscript>
+<div id="bcPreload" aria-hidden="true"><img src="img/logo-loader.png" alt="" class="pl-logo"><span class="pl-bar"><i></i></span></div>
+<script>
+(function(){
+  var el = document.getElementById('bcPreload');
+  if (!el) return;
+  try { if (sessionStorage.getItem('bcPreloadDone')) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 500); return; } } catch(e) {}
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){
+    el.classList.add('hide');
+    document.body.style.overflow = '';
+    try { sessionStorage.setItem('bcPreloadDone','1'); } catch(e) {}
+    setTimeout(function(){ el.remove(); }, 600);
+  }, 900);
+})();
+</script>
+
     <nav class="navbar">
         <div class="nav-inner site-wrapper">
             <a href="index.html" class="nav-brand">
@@ -286,8 +318,8 @@
     </div>
     <script>
     </script>
-    <script src="site-config.js?v=20261223n"></script>
-    <script src="site.js?v=20261223n"></script>
+    <script src="site-config.js?v=20261223o"></script>
+    <script src="site.js?v=20261223o"></script>
 
 <script>
 (function(){
