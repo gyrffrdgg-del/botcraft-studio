@@ -29,6 +29,28 @@
 .neuro-photo-hero .content .scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(110,155,255,.08) 48%,transparent 52%);animation:scanMove 5s ease-in-out infinite;pointer-events:none}
 @keyframes scanMove{0%,100%{transform:translateY(-60%)}50%{transform:translateY(60%)}}
 
+
+/* ==== Нейросети: ассистент отвечает из ваших документов (интерактив) ==== */
+.sn-docs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;margin:38px 0 14px;align-items:stretch}
+.sn-docs .sn-src{border:1px solid var(--line-strong);border-radius:18px;padding:22px;background:rgba(201,168,124,.03)}
+.sn-docs .sn-src .k{font-family:var(--mono);font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:14px}
+.sn-docs .sn-src h3{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--text);margin:0 0 12px}
+.sn-docs .sn-file{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.02)}
+.sn-docs .sn-file b{font-weight:500;color:var(--text)}
+.sn-docs .sn-file .dot{width:7px;height:7px;border-radius:50%;background:#8fb89a;flex:0 0 auto}
+.sn-docs .sn-q{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sn-docs .sn-q button{font-family:var(--sans);font-size:13.5px;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line-strong);border-radius:999px;padding:9px 14px;cursor:pointer;transition:.25s;text-align:left}
+.sn-docs .sn-q button:hover,.sn-docs .sn-q button.active{border-color:var(--accent);color:var(--accent);background:rgba(201,168,124,.08)}
+.sn-docs .sn-ans{border:1px solid var(--line-strong);border-radius:18px;padding:22px;background:linear-gradient(150deg,rgba(201,168,124,.07),rgba(255,255,255,.015));display:flex;flex-direction:column;gap:14px;min-height:270px}
+.sn-docs .sn-ans .who{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);display:flex;gap:8px;align-items:center}
+.sn-docs .sn-ans .who i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:block;animation:snPulse 1.8s ease-in-out infinite}
+@keyframes snPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sn-docs .sn-bubble{align-self:flex-start;max-width:100%;border:1px solid rgba(201,168,124,.22);background:rgba(10,10,14,.6);border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.75;color:var(--text)}
+.sn-docs .sn-bubble b{color:var(--accent);font-weight:500}
+.sn-docs .sn-ref{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.sn-docs .sn-ref span{color:var(--muted);border-bottom:1px solid var(--line-strong);padding-bottom:2px}
+.sn-docs .sn-honest{margin-top:auto;font-size:12.5px;line-height:1.65;color:var(--dim);border-top:1px dashed var(--line-strong);padding-top:12px}
+@media(max-width:860px){.sn-docs{grid-template-columns:1fr}}
 </style>
     <link rel="canonical" href="https://botcraftstudio.ru/service-neuro.html" />
     <meta property="og:type" content="website" />
@@ -44,7 +66,7 @@
     <meta name="twitter:title" content="Внедрение нейросетей и AI-ассистентов | BotCraft Studio" />
     <meta name="twitter:description" content="ChatGPT, YandexGPT и AI-ассистенты на ваших данных: сайт, Telegram, CRM. RAG, ограничения по темам и безопасная работа с данными." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-    <link rel="stylesheet" href="site.css?v=20261223m" />
+    <link rel="stylesheet" href="site.css?v=20261223n" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -142,6 +164,30 @@
             <p class="price-tag">Состав и стоимость называем после бесплатного разбора задачи</p>
             <p style="color:var(--muted);font-size:15px;line-height:1.7;margin-top:10px;">Бизнесу, где много типовых вопросов или обращений.</p>
         </div>
+
+
+<section class="wrap-sec" style="padding-top:26px">
+<div class="sn-docs">
+  <div class="sn-src">
+    <span class="k">База знаний</span>
+    <h3>Ассистент отвечает из ваших документов</h3>
+    <div class="sn-file"><span class="dot"></span><span><b>Прайс-лист.pdf</b> — 14 позиций</span></div>
+    <div class="sn-file"><span class="dot"></span><span><b>Регламент доставки.docx</b> — сроки и зоны</span></div>
+    <div class="sn-file"><span class="dot"></span><span><b>FAQ клиентов.xlsx</b> — 87 вопросов</span></div>
+    <div class="sn-q" id="snQ">
+      <button type="button" data-q="0">Сколько стоит второй выезд?</button>
+      <button type="button" data-q="1">Вы работаете в выходные?</button>
+      <button type="button" data-q="2">А можно дешевле?</button>
+    </div>
+  </div>
+  <div class="sn-ans" aria-live="polite">
+    <span class="who"><i></i> AI-ассистент · отвечает по документам</span>
+    <div class="sn-bubble" id="snBubble">Нажмите любой вопрос слева — и ассистент ответит так, как ответил бы ваш лучший менеджер. Только из ваших документов.</div>
+    <div class="sn-ref" id="snRef"></div>
+    <div class="sn-honest">Если ответа в базе нет — ассистент так и скажет и передаст диалог человеку. Никаких выдуманных цен и сроков.</div>
+  </div>
+</div>
+</section>
 
 <div class="sn-matrix">
 <div class="sn-cell"><span class="tag">поддержка</span><h3>AI-ассистент первой линии</h3><p>Отвечает клиентам по базе знаний, эскалирует сложное человеку. Не выдумывает — отвечает из ваших документов.</p></div>
@@ -248,7 +294,33 @@
     </div>
     <script>
     </script>
-    <script src="site-config.js?v=20261223m"></script>
-    <script src="site.js?v=20261223m"></script>
+    <script src="site-config.js?v=20261223n"></script>
+    <script src="site.js?v=20261223n"></script>
+
+<script>
+(function(){
+  var Q = document.getElementById('snQ');
+  if (!Q) return;
+  var bubble = document.getElementById('snBubble');
+  var ref = document.getElementById('snRef');
+  var data = [
+    { a: 'Второй выезд в тот же день — <b>со скидкой 50%</b>, если мастера уже у вас на объекте. В прайсе это позиция «повторный выезд».',
+      r: 'Источник: <span>Прайс-лист.pdf, стр. 4</span>' },
+    { a: 'Да, <b>в субботу и воскресенье работаем</b> с 9:00 до 19:00. Выходной только 1 января.',
+      r: 'Источник: <span>Регламент доставки.docx, раздел «График»</span>' },
+    { a: 'Скидку больше 50% я подтвердить не могу — это <b>вне моих полномочий</b>. Передам ваш вопрос менеджеру, он свяжется в рабочее время.',
+      r: 'Эскалация на человека · <span>источник: правила ассистента</span>' }
+  ];
+  Q.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    Array.prototype.forEach.call(Q.children, function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    var d = data[+b.dataset.q];
+    bubble.innerHTML = d.a;
+    ref.innerHTML = d.r;
+  });
+})();
+</script>
 </body>
 </html>
