@@ -25,8 +25,6 @@ body{font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.7;colo
 a{color:inherit;text-decoration:none;cursor:none}
 h1,h2,h3,h4,h5,h6{font-weight:400}
 
-#three-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.5s ease}
-#three-canvas.visible{opacity:.18}
 body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-size:200px 200px}
 
 #cursor-overlay{position:fixed;inset:0;z-index:9997;pointer-events:none;background:rgba(0,0,0,0.65);mask-image:radial-gradient(circle 200px at var(--mouse-x) var(--mouse-y),transparent 60%,black 100%);-webkit-mask-image:radial-gradient(circle 200px at var(--mouse-x) var(--mouse-y),transparent 60%,black 100%);transition:opacity .8s ease, mask-image .1s, -webkit-mask-image .1s}
@@ -100,26 +98,19 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opa
 .btn-secondary:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
 .btn-row{display:flex;gap:16px;flex-wrap:wrap}
 
-.split-text{display:inline-block}
-.split-text .char{display:inline-block;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s;will-change:transform}
-.split-text:hover .char{opacity:.7}
-.split-text .char:nth-child(odd):hover{transform:translateY(-16px) rotate(-8deg) scale(1.1)}
-.split-text .char:nth-child(even):hover{transform:translateY(16px) rotate(8deg) scale(1.1)}
 
 .hero{min-height:100vh;display:flex;align-items:center;padding:80px 0 60px;position:relative;overflow:clip}
 .hero-content{max-width:820px;position:relative;z-index:2}
-#heroSignal{position:absolute;inset:-6% -12% -10% auto;width:min(74vw,980px);height:118%;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s ease;mix-blend-mode:screen}
-#heroSignal.ready{opacity:.9}
-@media(max-width:768px){#heroSignal{width:146vw;right:-44vw;opacity:.48;inset:auto -44vw -12% auto;height:88%}}
 .hero-badge{font-family:var(--mono);font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--accent);opacity:.7;margin-bottom:24px;display:inline-block;font-weight:300}
 .hero h1{font-family:var(--sans);font-weight:200;line-height:1.05;margin-bottom:24px;display:flex;flex-direction:column;letter-spacing:-.02em}
 .hero h1 .l1{font-size:clamp(26px,4.2vw,52px);color:#9a9da4;font-weight:200;display:block}
 .hero h1 .l2{font-family:var(--serif);font-style:italic;font-size:clamp(40px,6.8vw,84px);font-weight:400;background:linear-gradient(135deg,#c9a87c 20%,#dfcba3 60%,#c9a87c 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:-4px;letter-spacing:-.005em;display:block}
 .hero h1 .l3{font-size:clamp(46px,8.4vw,114px);font-weight:200;color:var(--text);margin-top:-8px;letter-spacing:-.04em;display:block}
 .hero h1 .l1.hero-slogan{font-size:clamp(34px,5.6vw,68px);color:var(--text);font-weight:200;letter-spacing:-.02em;line-height:1.15;max-width:100%}
-.hero-sub{font-size:15px;font-weight:300;color:#b0b3b8;max-width:560px;line-height:1.8;margin-bottom:30px;background:rgba(201,168,124,.03);padding:14px 18px;border-radius:4px;border-left:2px solid rgba(201,168,124,.2)}
+.split-words{display:inline-block}
+.split-words .word{display:inline-block;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.split-words .word:hover{transform:translateY(-6px)}
 .hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:30px}
-.hero-meta{font-family:var(--mono);font-size:10.5px;font-weight:300;letter-spacing:1.8px;color:#8f94a1;display:flex;gap:20px;flex-wrap:wrap;opacity:1;border-top:1px solid rgba(201,168,124,.08);padding-top:18px}
 .scroll-cue{position:absolute;left:40px;bottom:24px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
 .scroll-cue .line{width:26px;height:1px;background:rgba(201,168,124,.3);position:relative;overflow:hidden}
 .scroll-cue .line::after{content:'';position:absolute;left:-100%;width:100%;height:100%;background:var(--accent);animation:scrollCue 2.2s ease-in-out infinite}
@@ -398,7 +389,6 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;flex-directi
 .digital-grid{grid-template-columns:1fr}
 .why-grid{grid-template-columns:1fr}
 .benefit-grid{grid-template-columns:1fr}
-#three-canvas{display:none}
 body{font-size:15.5px;cursor:auto}
 a{cursor:auto}
 #cursor-overlay{display:none}
@@ -426,7 +416,6 @@ section{padding:60px 0}
 .hero h1 .l1{font-size:22px}
 .hero h1 .l2{font-size:34px}
 .hero h1 .l3{font-size:40px}
-.hero-meta{flex-direction:column;gap:8px;align-items:flex-start}
 .why-item,.segment-card,.tilt-card{padding:22px 18px}
 }
 @media (hover: none), (pointer: coarse) {
@@ -455,7 +444,7 @@ body{cursor:auto}
 <meta name="twitter:title" content="Ваш бизнес достоин нормальной цифровизации — BotCraft Studio" />
 <meta name="twitter:description" content="BotCraft Studio — цифровизация для бизнеса: боты, сайты, CRM и автоматизация. Бесплатный разбор задачи." />
 <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-<link rel="stylesheet" href="site.css?v=20261223g" />
+<link rel="stylesheet" href="site.css?v=20261223h" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -528,7 +517,8 @@ body{cursor:auto}
 #snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100005;opacity:.9}
 
 @media(prefers-reduced-motion:reduce){#snowCanvas{display:none}}
-</style></head>
+</style>
+</head>
 <body>
 
 <div id="cursor-overlay"></div>
@@ -556,7 +546,6 @@ body{cursor:auto}
 </defs>
 </svg>
 
-<div id="three-canvas" aria-hidden="true"></div>
 
 <nav class="navbar" id="mainNav">
 <div class="nav-inner">
@@ -585,13 +574,10 @@ body{cursor:auto}
 <div class="site-wrapper">
 
 <header class="hero" id="hero">
-<canvas id="heroSignal" aria-hidden="true"></canvas>
 <div class="hero-content">
-<div class="hero-badge">BotCraft Studio · цифровизация для бизнеса</div>
 <h1>
-<span class="l1 hero-slogan split-text">Ваш бизнес достоин нормальной цифровизации</span>
+<span class="l1 hero-slogan split-words">Ваш бизнес достоин нормальной цифровизации</span>
 </h1>
-<p class="hero-sub">Боты, сайты, CRM и автоматизация — собрано под вашу задачу, а не собрано из шаблона. Смета и сроки — после разбора, бесплатно.</p>
 <div class="hero-cta">
 <a href="#lead" class="btn-primary">Получить бесплатный разбор</a>
 </div>
@@ -932,8 +918,6 @@ await new Promise(function(r){ setTimeout(r, pick[1]); });
 } catch(e) { console.warn(e); }
 finally {
 loader.classList.add('hide');
-var canvas = document.getElementById('three-canvas');
-if (canvas) canvas.classList.add('visible');
 document.getElementById('scroll-circle').classList.add('visible');
 }
 }
@@ -941,12 +925,16 @@ setTimeout(start, 250);
 })();
 
 (function(){
-document.querySelectorAll('.split-text').forEach(function(el){
-var text = el.textContent;
-el.innerHTML = text.split('').map(function(ch, i){
-if(ch === ' ') return ' ';
-return '<span class="char" style="transition-delay:' + (i * 0.03) + 's">' + ch + '</span>';
-}).join('');
+document.querySelectorAll('.split-words').forEach(function(el){
+var words = el.textContent.trim().split(/\s+/);
+el.textContent = '';
+words.forEach(function(w, i){
+if (i) el.appendChild(document.createTextNode(' '));
+var sp = document.createElement('span');
+sp.className = 'word';
+sp.textContent = w;
+el.appendChild(sp);
+});
 });
 })();
 
@@ -1003,55 +991,7 @@ b.style.opacity = window.scrollY > 500 ? '1' : '0';
 b.addEventListener('click', function(){window.scrollTo({top:0,behavior:'smooth'})});
 })();
 
-(function(){
-if(window.innerWidth < 1024 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-var s = document.createElement('script');
-s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-s.async = true;
-s.onload = function(){
-var c = document.getElementById('three-canvas');
-if(!c) return;
-var sc = new THREE.Scene();
-var cam = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
-cam.position.set(0,0,8);
-var r = new THREE.WebGLRenderer({antialias:true, alpha:true});
-r.setSize(window.innerWidth, window.innerHeight);
-r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-r.setClearColor(0, 0);
-c.appendChild(r.domElement);
-var g = new THREE.Group(); sc.add(g);
-var geo = new THREE.TorusKnotGeometry(1.5, 0.4, 120, 16);
-var e = new THREE.EdgesGeometry(geo);
-var m = new THREE.LineBasicMaterial({color:0xC9A87C, transparent:true, opacity:.3});
-var w = new THREE.LineSegments(e, m);
-w.rotation.x = .5; w.rotation.y = .3; g.add(w);
-var geo2 = new THREE.TorusKnotGeometry(1, 0.25, 100, 12);
-var e2 = new THREE.EdgesGeometry(geo2);
-var m2 = new THREE.LineBasicMaterial({color:0x7A7D86, transparent:true, opacity:.16});
-var w2 = new THREE.LineSegments(e2, m2);
-w2.rotation.x = -.3; w2.rotation.y = .8; g.add(w2);
-var mx = 0, my = 0;
-document.addEventListener('mousemove', function(ev){
-mx = (ev.clientX/window.innerWidth - .5) * .5;
-my = (ev.clientY/window.innerHeight - .5) * .5;
-});
-function an(){
-requestAnimationFrame(an);
-g.rotation.x += (my * .02 - g.rotation.x) * .02;
-g.rotation.y += (mx * .02 - g.rotation.y) * .02;
-w.rotation.x += .001; w.rotation.y += .002;
-w2.rotation.x += .0008; w2.rotation.y += .0015;
-r.render(sc, cam);
-}
-an();
-window.addEventListener('resize', function(){
-cam.aspect = window.innerWidth/window.innerHeight;
-cam.updateProjectionMatrix();
-r.setSize(window.innerWidth, window.innerHeight);
-});
-};
-document.head.appendChild(s);
-})();
+
 
 /* Калькулятор: состав работ и поддержка. */
 document.addEventListener('bc:calculator-done', function(){
@@ -1162,393 +1102,9 @@ document.addEventListener('bc:calculator-done', function(){
   }
 })();
 </script>
-<script src="site-config.js?v=20261223g"></script>
-<script src="site.js?v=20261223g"></script>
-<script src="hero-signal.js?v=20261223g">
-/* FAQ accordion */
-(function(){
-  document.querySelectorAll('.faq-item').forEach(function(item){
-    var h = item.querySelector('h3');
-    if (!h) return;
-    h.addEventListener('click', function(){ item.classList.toggle('open'); });
-  });
-})();
-</script>
-<script>
-/* Snow v5 — per-glyph collision done right:
-   - shelf Y = real ink top of the glyphs (baseline via canvas measureText:
-     fontBoundingBoxAscent/actualBoundingBoxAscent), NOT the line-box top;
-   - per LINE rects from Range API, merged per row;
-   - flakes live in PAGE coords (scroll moves world, no triggers);
-   - navbar excluded; drift piles at viewport bottom (heightmap + repose);
-   - mouse plows piles & sweeps settled snow; sparkle + shadows. */
-(function(){
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  var c = document.createElement('canvas');
-  c.id = 'snowCanvas'; c.setAttribute('aria-hidden','true');
-  document.body.appendChild(c);
-  var ctx = c.getContext('2d');
-  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  /* font metrics cache: fontSize -> ascent (ink top above baseline) */
-  var metricCtx = document.createElement('canvas').getContext('2d');
-  var ascCache = {};
-  function inkAscent(fontSpec, sampleText){
-    var key = fontSpec + '|' + (sampleText || 'x');
-    if (ascCache[key] !== undefined) return ascCache[key];
-    var a;
-    try {
-      metricCtx.font = fontSpec;
-      var m = metricCtx.measureText(sampleText || 'Hxgq');
-      if (m.actualBoundingBoxAscent && isFinite(m.actualBoundingBoxAscent)) {
-        a = m.actualBoundingBoxAscent;              // ink top above baseline
-      } else if (m.fontBoundingBoxAscent) {
-        a = m.fontBoundingBoxAscent * 0.72;         // approx cap top
-      } else {
-        a = parseFloat((fontSpec.match(/(\d+(?:\.\d+)?)px/) || [0,16])[1]) * 0.72;
-      }
-    } catch(e){ a = 16 * 0.72; }
-    ascCache[key] = a;
-    return a;
-  }
-
-  var N = 150;
-  var MAX_SETTLED = 1400;
-  var CELL = 5, COLS = 0;
-  var ground, groundTop;
-  var flakes = [], settled = [], shelves = [];
-  var lastBuild = 0;
-  var mouse = { x: -9999, y: -9999, vx: 0, vy: 0, speed: 0 };
-  var running = true, tGlobal = 0;
-
-  function resize(){
-    W = window.innerWidth; H = window.innerHeight;
-    c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
-    c.style.width = W + 'px'; c.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    COLS = Math.ceil(W / CELL) + 2;
-    ground = new Float32Array(COLS);
-  }
-
-  function rand(a, b){ return a + Math.random() * (b - a); }
-  function makeFlake(init){
-    var top = window.pageYOffset;
-    var y = init ? rand(top - 100, top + H) : rand(top - 140, top - 20);
-    var depth = Math.random();
-    return {
-      px: rand(0, W), py: y,
-      r: 0.7 + depth * 2.0,
-      vx: rand(-0.2, 0.2), vy: 0.8 + depth * 1.6,
-      a: 0.25 + depth * 0.55,
-      sway: rand(0, Math.PI*2), swayAmp: 0.15 + depth * 0.7,
-      depth: depth
-    };
-  }
-
-  /* ---------- glyph shelves ---------- */
-  var NODE_SEL = 'h1,h2,h3,h4,p,li,a,button,label,span,' +
-    '.hero-badge,.hero-sub,.section-title,.section-sub,.faq-q,.footnote,' +
-    '.tilt-card,.bc-contact-card,.option-card,.calc-col-t,.btn-primary,.btn-secondary';
-  var SKIP_SEL = '.navbar,.nav-links,.nav-cta,.nav-brand,.wordmark,nav,.scroll-cue';
-
-  function closest(el, sel){
-    while (el && el !== document){ if (el.matches && el.matches(sel)) return el; el = el.parentElement; }
-    return null;
-  }
-
-  function buildShelves(){
-    shelves.length = 0;
-    var top = window.pageYOffset;
-    var els = document.querySelectorAll(NODE_SEL);
-    for (var i = 0; i < els.length; i++){
-      var el = els[i];
-      if (el.offsetParent === null) continue;
-      var st = getComputedStyle(el);
-      if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity === 0) continue;
-      if (closest(el, SKIP_SEL)) continue;
-      var box = el.getBoundingClientRect();
-      if (box.bottom < -120 || box.top > H + 120) continue;
-      if (box.width < 20 || box.height < 4) continue;
-
-      if (el.textContent.trim()){
-        var cs = getComputedStyle(el);
-        var fontSpec = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        var asc = inkAscent(fontSpec, (el.textContent || '').slice(0, 24));
-        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
-        var node;
-        while ((node = walker.nextNode())){
-          if (!node.nodeValue || !node.nodeValue.trim()) continue;
-          var rng = document.createRange();
-          rng.selectNodeContents(node);
-          var rects = rng.getClientRects();
-          for (var k = 0; k < rects.length; k++){
-            var rc = rects[k];
-            if (rc.width < 4 || rc.height < 4) continue;
-            if (rc.bottom < -100 || rc.top > H + 100) continue;
-            // rc is the line box; baseline = rc.top + ascent(font in line box)
-            // ink top (real glyph top) = baseline - inkAscent
-            var lineAsc = (rc.height + parseFloat(cs.fontSize) * 0) ; // unused
-            // line-box baseline approx: rc.top + (rc.height + cs.fontSize*0.72)/2 is hacky;
-            // better: baseline = rc.bottom - descent. Use font metrics of the element:
-            var fs = parseFloat(cs.fontSize);
-            var mAsc = inkAscent(fontSpec, 'Hx');
-            // approximate: rc.top is top of inline box which usually == font ascent height
-            var baseline = rc.top + mAsc;      // inline box top == ascent top for line-height normal
-            // For line-height > normal, rc.top of Range rect is the inline box top,
-            // which is baseline - fontAscent (half-leading lives outside Range rects).
-            var inkTop = baseline - asc + 1;   // +1 so snow sits ON the ink
-            shelves.push({ left: rc.left, right: rc.right, docTop: top + inkTop });
-          }
-        }
-      } else {
-        shelves.push({ left: box.left, right: box.right, docTop: top + box.top });
-      }
-    }
-    shelves.sort(function(a,b){ return a.docTop - b.docTop; });
-    lastBuild = performance.now();
-  }
-
-  function findLanding(px, py){
-    var lo = 0, hi = shelves.length - 1, start = shelves.length;
-    while (lo <= hi){
-      var mid = (lo + hi) >> 1;
-      if (shelves[mid].docTop >= py - 5){ start = mid; hi = mid - 1; } else lo = mid + 1;
-    }
-    var end = Math.min(shelves.length, start + 8);
-    for (var i = start; i < end; i++){
-      var s = shelves[i];
-      if (px >= s.left - 2 && px <= s.right + 2 && s.docTop - py <= 6) return s;
-    }
-    return null;
-  }
-
-  /* ---------- ground drift ---------- */
-  function initGround(){
-    groundTop = window.pageYOffset + H;
-        var base = 20;
-    for (var i = 0; i < COLS; i++){
-      var wave = Math.sin(i * 0.14) * 5 + Math.sin(i * 0.037 + 1.7) * 7;
-      ground[i] = Math.max(4, base + wave + rand(-2, 2));
-    }
-  }
-  function sanitizeGround(){
-    for (var i = 0; i < COLS; i++){
-      var v = ground[i];
-      if (!(v >= 0 && v <= 110)) ground[i] = (i > 0 && ground[i-1] >= 0 && ground[i-1] <= 110) ? ground[i-1] : 18;
-    }
-  }
-  function relaxGround(){
-    sanitizeGround();
-    var max = 2.6;
-    for (var pass = 0; pass < 2; pass++){
-      for (var i = 0; i < COLS - 1; i++){
-        var a = ground[i], b = ground[i+1];
-        if (!(a >= 0 && a <= 80) || !(b >= 0 && b <= 80)) continue;
-        var d = a - b;
-        if (d > max){ var mv = (d - max) * 0.5; ground[i] -= mv; ground[i+1] += mv; }
-        else if (d < -max){ var mv2 = (-d - max) * 0.5; ground[i] += mv2; ground[i+1] -= mv2; }
-      }
-    }
-    // hard clamp: snow piles physically stay within sane bounds
-    for (var i2 = 0; i2 < COLS; i2++){
-      var v2 = ground[i2];
-      if (!(v2 >= 0 && v2 <= 110)) ground[i2] = 18;
-    }
-  }
-  function plowGround(){
-    if (mouse.x < -999 || mouse.speed < 4) return;
-    var i0 = Math.floor((mouse.x - 60) / CELL), i1 = Math.ceil((mouse.x + 60) / CELL);
-    for (var i = Math.max(0, i0); i < Math.min(COLS, i1); i++){
-      var dist = Math.abs(i * CELL - mouse.x);
-      if (dist < 60){
-        var push = 1 - dist / 60;
-        var take = Math.min(isFinite(ground[i]) ? ground[i] : 0, push * (isFinite(mouse.speed) ? mouse.speed : 0) * 0.05);
-        ground[i] -= take;
-        if (take > 0.05 && Math.random() < 0.35){
-          flakes.push({
-            px: i * CELL, py: groundTop - ground[i] - rand(0, 10),
-            r: rand(0.8, 2.1), vx: mouse.vx * 0.12 + rand(-0.6, 0.6), vy: -rand(0.6, 1.7),
-            a: rand(0.4, 0.8), sway: rand(0, Math.PI*2), swayAmp: rand(0.2, 0.6), depth: rand(0.4, 0.9)
-          });
-          if (flakes.length > N + 80) flakes.shift();
-        }
-      }
-    }
-    mouse.speed *= 0.75;
-  }
-
-  function sweepSettled(viewTop){
-    if (mouse.speed < 5) return;
-    for (var i = settled.length - 1; i >= 0; i--){
-      var d = settled[i];
-      var sy = d.py - viewTop;
-      var mdx = d.px - mouse.x, mdy = sy - mouse.y;
-      if (mdx*mdx + mdy*mdy < 8100){
-        settled.splice(i, 1);
-        flakes.push({ px: d.px, py: d.py, r: d.r, vx: mouse.vx * 0.15 + rand(-0.5, 0.5), vy: -rand(0.4, 1.3),
-                      a: d.a, sway: rand(0, Math.PI*2), swayAmp: rand(0.2, 0.6), depth: 0.7 });
-        if (flakes.length > N + 80) flakes.shift();
-      }
-    }
-  }
-
-  window.addEventListener('mousemove', function(e){
-    var dx = e.clientX - mouse.x, dy = e.clientY - mouse.y;
-    if (mouse.x > -999){ mouse.vx = dx; mouse.vy = dy; mouse.speed = Math.abs(dx) + Math.abs(dy); }
-    mouse.x = e.clientX; mouse.y = e.clientY;
-  }, { passive: true });
-
-  document.addEventListener('visibilitychange', function(){
-    running = !document.hidden;
-    if (running) requestAnimationFrame(tick);
-  });
-
-  var rt;
-  window.addEventListener('resize', function(){
-    clearTimeout(rt); rt = setTimeout(function(){ resize(); initGround(); buildShelves(); }, 140);
-  });
-
-  function drawGround(viewTop){
-    var screenY = groundTop - viewTop;
-    ctx.beginPath();
-    ctx.moveTo(0, H);
-    for (var i = 0; i < COLS; i++) ctx.lineTo(i * CELL, screenY - ground[i]);
-    ctx.lineTo(W, H);
-    ctx.closePath();
-    var g = ctx.createLinearGradient(0, screenY - 26, 0, H);
-    g.addColorStop(0, 'rgba(244,242,236,0.55)');
-    g.addColorStop(0.4, 'rgba(244,242,236,0.30)');
-    g.addColorStop(1, 'rgba(244,242,236,0.08)');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.beginPath();
-    for (var i2 = 0; i2 < COLS; i2++){
-      var y2 = screenY - ground[i2];
-      if (i2 === 0) ctx.moveTo(0, y2); else ctx.lineTo(i2 * CELL, y2);
-    }
-    ctx.strokeStyle = 'rgba(250,248,242,0.8)';
-    ctx.lineWidth = 1.3;
-    ctx.stroke();
-  }
-
-  function drawSparkles(viewTop){
-    for (var i = 0; i < settled.length; i += 6){
-      var d = settled[i];
-      var sy = d.py - viewTop;
-      if (sy < 0 || sy > H) continue;
-      var tw = Math.sin(tGlobal * 0.0022 + d.px * 0.05 + d.py * 0.03);
-      if (tw > 0.9){
-        var a = (tw - 0.9) * 10;
-        var grad = ctx.createRadialGradient(d.px, sy, 0, d.px, sy, d.r * 3.4);
-        grad.addColorStop(0, 'rgba(255,255,252,' + Math.min(0.9, a * 0.85).toFixed(3) + ')');
-        grad.addColorStop(1, 'rgba(255,255,252,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(d.px, sy, d.r * 3.4, 0, Math.PI*2); ctx.fill();
-      }
-    }
-  }
-
-  function tick(){
-    if (!running) return;
-    var viewTop = window.pageYOffset;
-    ctx.clearRect(0, 0, W, H);
-    tGlobal += 16.7;
-
-    if (performance.now() - lastBuild > 400) buildShelves();
-
-    groundTop = viewTop + H;
-    relaxGround();
-    plowGround();
-    sweepSettled(viewTop);
-
-    drawGround(viewTop);
-    drawSparkles(viewTop);
-
-    for (var i = settled.length - 1; i >= 0; i--){
-      var d = settled[i];
-      var sy = d.py - viewTop;
-      if (sy < -80 || sy > H + 80){ settled.splice(i, 1); continue; }
-      d.a -= 0.00016;
-      if (d.a <= 0.10){ settled.splice(i, 1); continue; }
-      ctx.beginPath(); ctx.fillStyle = 'rgba(0,0,0,0.07)';
-      ctx.arc(d.px + 1, sy + 1.6, d.r * 0.9, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.fillStyle = 'rgba(242,240,234,' + d.a.toFixed(3) + ')';
-      ctx.arc(d.px, sy, d.r, 0, Math.PI*2); ctx.fill();
-    }
-
-    for (var j = 0; j < flakes.length; j++){
-      var f = flakes[j];
-      var sx = f.px, sy = f.py - viewTop;
-
-      var mdx = sx - mouse.x, mdy = sy - mouse.y;
-      var md2 = mdx*mdx + mdy*mdy;
-      if (md2 < 12100){
-        var dist = Math.sqrt(md2) || 1;
-        var push = 1 - dist / 110;
-        f.vx += (mdx / dist) * push * 0.9 + mouse.vx * 0.02 * push;
-        f.vy += (mdy / dist) * push * 0.5 + mouse.vy * 0.02 * push - push * 0.3;
-      }
-
-      f.sway += 0.008 + f.depth * 0.006;
-      f.px += f.vx + Math.sin(f.sway) * f.swayAmp * 0.3;
-      f.py += f.vy;
-      f.vx *= 0.985; f.vy *= 0.985;
-      f.vy += (0.9 + f.depth * 0.55 - f.vy) * 0.02;
-
-      if (f.vy > 0){
-        var s = findLanding(f.px, f.py);
-        if (s){
-          settled.push({ px: f.px, py: s.docTop - f.r * 0.7, r: f.r, a: Math.min(0.95, f.a + 0.18) });
-          if (settled.length > MAX_SETTLED) settled.shift();
-          flakes.splice(j, 1); j--;
-          continue;
-        }
-        var gi = Math.floor(f.px / CELL);
-        if (gi >= 0 && gi < COLS){
-          var gy = groundTop - ground[gi];
-          if (f.py >= gy - 2){
-                    var amt = 0.8 + f.r * 0.38;
-        for (var gi2 = gi - 4; gi2 <= gi + 4; gi2++){
-          if (gi2 < 0 || gi2 >= COLS) continue;
-          var dd = gi2 - gi;
-          var wgt = Math.exp(-(dd * dd) / 8.0);
-          var cell = ground[gi2];
-          ground[gi2] = ((cell >= 0 && cell <= 110) ? cell : 16) + amt * wgt;
-        }
-            flakes.splice(j, 1); j--;
-            continue;
-          }
-        }
-      }
-
-      if (sy > H + 40 || sy < -H - 80 || f.px > W + 10 || f.px < -10){
-        flakes[j] = makeFlake(false);
-        continue;
-      }
-
-      ctx.beginPath(); ctx.fillStyle = 'rgba(0,0,0,' + (0.10 * f.depth).toFixed(3) + ')';
-      ctx.arc(sx + 1.2, sy + f.r * 0.8 + 1.2, f.r * 0.9, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.fillStyle = 'rgba(243,241,235,' + f.a.toFixed(3) + ')';
-      ctx.arc(sx, sy, f.r, 0, Math.PI*2); ctx.fill();
-      if (f.depth > 0.75){
-        ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,250,0.5)';
-        ctx.arc(sx - f.r*0.3, sy - f.r*0.3, f.r*0.35, 0, Math.PI*2); ctx.fill();
-      }
-    }
-
-    var guard = 0;
-    while (flakes.length < N && guard++ < 4) flakes.push(makeFlake(false));
-
-    requestAnimationFrame(tick);
-  }
-
-  resize();
-  initGround();
-  buildShelves();
-  for (var q = 0; q < N; q++) flakes.push(makeFlake(true));
-  requestAnimationFrame(tick);
-})();
-</script>
+<script src="site-config.js?v=20261223h"></script>
+<script src="site.js?v=20261223h"></script>
+<script src="snow.js?v=7" defer></script>
 <script>
 (function(){
   document.querySelectorAll('.faq-q').forEach(function(btn){
