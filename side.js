@@ -85,25 +85,45 @@
   var R = {
     idle: [
       'Я тут, в углу. Не мешаю.',
-      'Если что — я рядом.',
+      'Если что — я рядом. Молча.',
       'Снег внизу никто не чистит. Я заметил.',
       'Цен нет. Разбор бесплатный. Спасибо, что спросили.',
-      'Листайте, я послежу.'
+      'Листайте, я послежу.',
+      'Хорошая страница. Особенно раздел про меня.',
+      'Я не чат-бот. Я больше как сосед по лестничной клетке.',
+      'Работаю на энтузиазме. Пока что.'
     ],
-    scroll: ['Листаете. Правильно.', 'Там ниже калькулятор. Не пропустите.', 'Ещё немного — и контакты.'],
-    cta: ['Разбор — это по делу.', 'Бесплатно. Без «от». Начните с него.'],
-    bots: ['Боты. Пусть отвечают, пока вы спите.', 'Бот не устаёт. В отличие от меня.'],
-    sites: ['Сайт должен продавать. Всё остальное — украшения.', 'Витрина без заявок — это музей.'],
-    crm: ['CRM — это порядок. Скучно, зато деньги целы.', 'Когда всё в одном окне — дышится легче.'],
-    calc: ['Калькулятор — быстрый способ прикинуть объём.', 'Посчитайте. Это ни к чему не обязывает.'],
-    faq: ['Вопросы — это хорошо. Хуже, когда их не задают.', 'Если ответа нет — напишите напрямую.'],
-    snow: ['О, зима. Снег ложится на буквы — красиво.', 'Снежно сегодня. Снег такой, какой есть.'],
-    lead: ['Это контакты. Дальше — кнопка разбора.', 'Напишите пару слов — этого хватит.'],
-    form: ['Поля заполняете — уже хорошо.', 'Контакт — главное. Остальное расскажете при разборе.'],
-    work: ['Вот три направления. Начните с одного.']
+    scroll: ['Листаете. Правильно.', 'Там ниже бизнес-рентген. Не пропустите.', 'Ещё немного — и контакты.', 'Скролл — это тоже чтение. Я засчитал.'],
+    cta: ['Разбор — это по делу.', 'Бесплатно. Без «от». Начните с него.', 'Один клик до разговора. Дальше — по-человечески.'],
+    bots: ['Боты. Пусть отвечают, пока вы спите.', 'Бот не устаёт. В отличие от меня.', 'Бот — это не робот вместо людей. Это робот вместо «позвоните позже».'],
+    sites: ['Сайт должен продавать. Всё остальное — украшения.', 'Витрина без заявок — это музей.', 'Сайт без одной кнопки — это тест на терпение посетителя.'],
+    crm: ['CRM — это порядок. Скучно, зато деньги целы.', 'Когда всё в одном окне — дышится легче.', 'CRM не делает вас умнее. Она делает вашу память надёжнее.'],
+    calc: ['Бизнес-рентген — быстрый способ увидеть, что чинить первым.', 'Три шага, без воды. Я посмотрю на результат.', 'Сфера → боли → план из волн. Как очередь в поликлинике, только быстрее.'],
+    calcStep: ['Так, отметили. Дальше.', 'Хорошо. Ещё пару деталей — и диагноз.', 'Уже интереснее. Продолжайте.'],
+    calcDone: ['Диагноз готов. Смотрите, с чего мы бы начали.', 'План из волн — это порядок. Делать всё сразу — дороже.', 'Вот это уже похоже на рецепт. Осталось обсудить детали на разборе.'],
+    faq: ['Вопросы — это хорошо. Хуже, когда их не задают.', 'Если ответа нет — напишите напрямую.', 'Люди обычно спрашивают про цену. А надо — про результат.'],
+    snow: ['О, зима. Снег ложится на буквы — красиво.', 'Снежно сегодня. Снег такой, какой есть.', 'Снег внизу — это фича. Мы её так и задумывали.'],
+    lead: ['Это контакты. Дальше — кнопка разбора.', 'Напишите пару слов — этого хватит.', 'Форма короткая. Как разговор с занятым человеком.'],
+    form: ['Поля заполняете — уже хорошо.', 'Контакт — главное. Остальное расскажете при разборе.', 'Пишите именно так, как удобно. Мы поймём.'],
+    work: ['Вот три направления. Начните с одного.', 'Услуги, сайты, CRM. Выбирайте ту, что откликается.'],
+    thanks: ['Спасибо, что дочитали до конца. Я заметил.', 'Заявка ушла — я видел. Молодец, что не отложили.', 'Иногда один разговор стоит месяца размышлений.']
   };
+  var usedPhrases = {};
+  function pick(arr, filter) {
+    if (!arr) return '';
+    var pool = filter ? arr.filter(filter) : arr.slice();
+    if (!pool.length) pool = arr.slice();
+    /* предпочитаем неиспользованные фразы, затем — не совпадающие с последней */
+    var fresh = pool.filter(function (x) { return !usedPhrases[x]; });
+    if (fresh.length) pool = fresh;
+    var a = pool.filter(function (x) { return x !== lastKey; });
+    var src = a.length ? a : pool;
+    var s = src[Math.floor(Math.random() * src.length)];
+    usedPhrases[s] = 1;
+    lastKey = s;
+    return s;
+  }
   var lastKey = '', lastAt = 0;
-  function pick(arr) { if (!arr) return ''; var a = arr.filter(function (x) { return x !== lastKey; }); var s = (a.length ? a : arr)[Math.floor(Math.random() * (a.length ? a.length : arr.length))]; lastKey = s; return s; }
 
   var typing = null, hideTimer = null, showTimer = null, armT = 0, armWaveT = 0, speaking = false;
   function show(ms) {
@@ -116,16 +136,20 @@
     bubble.classList.remove('on');
     if (hideTimer) clearTimeout(hideTimer);
   }
+  var lastByKey = {};
   function comment(key, opts) {
     var arr = R[key]; if (!arr) return;
     var now = Date.now();
-    if (opts && opts.force !== true && now - lastAt < 6000) return;
-    lastAt = now;
-    show(5600);
+    var gap = (key === 'form') ? 16000 : 7000;
+    if (opts && opts.force !== true && now - lastAt < 5000) return;
+    if (opts && opts.force !== true && lastByKey[key] && now - lastByKey[key] < gap) return;
+    lastAt = now; lastByKey[key] = now;
+    show(key === 'calcDone' ? 6800 : 5600);
     if (armWaveT <= 0) armWaveT = 1.4;
+    var text = pick(arr);
     clearInterval(typing);
     bubble.textContent = '';
-    var text = pick(arr), i = 0;
+    var i = 0;
     bubble.classList.add('on');
     speaking = true;
     typing = setInterval(function () {
@@ -133,23 +157,31 @@
       if (i >= text.length) { clearInterval(typing); speaking = false; }
     }, 26);
   }
-
   /* ---------- реакции на действия ---------- */
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('[data-act]');
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var a = t.closest('[data-act]');
     if (a) { comment(a.getAttribute('data-act'), { force: true }); return; }
-    if (e.target.closest && e.target.closest('a[href*="#lead"], a[href="#work"]')) { comment(e.target.closest('a[href*="#lead"]') ? 'lead' : 'work'); return; }
-    if (e.target.closest && e.target.closest('form[data-lead-form] input, form[data-lead-form] textarea')) return;
-    if (e.target.closest && e.target.closest('#calcBtn, .calc-next, [data-calc]')) comment('calc');
-    if (e.target.closest && e.target.closest('a[href*="thank-you"]')) comment('lead', { force: true });
+    /* бизнес-рентген */
+    if (t.closest('#dx') ) {
+      var op = t.closest('.dx-op');
+      if (op) { comment('calcStep'); return; }
+      if (t.closest('#dxNext')) { comment('calcStep'); return; }
+      if (t.closest('#dxLead, #dxAgain')) return;
+      comment('calc'); return;
+    }
+    if (t.closest('a[href*="#lead"]')) { comment('lead'); return; }
+    if (t.closest('a[href="#work"]')) { comment('work'); return; }
+    if (t.closest('a[href*="thank-you"]')) { comment('thanks', { force: true }); return; }
+    if (t.closest('summary, .faq-q, [data-faq], #faq button')) { comment('faq'); return; }
+    if (t.closest('#scroll-circle, .back-to-top, #back-to-top')) { comment('scroll'); return; }
   }, true);
   document.addEventListener('input', function (e) {
-    if (e.target.closest && e.target.closest('form[data-lead-form]')) comment('form');
+    var t = e.target;
+    if (t && t.closest && t.closest('form[data-lead-form] textarea, form[data-lead-form] input[name="name"], form[data-lead-form] input[name="comment"]')) comment('form');
   }, true);
-  document.addEventListener('click', function (e) {
-    if (e.target.closest && (e.target.closest('summary, .faq-q, [data-faq], #faq button'))) comment('faq');
-  }, true);
-
+  document.addEventListener('bc:calculator-done', function () { comment('calcDone', { force: true }); });
   var lastY = window.scrollY, scrollAt = 0;
   window.addEventListener('scroll', function () {
     var now = Date.now();
@@ -160,11 +192,11 @@
   btn.addEventListener('click', function () { comment('idle', { force: true }); show(5000); });
 
   /* ---------- «выглядывает» иногда сам ---------- */
-  var nextPeek = 48000 + Math.random() * 30000;
+  var nextPeek = 70000 + Math.random() * 50000;
   var peekTimer = setInterval(function () {
     if (document.hidden || speaking || root.classList.contains('show')) return;
     if (Date.now() < nextPeek) return;
-    nextPeek = Date.now() + 50000 + Math.random() * 40000;
+    nextPeek = Date.now() + 75000 + Math.random() * 65000;
     var pool = R.idle.concat(R.scroll);
     var text = pick(pool);
     show(4000);
@@ -219,7 +251,7 @@
       if (i >= text.length) { clearInterval(typing); speaking = false; }
     }, 26);
     armWaveT = 1.2;
-  }, 22000);
+  }, 34000);
 
   window.BC_SIDE = { show: show, hide: hide, comment: comment };
 })();
