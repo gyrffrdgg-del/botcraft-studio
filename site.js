@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '20261225c';
+  window.BC_SITE_JS_VERSION = '20261225d';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -242,7 +242,12 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
 
-      if (honeypot && honeypot.value) return;
+      /* Автозаполнение браузера иногда заполняет скрытое поле «Компания» — не блокируем заявку молча.
+         Человеку поле не видно, поэтому игнорируем его и отправляем заявку. */
+      if (honeypot && honeypot.value) {
+        try { track('lead_hp_ignored'); } catch (e) {}
+        honeypot.value = '';
+      }
 
       var phoneValue = phone ? phone.value.trim() : '';
       var extraContact = contact ? contact.value.trim() : '';
