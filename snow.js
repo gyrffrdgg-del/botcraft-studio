@@ -12,7 +12,39 @@
    - mobile: fewer flakes, capped DPR, no mouse code, lazier rebuilds. */
 (function () {
   'use strict';
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var KEY = 'bc_snow';
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  /* ---------- переключатель снега (запоминаем выбор) ---------- */
+  var snowOn = true;
+  try { snowOn = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+  if (reduced) snowOn = false;
+
+  var tg = document.createElement('button');
+  tg.id = 'snowToggle';
+  tg.type = 'button';
+  tg.setAttribute('aria-pressed', snowOn ? 'true' : 'false');
+  tg.title = 'Снег на сайте';
+  var tgCss = '#snowToggle{position:fixed;left:16px;bottom:18px;z-index:100006;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid rgba(201,168,124,.28);background:rgba(10,11,16,.72);color:#9A9DA6;font:400 10px/1 "IBM Plex Mono",monospace;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .25s,border-color .25s,background .25s;opacity:.72}' +
+    '#snowToggle:hover{color:#E8E5DC;border-color:rgba(201,168,124,.55);opacity:1}' +
+    '#snowToggle svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}' +
+    '#snowToggle[aria-pressed="true"]{color:#C9A87C}' +
+    '#snowToggle .st{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35}' +
+    '#snowToggle[aria-pressed="true"] .st{opacity:1;box-shadow:0 0 8px rgba(201,168,124,.7)}' +
+    '@media(max-width:899px){#snowToggle{left:10px;bottom:12px;padding:6px 9px;font-size:9px;letter-spacing:1px}}' +
+    '@media print{#snowToggle{display:none}}';
+  var tgStyle = document.createElement('style'); tgStyle.textContent = tgCss; document.head.appendChild(tgStyle);
+  tg.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg><span class="st"></span><span class="txt"></span>';
+  document.body.appendChild(tg);
+  function syncToggle() {
+    tg.setAttribute('aria-pressed', snowOn ? 'true' : 'false');
+    tg.querySelector('.txt').textContent = snowOn ? 'Снег' : 'Без снега';
+    tg.setAttribute('aria-label', snowOn ? 'Отключить снег' : 'Включить снег');
+  }
+  syncToggle();
+
+  if (reduced) return;
 
   var c = document.createElement('canvas');
   c.id = 'snowCanvas';
@@ -61,7 +93,7 @@
   var CELL = 6;
   var flakes = [], settled = [], shelves = [];
   var lastBuild = 0, lastScrollY = -1, scrollDir = 0;
-  var running = true, tGlobal = 0;
+  var running = snowOn, tGlobal = 0;
   var mouse = { x: -9999, y: -9999, vx: 0, vy: 0, speed: 0 };
 
   /* ---- snowbank anchored to the bottom of the DOCUMENT (page coords) ---- */
@@ -297,9 +329,21 @@
   }
 
   document.addEventListener('visibilitychange', function () {
+    if (!snowOn) { running = false; return; }
     running = !document.hidden;
     if (running) requestAnimationFrame(tick);
   });
+
+  function setSnow(on) {
+    snowOn = !!on;
+    try { localStorage.setItem(KEY, snowOn ? 'on' : 'off'); } catch (e) {}
+    syncToggle();
+    c.style.display = snowOn ? '' : 'none';
+    running = snowOn;
+    if (snowOn) { lastScrollY = -1; lastBuild = 0; requestAnimationFrame(tick); }
+    else { try { ctx.clearRect(0, 0, W, H); } catch (e) {} }
+  }
+  tg.addEventListener('click', function () { setSnow(!snowOn); });
 
   var rt;
   window.addEventListener('resize', function () {
@@ -308,7 +352,7 @@
   });
 
   function tick() {
-    if (!running) return;
+    if (!running || !snowOn) return;
     var viewTop = window.pageYOffset;
     var now = performance.now();
     ctx.clearRect(0, 0, W, H);
@@ -431,7 +475,7 @@
   resize();
   buildShelves();
   for (var q = 0; q < N; q++) flakes.push(makeFlake(true));
-  requestAnimationFrame(tick);
+  if (snowOn) requestAnimationFrame(tick); else c.style.display = 'none';
 
   // shelves may be wrong before fonts/images finish — rebuild once on load
   if (document.readyState !== 'complete') {

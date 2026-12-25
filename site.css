@@ -571,67 +571,37 @@ body.nav-open { overflow: hidden; }
 
 .bc-breadcrumbs [aria-current="page"] { color: var(--accent); }
 
-/* ---------- Другие услуги ---------- */
+/* ---------- Другие услуги: разные карточки + 3D-визуал ---------- */
 
-.bc-related {
-  border-top: 1px solid var(--line);
-  margin-top: 28px;
-  padding: 56px 0 10px;
-}
+.bc-related { border-top: 1px solid var(--line); margin-top: 28px; padding: 56px 0 10px; }
+.bc-related h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 32px); font-weight: 400; color: var(--text); margin-bottom: 20px; }
 
-.bc-related h2 {
-  font-family: var(--serif);
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 400;
-  color: var(--text);
-  margin-bottom: 20px;
-}
+.bc-related-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 150px; gap: 10px; }
 
-.bc-related-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
+.bc-related-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 18px 18px 15px; border: 1px solid var(--line); background: rgba(255,255,255,.015); overflow: hidden; text-decoration: none; color: var(--text); transition: border-color .25s, transform .25s, background .25s; }
+.bc-related-card:hover { border-color: rgba(201,168,124,.5); background: rgba(201,168,124,.05); transform: translateY(-3px); }
+.bc-related-card .bc-related-title { font-family: var(--serif); font-size: 18px; line-height: 1.2; position: relative; z-index: 1; }
+.bc-related-card .bc-related-desc { font-size: 11.5px; line-height: 1.4; color: var(--dim); position: relative; z-index: 1; max-width: 70%; }
+.bc-related-card .bc-related-arrow { margin-top: 4px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); position: relative; z-index: 1; }
+.bc-related-card canvas.bc-rel-3d { position: absolute; right: 8px; top: 6px; width: 112px; height: 88px; margin: 0; pointer-events: none; z-index: 0; opacity: 0; animation: bcRelIn .6s .15s ease forwards; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.bc-related-card:hover canvas.bc-rel-3d { transform: translateY(-3px) rotate(-2deg); }
+@keyframes bcRelIn { to { opacity: 1; } }
 
-.bc-related-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  background: var(--accent-soft);
-  transition: border-color .3s, transform .3s;
-}
-
-.bc-related-card:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-2px);
-}
-
-.bc-related-title {
-  font-family: var(--serif);
-  font-size: 19px;
-  line-height: 1.3;
-  color: var(--text);
-}
-
-.bc-related-desc {
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.bc-related-arrow {
-  margin-top: 4px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--accent);
-}
+/* разная форма — чтобы не было четырёх одинаковых квадратов */
+.bc-related-card.r1 { grid-column: span 2; border-radius: 20px 20px 4px 20px; }
+.bc-related-card.r2 { grid-column: span 1; border-radius: 16px 40px 16px 16px; }
+.bc-related-card.r3 { grid-column: span 1; border-radius: 16px 16px 16px 4px; }
+.bc-related-card.r4 { grid-column: span 2; border-radius: 4px 20px 20px 20px; }
+.bc-related-card.r1 .bc-related-desc, .bc-related-card.r4 .bc-related-desc { max-width: 52%; }
+.bc-related-card.r1 canvas.bc-rel-3d, .bc-related-card.r4 canvas.bc-rel-3d { width: 150px; height: 98px; right: 14px; top: 12px; }
+.bc-related-card.r2 canvas.bc-rel-3d, .bc-related-card.r3 canvas.bc-rel-3d { width: 96px; height: 76px; right: 4px; top: 4px; }
 
 @media (max-width: 700px) {
-  .bc-related-grid { grid-template-columns: 1fr; }
+  .bc-related-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 142px; }
+  .bc-related-card.r1, .bc-related-card.r4 { grid-column: span 2; }
+  .bc-related-card.r1 .bc-related-desc, .bc-related-card.r4 .bc-related-desc { max-width: 62%; }
+  .bc-related-card.r1 canvas.bc-rel-3d, .bc-related-card.r4 canvas.bc-rel-3d { width: 120px; height: 82px; }
+  .bc-related-card.r2 canvas.bc-rel-3d, .bc-related-card.r3 canvas.bc-rel-3d { width: 80px; height: 64px; }
   .bc-breadcrumbs { margin-top: 20px; }
 }
 
