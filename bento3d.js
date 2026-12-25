@@ -54,6 +54,93 @@
     return new THREE.Mesh(g, m);
   }
 
+
+  /* ---------- текстуры, нарисованные кодом (canvas) ---------- */
+  function canvasTex(w, h, draw) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    x.fillStyle = '#12141a'; x.fillRect(0, 0, w, h);
+    draw(x, w, h);
+    var t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
+  function rr(x, bx, by, bw, bh, r) { x.beginPath(); x.moveTo(bx + r, by); x.lineTo(bx + bw - r, by); x.quadraticCurveTo(bx + bw, by, bx + bw, by + r); x.lineTo(bx + bw, by + bh - r); x.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh); x.lineTo(bx + r, by + bh); x.quadraticCurveTo(bx, by + bh, bx, by + bh - r); x.lineTo(bx, by + r); x.quadraticCurveTo(bx, by, bx + r, by); x.closePath(); }
+  function goldGrad(x, W) { var g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#c9a87c'); g.addColorStop(1, '#e2cda6'); return g; }
+
+  /* чек об оплате: сумма, статус, галочка */
+  function texReceipt() {
+    return canvasTex(360, 640, function (x, W, H) {
+      x.fillStyle = '#14161c'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#1c1f27'; rr(x, 22, 22, W - 44, H - 44, 22); x.fill();
+      x.strokeStyle = 'rgba(201,168,124,.32)'; x.lineWidth = 3; rr(x, 22, 22, W - 44, H - 44, 22); x.stroke();
+      x.fillStyle = '#c9a87c'; x.font = '600 22px Arial'; x.fillText('ЧЕК', 50, 84);
+      x.fillStyle = '#7a7d86'; x.font = '20px Arial'; x.fillText('BotCraft Studio · онлайн', 50, 118);
+      x.strokeStyle = 'rgba(201,168,124,.22)'; x.beginPath(); x.moveTo(50, 142); x.lineTo(W - 50, 142); x.stroke();
+      x.fillStyle = '#e8e5dc'; x.font = '700 46px Arial'; x.fillText('ОПЛАЧЕНО', 50, 232);
+      x.fillStyle = '#c9a87c'; x.font = '700 74px Arial'; x.fillText('12 400 ₽', 50, 330);
+      x.fillStyle = '#9a9da6'; x.font = '22px Arial'; x.fillText('Услуга · доступ отправлен', 50, 380);
+      /* галочка в круге */
+      x.fillStyle = '#c9a87c'; x.beginPath(); x.arc(110, 498, 46, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#14161c'; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); x.moveTo(88, 498); x.lineTo(104, 514); x.lineTo(134, 482); x.stroke();
+      x.fillStyle = '#9a9da6'; x.font = '20px Arial'; x.fillText('Статус: оплачено', 176, 490);
+      x.fillText('Чек отправлен клиенту', 176, 520);
+      x.fillStyle = '#4a4d56'; x.font = '18px Arial'; x.fillText('Заказ № 1042 · оплата без ручной сверки', 50, H - 62);
+    });
+  }
+
+  /* чат бота: пузыри сообщений */
+  function texChat() {
+    return canvasTex(360, 640, function (x, W, H) {
+      x.fillStyle = '#0f1218'; x.fillRect(0, 0, W, H);
+      /* шапка */
+      x.fillStyle = '#161a22'; x.fillRect(0, 0, W, 86);
+      x.fillStyle = '#c9a87c'; x.beginPath(); x.arc(54, 43, 26, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#14161c'; x.font = '700 30px Arial'; x.fillText('B', 46, 53);
+      x.fillStyle = '#e8e5dc'; x.font = '700 24px Arial'; x.fillText('BotCraft Studio', 94, 42);
+      x.fillStyle = '#c9a87c'; x.font = '18px Arial'; x.fillText('отвечает сейчас', 94, 68);
+      /* пузыри */
+      x.fillStyle = '#232833'; rr(x, 24, 126, 250, 74, 18); x.fill();
+      x.fillStyle = '#e8e5dc'; x.font = '22px Arial'; x.fillText('Здравствуйте! Записать на', 42, 158); x.fillText('консультацию?', 42, 186);
+      x.fillStyle = '#c9a87c'; rr(x, 96, 228, 240, 60, 18); x.fill();
+      x.fillStyle = '#14161c'; x.font = '700 22px Arial'; x.fillText('Да, на завтра', 116, 264);
+      x.fillStyle = '#232833'; rr(x, 24, 316, 280, 112, 18); x.fill();
+      x.fillStyle = '#e8e5dc'; x.font = '22px Arial'; x.fillText('Записал на 10:00.', 42, 352); x.fillText('Напоминаю утром.', 42, 384); x.fillText('Менеджеру отправил заявку.', 42, 412);
+      x.fillStyle = '#c9a87c'; rr(x, 24, 456, 220, 56, 18); x.fill();
+      x.fillStyle = '#14161c'; x.font = '700 22px Arial'; x.fillText('Заявка в CRM ✓', 42, 490);
+      x.fillStyle = '#4a4d56'; x.font = '18px Arial'; x.fillText('ответ за 2 секунды · 24/7', 40, H - 48);
+    });
+  }
+
+  /* экран браузера: страница сайта */
+  function texSite() {
+    return canvasTex(640, 420, function (x, W, H) {
+      x.fillStyle = '#0d0f14'; x.fillRect(0, 0, W, H);
+      /* шапка браузера */
+      x.fillStyle = '#1a1e27'; x.fillRect(0, 0, W, 52);
+      x.fillStyle = '#c9a87c'; x.beginPath(); x.arc(30, 26, 7, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#7a7d86'; x.beginPath(); x.arc(54, 26, 7, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#4a4d56'; x.beginPath(); x.arc(78, 26, 7, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#232833'; rr(x, 110, 12, 380, 28, 14); x.fill();
+      x.fillStyle = '#9a9da6'; x.font = '18px Arial'; x.fillText('vashbrend.ru', 126, 32);
+      /* hero страницы */
+      x.fillStyle = '#12151c'; x.fillRect(0, 52, W, 200);
+      x.fillStyle = '#e8e5dc'; x.font = '700 40px Georgia'; x.fillText('Ваш бизнес', 44, 120); x.fillText('работает сам', 44, 166);
+      x.fillStyle = '#c9a87c'; x.font = '20px Arial'; x.fillText('Оставьте заявку — ответим за 5 минут', 44, 206);
+      x.fillStyle = '#c9a87c'; rr(x, 470, 140, 130, 46, 10); x.fill();
+      x.fillStyle = '#14161c'; x.font = '700 20px Arial'; x.fillText('Заявка', 492, 170);
+      /* карточки услуг */
+      for (var i = 0; i < 3; i++) {
+        x.fillStyle = '#1a1e27'; rr(x, 44 + i * 190, 280, 164, 96, 12); x.fill();
+        x.strokeStyle = 'rgba(201,168,124,.35)'; x.lineWidth = 2; rr(x, 44 + i * 190, 280, 164, 96, 12); x.stroke();
+        x.fillStyle = '#c9a87c'; x.beginPath(); x.arc(72 + i * 190, 310, 9, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#9a9da6'; x.font = '17px Arial'; x.fillText(['Боты', 'Сайты', 'CRM'][i], 90 + i * 190, 316);
+        x.fillStyle = '#4a4d56'; x.font = '15px Arial'; x.fillText('заявки → CRM', 64 + i * 190, 348);
+      }
+    });
+  }
+
   /* ---------- объекты: у каждой сферы свой, узнаваемый ---------- */
   var B = {};
 
@@ -165,6 +252,9 @@
   /* другие услуги */
   B['rel-bots'] = function () {
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
+    /* экран телефона с натянутой текстурой чата */
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.18), new THREE.MeshBasicMaterial({ map: texChat() }));
+    scr.position.set(-0.25, 0.02, 0.158); g.add(scr);
     g.add(rbox(1.0, 1.45, 0.16, 0.12, body, -0.25, 0, 0));
     g.add(rbox(0.82, 1.22, 0.03, 0.08, mat(0x171a22, .6, .2), -0.25, 0, 0.1));
     g.add(rbox(0.58, 0.26, 0.16, 0.12, gold, 0.44, 0.36, 0.1));
@@ -192,17 +282,24 @@
 
   B['rel-pay'] = function () {
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8), deep = mat(C.deep, .7, .1);
+    /* карта с чипом */
     g.add(rbox(1.6, 1.0, 0.1, 0.1, body, -0.1, 0.12, 0));
     g.add(box(1.6, 0.2, 0.11, gold, -0.1, 0.36, 0));
-    g.add(rbox(0.34, 0.12, 0.03, 0.04, cream, -0.5, -0.14, 0.07));
-    var coin = cyl(0.42, 0.42, 0.12, gold, 0.62, -0.36, 0.25, 36); coin.rotation.x = Math.PI / 2; g.add(coin);
-    var chk = box(0.32, 0.07, 0.03, deep, 0.62, -0.36, 0.33); chk.rotation.z = -0.7; g.add(chk);
-    var chk2 = box(0.18, 0.07, 0.03, deep, 0.5, -0.42, 0.33); chk2.rotation.z = 0.7; g.add(chk2);
+    /* чип */
+    g.add(rbox(0.3, 0.2, 0.03, 0.04, gold, -0.5, -0.1, 0.07));
+    g.add(box(0.26, 0.02, 0.02, deep, -0.5, -0.1, 0.09));
+    /* «чек» с текстурой: статус оплаты */
+    var chk = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.42), new THREE.MeshBasicMaterial({ map: texReceipt() }));
+    chk.position.set(0.62, -0.06, 0.22); chk.rotation.z = -0.08; g.add(chk);
+    var chkBack = rbox(1.0, 1.5, 0.04, 0.08, body, 0.64, -0.06, 0.12); chkBack.rotation.z = -0.08; g.add(chkBack);
     return g;
   };
 
   B['rel-web'] = function () {
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), goldL = mat(C.goldL, .55, .35), cream = mat(C.cream, .8), dark = mat(0x171a22, .6, .2), deep = mat(C.deep, .7, .1);
+    /* экран браузера с UI-текстурой */
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.98), new THREE.MeshBasicMaterial({ map: texSite() }));
+    scr.position.set(0, -0.1, 0.13); g.add(scr);
     g.add(rbox(1.75, 1.25, 0.12, 0.1, body, 0, 0, 0));
     g.add(rbox(1.55, 0.9, 0.03, 0.06, dark, 0, -0.12, 0.075));
     g.add(box(1.75, 0.2, 0.13, gold, 0, 0.52, 0));
