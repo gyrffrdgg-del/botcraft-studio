@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="yandex-verification" content="e450012de3114567" />
 <title>CRM и автоматизация: процесс на автопилоте — BotCraft Studio</title>
-<meta name="description" content="CRM, которая сама собирает заявки, ведёт сделку и напоминает о себе. amoCRM и Bitrix24, интеграции, отчёты. Работаем по договору: этапы и сроки фиксируем до старта." />
+<meta name="description" content="CRM, которая сама собирает заявки, ведёт сделку и напоминает о себе. amoCRM и Bitrix24, интеграции, отчёты. Состав и цена — после бесплатного разбора." />
 <meta name="robots" content="index, follow" />
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/logo-favicon.png">
@@ -89,16 +89,6 @@ h1 em{font-family:var(--serif);font-style:italic;font-weight:400;background:line
 .cta-band p{color:var(--muted);max-width:480px;margin:0;line-height:1.75}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-size:12px;text-align:center}
 
-
-/* ===== 3D-сцена вместо стоковой обложки ===== */
-.svc-3d{position:relative;height:360px;border-radius:20px;overflow:hidden;margin:36px 0 10px;border:1px solid var(--line-strong);background:radial-gradient(70% 80% at 50% 42%,rgba(201,168,124,.16),rgba(201,168,124,.03) 55%,transparent 78%),#0a0b10}
-.svc-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
-.svc-3d canvas:active{cursor:grabbing}
-.svc-3d .cap{position:absolute;left:26px;bottom:20px;z-index:2;font-family:var(--serif);font-style:italic;font-size:22px;color:#E8E5DC;text-shadow:0 2px 14px rgba(0,0,0,.7);pointer-events:none}
-.svc-3d .cap b{color:var(--accent);font-weight:400}
-.svc-3d .hint{position:absolute;right:20px;bottom:20px;z-index:2;font-family:var(--mono);font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);pointer-events:none}
-@media(max-width:768px){.svc-3d{height:270px}.svc-3d .cap{font-size:17px;left:16px;bottom:14px;right:16px;line-height:1.25}.svc-3d .hint{display:none}}
-
 </style>
 </head>
 <body>
@@ -112,8 +102,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
 
 /* === CRM: настоящая плата + живые импульсы === */
 .board-photo{position:relative;border:1px solid var(--line-strong);border-radius:22px;overflow:hidden;min-height:460px;margin-top:8px;background:#0b0c10}
-.board-photo canvas.bg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;z-index:1;transform:translateY(9%)}
-.board-photo .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.52) contrast(1.18) saturate(.9)}
+.board-photo img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.52) contrast(1.18) saturate(.9)}
 .board-photo::after{content:'';position:absolute;inset:0;background:
   radial-gradient(620px 340px at 72% 30%,rgba(201,168,124,.16),transparent 65%),
   linear-gradient(180deg,rgba(10,11,16,.25) 0%,rgba(10,11,16,.72) 100%)}
@@ -158,7 +147,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
 
 <section class="board-sec wrap">
 <div class="board-photo" id="boardPhoto" aria-label="Материнская плата: заявки клиентов стекаются в CRM, превращаются в заказ и деньги">
-<canvas class="bg" data-scene="board" data-dist="7.4" data-scale="1.15" aria-hidden="true"></canvas>
+<img class="bg" src="img/motherboard.jpg" alt="" loading="lazy">
 <div class="bp-chip c1"><b>Клиент</b>заявка с сайта / бота</div>
 <div class="bp-chip c2"><b>CRM · мозг</b>всё стекается сюда</div>
 <div class="bp-chip c3"><b>Сотрудник</b>видит задачу сразу</div>
@@ -243,10 +232,9 @@ ym(111198502,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webv
     }, 850);
   }, 250);
 })();</script>
-<script src="site-config.js?v=20261225a"></script>
-<script src="site.js?v=20261225a"></script>
+<script src="site-config.js?v=20261225c"></script>
+<script src="site.js?v=20261225c"></script>
 
-<script src="scenes.js?v=1" defer></script>
-<script src="side.js?v=4" defer></script>
+<script src="side.js?v=5" defer></script>
 </body>
 </html>

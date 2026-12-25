@@ -456,8 +456,7 @@ body{cursor:auto}
 .dx-chip{font-size:11.5px;color:var(--accent);border:1px solid var(--line-strong);background:rgba(201,168,124,.06);border-radius:20px;padding:2px 10px;animation:chipIn .35s ease;line-height:1.5}
 @keyframes chipIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .dx-body{margin-top:20px;position:relative;z-index:1;min-height:320px}
-.dx-cols{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}
-@media(max-width:860px){.dx-cols{grid-template-columns:1fr}.dx-view{order:-1;height:200px!important}}
+.dx-grid--wide{grid-template-columns:repeat(2,1fr)}
 .dx-q{font-family:var(--serif);font-size:clamp(22px,3vw,28px);font-weight:400;margin:0 0 6px;color:var(--text);line-height:1.2}
 .dx-qsub{color:var(--muted);font-size:14px;margin:0 0 16px;font-weight:300}
 .dx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -471,11 +470,6 @@ body{cursor:auto}
 .dx-op .h{display:block;font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.4;font-weight:300}
 .dx-op .ok{position:absolute;right:10px;top:10px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:11px;line-height:18px;text-align:center;opacity:0;transform:scale(.4);transition:.2s;font-family:var(--mono)}
 .dx-op.on .ok{opacity:1;transform:none}
-.dx-view{position:relative;height:280px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(80% 70% at 50% 40%,rgba(201,168,124,.14),rgba(201,168,124,.02) 60%,transparent 75%);overflow:hidden}
-.dx-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-.dx-view canvas:active{cursor:grabbing}
-.dx-view .hint{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);pointer-events:none;z-index:2}
-.dx-view .cap{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);z-index:2;pointer-events:none}
 .dx-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
 .dx-hint{font-size:12.5px;color:var(--dim);flex:1;min-width:140px}
 .dx-hint b{color:var(--accent);font-weight:500}
@@ -1114,153 +1108,6 @@ b.addEventListener('click', function(){window.scrollTo({top:0,behavior:'smooth'}
     if (state.step === 4) fillEl.style.strokeDashoffset = '0';
   }
 
-  /* 3D-превью: контейнер + mount */
-  function viewHtml(){
-    var cap = '';
-    if (state.step === 1) { var ix = findImg(state.industry); cap = ix ? ix.t : 'выберите сферу'; }
-    else if (state.step === 2) { var p0 = findPain(state.pains[0]); cap = p0 ? p0.t : 'что болит?'; }
-    else if (state.step === 3) { cap = 'план из волн'; }
-    return '<div class="dx-view" id="dxView" aria-hidden="true"><span class="cap" id="dxCap">' + esc(cap) + '</span><canvas id="dxCanvas"></canvas><span class="hint">потяните, чтобы повернуть</span></div>';
-  }
-
-  /* --- мини-3D на canvas (three.js), без внешних картинок --- */
-  var view = { renderer: null, scene: null, cam: null, pivot: null, kind: null, userX: 0, userY: 0, t: 0, drag: null };
-
-  function ensureThree(cb){
-    if (window.THREE) { cb(); return; }
-    if (window.__bcDxPending) { window.__bcDxPending.push(cb); return; }
-    window.__bcDxPending = [cb];
-    var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    s.async = true;
-    s.onload = function () { var q = window.__bcDxPending || []; window.__bcDxPending = null; q.forEach(function (f) { try { f(); } catch (e) {} }); };
-    document.head.appendChild(s);
-  }
-
-  function buildScene(kind){
-    /* сцены: свои мини-композиции на основе BC_SCENES.builders, плюс метафорические (руки, крест) */
-    var T = window.THREE, g = new T.Group();
-    var gold = new T.MeshStandardMaterial({ color: 0xc9a87c, roughness: .35, metalness: .8 });
-    var goldL = new T.MeshStandardMaterial({ color: 0xdfcba3, roughness: .4, metalness: .6 });
-    var dark = new T.MeshStandardMaterial({ color: 0x1b1d25, roughness: .5, metalness: .5 });
-    var mid = new T.MeshStandardMaterial({ color: 0x2a2d38, roughness: .55, metalness: .4 });
-    var cream = new T.MeshStandardMaterial({ color: 0xe8e2d4, roughness: .8, metalness: .05 });
-    var red = new T.MeshStandardMaterial({ color: 0xb04a3a, roughness: .4, metalness: .4, emissive: 0x3a0f0a, emissiveIntensity: .6 });
-    var builders = (window.BC_SCENES && window.BC_SCENES.builders) || {};
-    var simple = { hand: 'hand', parcel: 'parcel', truck: 'truck', tower: 'tower', board: 'board', net: 'net', book: 'book', clock: 'clock', site: 'browser', site2: 'browser', money: 'card', card: 'card', ads: 'browser' };
-    if (simple[kind] && builders[simple[kind]]) {
-      g = builders[simple[kind]]();
-      var b3 = new T.Box3().setFromObject(g), sz = b3.getSize(new T.Vector3()), c3 = b3.getCenter(new T.Vector3());
-      g.position.sub(c3);
-      g.scale.setScalar(1.75 / Math.max(sz.x, sz.y, sz.z, 0.001));
-      return g;
-    }
-    /* метафоры болей */
-    if (kind === 'miss') {
-      /* две руки тянутся, между ними красный крест */
-      var hl = builders.hand ? builders.hand() : new T.Group(); var hr = builders.hand ? builders.hand() : new T.Group();
-      hl.scale.setScalar(0.72); hr.scale.setScalar(0.72); hr.scale.x = -0.72;
-      hl.position.set(-1.05, 0.05, 0); hl.rotation.z = -1.35; hl.rotation.y = 0.35;
-      hr.position.set(1.05, 0.05, 0); hr.rotation.z = 1.35; hr.rotation.y = -0.35;
-      g.add(hl); g.add(hr);
-      var bx = new T.Mesh(new T.BoxGeometry(0.42, 0.12, 0.12), red); bx.position.set(0, 0, 0.35); bx.rotation.z = Math.PI / 4; g.add(bx);
-      var bx2 = new T.Mesh(new T.BoxGeometry(0.42, 0.12, 0.12), red); bx2.position.set(0, 0, 0.35); bx2.rotation.z = -Math.PI / 4; g.add(bx2);
-      return g;
-    }
-    if (kind === 'slow') {
-      /* песочные часы + очередь кубиков */
-      var top = new T.Mesh(new T.CylinderGeometry(0.55, 0.12, 0.7, 24), gold); top.position.y = 0.45; g.add(top);
-      var bot = new T.Mesh(new T.CylinderGeometry(0.12, 0.55, 0.7, 24), gold); bot.position.y = -0.45; g.add(bot);
-      var sand = new T.Mesh(new T.ConeGeometry(0.34, 0.42, 20), goldL); sand.position.y = -0.28; g.add(sand);
-      for (var i = 0; i < 4; i++) { var q = new T.Mesh(new T.BoxGeometry(0.24, 0.24, 0.24), i === 0 ? cream : mid); q.position.set(-1.25 - i * 0.32, 0, 0); g.add(q); }
-      return g;
-    }
-    if (kind === 'manual') {
-      /* шестерёнка + стопка бумаг */
-      var gear = new T.Mesh(new T.TorusGeometry(0.6, 0.16, 16, 40), gold); gear.position.set(-0.5, 0.1, 0); g.add(gear);
-      for (var k = 0; k < 8; k++) { var tooth = new T.Mesh(new T.BoxGeometry(0.2, 0.16, 0.16), gold); var a = k / 8 * Math.PI * 2; tooth.position.set(-0.5 + Math.cos(a) * 0.72, 0.1 + Math.sin(a) * 0.72, 0); tooth.rotation.z = a; g.add(tooth); }
-      for (var j = 0; j < 5; j++) { var sh = new T.Mesh(new T.BoxGeometry(0.8, 0.05, 0.56), j % 2 ? mid : cream); sh.position.set(0.75, -0.35 + j * 0.09, 0); sh.rotation.y = (j - 2) * 0.06; g.add(sh); }
-      return g;
-    }
-    if (kind === 'chaos') {
-      /* разбросанные кубы + нить */
-      var seed = 7; function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-      for (var m = 0; m < 16; m++) { var b = new T.Mesh(new T.BoxGeometry(0.2 + rnd() * 0.14, 0.2 + rnd() * 0.14, 0.2), m % 3 === 0 ? gold : (m % 3 === 1 ? mid : cream)); b.position.set((rnd() - .5) * 2.4, (rnd() - .5) * 1.6, (rnd() - .5) * 1.2); b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); g.add(b); }
-      return g;
-    }
-    if (kind === 'money') {
-      var card = builders.card ? builders.card() : new T.Group(); card.position.set(0, 0.2, 0); g.add(card);
-      var bar = new T.Mesh(new T.BoxGeometry(0.28, 0.5, 0.28), gold); bar.position.set(-0.7, -0.75, 0.3); g.add(bar);
-      var bar2 = new T.Mesh(new T.BoxGeometry(0.28, 0.85, 0.28), gold); bar2.position.set(-0.25, -0.58, 0.3); g.add(bar2);
-      var bar3 = new T.Mesh(new T.BoxGeometry(0.28, 1.15, 0.28), goldL); bar3.position.set(0.2, -0.42, 0.3); g.add(bar3);
-      return g;
-    }
-    if (kind === 'repeat') {
-      /* круг из стрелок + сердце/круг */
-      var ring = new T.Mesh(new T.TorusGeometry(0.85, 0.14, 18, 48), gold); g.add(ring);
-      var arrow = new T.Mesh(new T.ConeGeometry(0.24, 0.5, 16), goldL); arrow.position.set(0.86, 0, 0); arrow.rotation.z = -Math.PI / 2; g.add(arrow);
-      var core = new T.Mesh(new T.SphereGeometry(0.32, 22, 18), cream); core.position.z = 0.15; g.add(core);
-      return g;
-    }
-    /* fallback: узел-тор */
-    var knot = new T.Mesh(new T.TorusKnotGeometry(0.62, 0.22, 90, 14, 2, 3), gold); g.add(knot);
-    return g;
-  }
-
-  function mountView(){
-    var canvas = document.getElementById('dxCanvas');
-    if (!canvas || !window.THREE) return;
-    if (!view.renderer || view.canvas !== canvas) {
-      if (view.renderer) { try { view.renderer.dispose(); } catch (e) {} }
-      view.canvas = canvas;
-      view.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-      view.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      view.renderer.setClearColor(0, 0);
-      view.scene = new THREE.Scene();
-      view.cam = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-      view.cam.position.set(0, 0.2, 6.2);
-      view.scene.add(new THREE.HemisphereLight(0xd8d0c2, 0x14151c, 0.8));
-      var key = new THREE.DirectionalLight(0xfff0d8, 1.6); key.position.set(3.2, 4.2, 5.4); view.scene.add(key);
-      var pl = new THREE.PointLight(0xc9a87c, 6, 16); pl.position.set(-3.4, 1.2, 3); view.scene.add(pl);
-      var rim = new THREE.DirectionalLight(0x8fa4d0, 0.9); rim.position.set(-2.6, 2.6, -4.2); view.scene.add(rim);
-    }
-    function resize(){
-      var w = canvas.clientWidth || 280, h = canvas.clientHeight || 280;
-      view.renderer.setSize(w, h, false); view.cam.aspect = w / h; view.cam.updateProjectionMatrix();
-    }
-    resize();
-    if (!view._ro && window.ResizeObserver) { view._ro = new ResizeObserver(resize); view._ro.observe(canvas.parentElement); }
-    if (!view._drag) {
-      view._drag = true;
-      canvas.addEventListener('pointerdown', function (e) { view.drag = { x: e.clientX, y: e.clientY, uy: view.userY, ux: view.userX, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
-      canvas.addEventListener('pointermove', function (e) { if (!view.drag || view.drag.id !== e.pointerId) return; view.userY = view.drag.uy + (e.clientX - view.drag.x) * 0.012; view.userX = Math.max(-0.8, Math.min(0.8, view.drag.ux + (e.clientY - view.drag.y) * 0.008)); });
-      canvas.addEventListener('pointerup', function () { view.drag = null; });
-      canvas.addEventListener('pointercancel', function () { view.drag = null; });
-    }
-    var kind = view.kind || 'clock';
-    if (view.pivot) { view.scene.remove(view.pivot); }
-    view.pivot = new THREE.Group(); view.pivot.add(buildScene(kind)); view.scene.add(view.pivot);
-    if (!view._raf) {
-      view._raf = true;
-      var last = performance.now();
-      (function loop(now){
-        requestAnimationFrame(loop);
-        var dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (!view.scene || !view.pivot) return;
-        view.t += dt;
-        view.pivot.rotation.y = Math.sin(view.t * 0.6) * 0.5 + view.userY;
-        view.pivot.rotation.x = Math.sin(view.t * 0.43) * 0.14 + view.userX;
-        view.pivot.position.y = Math.sin(view.t * 0.9) * 0.07;
-        view.renderer.render(view.scene, view.cam);
-      })(performance.now());
-    }
-  }
-  function setView(kind, cap){
-    view.kind = kind;
-    var cv = document.getElementById('dxCap'); if (cv && cap) cv.textContent = cap;
-    ensureThree(function(){ mountView(); });
-  }
-
   /* ---------- шаги ---------- */
   function render(){
     stepNo.textContent = state.step;
@@ -1277,14 +1124,12 @@ b.addEventListener('click', function(){window.scrollTo({top:0,behavior:'smooth'}
     hintEl.innerHTML = '<b>Один клик.</b> Дальше — что болит. Можно выбрать несколько.';
     nextBtn.disabled = !state.industry;
     nextBtn.textContent = 'Дальше →';
-    var h = '<div class="dx-cols"><div><h3 class="dx-q">Ваша сфера</h3><p class="dx-qsub">Одно направление — то, которое ближе. Если сомневаетесь, берите «Другое».</p><div class="dx-grid">';
+    var h = '<div><h3 class="dx-q">Ваша сфера</h3><p class="dx-qsub">Одно направление — то, которое ближе. Если сомневаетесь, берите «Другое».</p><div class="dx-grid dx-grid--wide">';
     INDUSTRIES.forEach(function(x, i){
       h += '<button type="button" class="dx-op' + (state.industry === x.id ? ' on' : '') + '" data-ind="' + x.id + '"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span><span class="t">' + esc(x.t) + '</span><span class="h">' + esc(x.h) + '</span></span><span class="ok">✓</span></button>';
     });
-    h += '</div></div>' + viewHtml() + '</div>';
+    h += '</div></div>';
     bodyEl.innerHTML = h;
-    var cur = findImg(state.industry);
-    setView(cur ? cur.scene : 'clock', cur ? cur.t : 'выберите сферу');
     bodyEl.querySelectorAll('[data-ind]').forEach(function(btn){
       btn.addEventListener('click', function(){
         state.industry = btn.getAttribute('data-ind');
@@ -1299,15 +1144,13 @@ b.addEventListener('click', function(){window.scrollTo({top:0,behavior:'smooth'}
     nextBtn.disabled = !state.pains.length;
     nextBtn.textContent = state.pains.length ? 'Собрать диагноз →' : 'Отметьте хотя бы одну';
     hintEl.innerHTML = 'Отметьте <b>всё, что откликается</b>. Чем честнее — тем точнее план.';
-    var h = '<div class="dx-cols"><div><h3 class="dx-q">Онлайн-диагностика</h3><p class="dx-qsub">Не выбирайте «правильно» — выберите, что реально происходит.</p><div class="dx-grid">';
+    var h = '<div><h3 class="dx-q">Онлайн-диагностика</h3><p class="dx-qsub">Не выбирайте «правильно» — выберите, что реально происходит.</p><div class="dx-grid dx-grid--wide">';
     PAINS.forEach(function(x, i){
       var on = state.pains.indexOf(x.id) >= 0;
       h += '<button type="button" class="dx-op' + (on ? ' on' : '') + '" data-pain="' + x.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span><span class="t">' + esc(x.t) + '</span><span class="h">' + esc(x.h) + '</span></span><span class="ok">✓</span></button>';
     });
-    h += '</div></div>' + viewHtml() + '</div>';
+    h += '</div></div>';
     bodyEl.innerHTML = h;
-    var cur = findPain(state.pains[state.pains.length - 1]);
-    setView(cur ? cur.scene : 'miss', cur ? cur.t : 'что болит?');
     bodyEl.querySelectorAll('[data-pain]').forEach(function(btn){
       btn.addEventListener('click', function(){
         var id = btn.getAttribute('data-pain');
@@ -1407,8 +1250,8 @@ b.addEventListener('click', function(){window.scrollTo({top:0,behavior:'smooth'}
 })();
 
 </script>
-<script src="site-config.js?v=20261225a"></script>
-<script src="site.js?v=20261225a"></script>
+<script src="site-config.js?v=20261225c"></script>
+<script src="site.js?v=20261225c"></script>
 
 <script>
 (function(){
@@ -1528,8 +1371,7 @@ else window.addEventListener('load', function(){ setTimeout(ready, 400); });
 })();
 </script>
 
-<script src="side.js?v=4" defer></script>
+<script src="side.js?v=5" defer></script>
 
-<script src="scenes.js?v=1" defer></script>
 </body>
 </html>

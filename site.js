@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '20261225a';
+  window.BC_SITE_JS_VERSION = '20261225c';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -471,6 +471,22 @@
       }
     });
   })();
+
+
+  /* ---------- Якорные ссылки: плавный скролл даже если hash уже установлен (bc-anchor-fix) ---------- */
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (!href || href === '#' || href.length < 2) return;
+    if (link.hasAttribute('data-bc-copy')) return;
+    var target = null;
+    try { target = document.querySelector(href); } catch (e) { return; }
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try { history.replaceState(null, '', href); } catch (e) { location.hash = href; }
+  }, false);
 
   initDraftHero();
   initProcessPulse();

@@ -1,4 +1,4 @@
-﻿/* BotCraft 3D-сцены: процедурные объекты в палитре сайта, с поворотом мышью/пальцем. */
+/* BotCraft 3D-сцены: процедурные объекты в палитре сайта, с поворотом мышью/пальцем. */
 (function () {
   'use strict';
   function loadThree(cb) {
@@ -272,4 +272,3 @@
   window.BC_SCENES = { builders: builders, mount: mount, start: start };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
-
