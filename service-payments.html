@@ -58,6 +58,16 @@
 @media(prefers-reduced-motion:reduce){#bcPreload{display:none}}
 
 #bcPreload .pl-bar{display:block}
+
+/* ===== 3D-сцена вместо стоковой обложки ===== */
+.svc-3d{position:relative;height:360px;border-radius:20px;overflow:hidden;margin:36px 0 10px;border:1px solid var(--line-strong);background:radial-gradient(70% 80% at 50% 42%,rgba(201,168,124,.16),rgba(201,168,124,.03) 55%,transparent 78%),#0a0b10}
+.svc-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.svc-3d canvas:active{cursor:grabbing}
+.svc-3d .cap{position:absolute;left:26px;bottom:20px;z-index:2;font-family:var(--serif);font-style:italic;font-size:22px;color:#E8E5DC;text-shadow:0 2px 14px rgba(0,0,0,.7);pointer-events:none}
+.svc-3d .cap b{color:var(--accent);font-weight:400}
+.svc-3d .hint{position:absolute;right:20px;bottom:20px;z-index:2;font-family:var(--mono);font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);pointer-events:none}
+@media(max-width:768px){.svc-3d{height:270px}.svc-3d .cap{font-size:17px;left:16px;bottom:14px;right:16px;line-height:1.25}.svc-3d .hint{display:none}}
+
 </style>
     <link rel="canonical" href="https://botcraftstudio.ru/service-payments.html" />
     <meta property="og:type" content="website" />
@@ -73,7 +83,7 @@
     <meta name="twitter:title" content="Подключение платёжных систем | BotCraft Studio" />
     <meta name="twitter:description" content="ЮKassa, CloudPayments и другие платёжные системы: приём оплаты в боте, на сайте и в CRM. Статусы, возвраты и тестовый режим." />
     <meta name="twitter:image" content="https://botcraftstudio.ru/og-image.png" />
-    <link rel="stylesheet" href="site.css?v=20261223r" />
+    <link rel="stylesheet" href="site.css?v=20261225a" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -174,7 +184,7 @@
                 <a href="#lead" class="btn-primary">Получить бесплатный разбор</a>
             </div>
         </div>
-        <div class="svc-cover" aria-hidden="true"><img src="img/payment.jpg" alt="" loading="lazy"><div class="cap">Оплата прошла. Всё</div></div>
+        <div class="svc-3d" aria-label="Оплата прошла — всё сошлось — интерактивная 3D-сцена"><span class="cap">Оплата прошла — всё сошлось</span><canvas data-scene="till" data-dist="6.0"></canvas><span class="hint">потяните, чтобы повернуть</span></div>
         <div class="service-content">
             <h2>Что входит</h2>
             <ul>
@@ -182,8 +192,7 @@
                 <li>Счета, статусы, уведомления и возвраты</li>
                 <li>Подключение к сайту, боту или CRM</li>
             </ul>
-            <p class="price-tag">Состав и стоимость называем после бесплатного разбора задачи</p>
-            <p style="color:var(--muted);font-size:15px;line-height:1.7;margin-top:10px;">Бизнесу, которому нужно принимать оплату без ручной сверки.</p>
+                        <p style="color:var(--muted);font-size:15px;line-height:1.7;margin-top:10px;">Бизнесу, которому нужно принимать оплату без ручной сверки.</p>
         </div>
 
 
@@ -225,7 +234,7 @@
       <div class="bc-lead-copy reveal">
         <span class="bc-eyebrow">Контакт</span>
         <h2>Опишите задачу</h2>
-        <p>Ответим на gyrffrdgg@icloud.com в рабочее время. Смету и срок фиксируем в договоре.</p>
+        <p>Ответим в рабочее время. Смету и срок фиксируем в договоре.</p>
       </div>
       <div class="bc-form-card reveal">
         <form data-lead-form id="serviceLeadForm">
@@ -252,9 +261,9 @@
           <button type="submit" class="bc-submit">Получить бесплатный разбор</button>
           <div class="bc-status" role="status" aria-live="polite"></div>
           <div class="bc-fallback" hidden>
-            Не удалось отправить. Напишите на gyrffrdgg@icloud.com:
+            Не удалось отправить. Напишите в <a href="https://t.me/Bot_Craft_Studio" target="_blank" rel="noopener" style="color:var(--accent)">Telegram-менеджеру</a>:
             <div class="bc-contact-row" style="margin-top:10px;">
-              <a href="mailto:gyrffrdgg@icloud.com" target="_blank" rel="noopener" data-contact-email>E-mail: gyrffrdgg@icloud.com</a>
+              <a href="https://t.me/Bot_Craft_Studio" target="_blank" rel="noopener" data-contact-telegram>Telegram: @Bot_Craft_Studio</a>
             </div>
             <button type="button" class="bc-copy" data-bc-copy>Скопировать заявку</button>
           </div>
@@ -309,7 +318,7 @@
 <div class="bc-legal-footer">
   <span>ИП Танский Леонид Анатольевич · ИНН 773475339010 · ОГРНИП 326774600272770</span>
   <div class="bc-legal-links">
-    <a href="mailto:gyrffrdgg@icloud.com" target="_blank" rel="noopener" data-contact-email>E-mail</a>
+    <a href="https://t.me/Bot_Craft_Studio" target="_blank" rel="noopener" data-contact-telegram>Telegram: @Bot_Craft_Studio</a>
     <a href="privacy.html">Политика конфиденциальности</a>
     <a href="privacy.html#consent">Согласие на обработку данных</a>
     <a href="index.html#lead">Оставить заявку</a>
@@ -318,8 +327,8 @@
     </div>
     <script>
     </script>
-    <script src="site-config.js?v=20261223r"></script>
-    <script src="site.js?v=20261223r"></script>
+    <script src="site-config.js?v=20261225a"></script>
+    <script src="site.js?v=20261225a"></script>
 
 <script>
 (function(){
@@ -352,6 +361,7 @@
 })();
 </script>
 
-<script src="side.js?v=3" defer></script>
+<script src="scenes.js?v=1" defer></script>
+<script src="side.js?v=4" defer></script>
 </body>
 </html>

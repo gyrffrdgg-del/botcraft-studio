@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  window.BC_SITE_JS_VERSION = '20261223g';
+  window.BC_SITE_JS_VERSION = '20261225a';
   var cfg = window.BC_CONFIG || {};
   var ymId = cfg.metrikaId || 111198502;
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid'];
@@ -275,7 +275,7 @@
       var useTelegram = !endpoint && !useWeb3Forms && !!tgToken && !!tgChat;
 
       if (!endpoint && !useTelegram) {
-        showFallback(form, 'Форма временно недоступна. Напишите на gyrffrdgg@icloud.com — ответим в рабочее время.');
+        showFallback(form, 'Форма временно недоступна. Напишите в Telegram: @Bot_Craft_Studio — ответим в рабочее время.');
         return;
       }
 
@@ -309,7 +309,7 @@
       }
 
       var controller = window.AbortController ? new AbortController() : null;
-      var timer = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
 
       var request;
       if (useTelegram) {
@@ -371,7 +371,21 @@
         .catch(function () {
           if (timer) clearTimeout(timer);
           track('lead_error');
-          showFallback(form, 'Не удалось отправить заявку. Напишите на gyrffrdgg@icloud.com — ответим в рабочее время.');
+          /* запасной путь для мобильной сети: пробуем отправить ещё раз через sendBeacon */
+          try {
+            if (navigator.sendBeacon && endpoint) {
+              var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+              if (navigator.sendBeacon(endpoint, blob)) {
+                track('lead', { form: form.id || 'lead', fallback: 'beacon' });
+                setStatus(status, 'Заявка принята. Мы свяжемся с вами в рабочее время.', 'success');
+                form.reset();
+                setTimeout(function () { location.href = new URL('thank-you.html', location.href).href; }, 1200);
+                return;
+              }
+            }
+          } catch (e) {}
+          track('lead_error');
+          showFallback(form, 'Не удалось отправить заявку. Напишите в Telegram: @Bot_Craft_Studio — ответим в рабочее время.');
         })
         .finally(function () {
           if (button) {

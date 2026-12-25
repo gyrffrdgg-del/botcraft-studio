@@ -1,37 +1,35 @@
-﻿/* BotCraft Studio — «Шеф»: тихий 2D-комментатор в правом нижнем углу.
-   Тело — запечённый 3D-рендер TorusKnotGeometry (2,3) (knot.png), лицо и руки — SVG.
-   Ведёт себя скромно: выглядывает из-за края экрана раз в ~40–60 с на пару секунд,
-   реагирует на действия пользователя короткой репликой и прячется.
-   Никаких форм, сетевых вызовов и звука. */
+﻿/* BotCraft Studio — «Геометрик»: 3D-помощник в правом нижнем углу.
+   Тело — настоящий three.js TorusKnotGeometry (2,3) в повороте логотипа: видно объём, вращается за курсором,
+   приседает на каждом шаге, шляпа-цилиндр живёт отдельно (наклон, подскок, падение от взгляда).
+   Лицо и рука-перчатка — 2D SVG. Говорит по делу и строго в ответ на действие, без повторов. */
 (function () {
   'use strict';
-  if (window.__bcSideLoaded) return;
-  window.__bcSideLoaded = true;
+  if (window.__bcGeoLoaded) return;
+  window.__bcGeoLoaded = true;
 
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
   var css = [
-    '#bcSide{position:fixed;right:0;bottom:14px;z-index:9400;width:118px;height:158px;pointer-events:none;',
-    '  transform:translateX(118%);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s ease;',
+    '#bcSide{position:fixed;right:0;bottom:14px;z-index:9400;width:124px;height:168px;pointer-events:none;',
+    '  transform:translateX(124%);opacity:0;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .4s ease;',
     '  font-family:Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}',
-    '#bcSide.show{transform:translateX(12%);opacity:1}',
-    '#bcSide.peek{transform:translateX(30%);opacity:.85}',
+    '#bcSide.show{transform:translateX(14%);opacity:1}',
     '#bcSide .bs-stage{position:absolute;inset:0;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;display:block}',
-    '#bcSide img,#bcSide svg{position:absolute;display:block;pointer-events:none}',
-    '#bcSide .bs-body{left:0;top:24px;width:112px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}',
-    '#bcSide .bs-face{left:36px;top:52px;width:46px;height:auto;will-change:transform}',
-    '#bcSide .bs-hat{left:34px;top:18px;width:38px;height:42px;transform-origin:50% 100%;will-change:transform}',
-    '#bcSide .bs-arm{left:0;top:0;width:100%;height:100%}',
-    '#bcSide .bs-bubble{position:absolute;right:110px;bottom:64px;width:max-content;max-width:190px;pointer-events:none;',
+    '#bcSide canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}',
+    '#bcSide svg{position:absolute;display:block;pointer-events:none}',
+    '#bcSide .bs-face{left:36px;top:56px;width:52px;height:45px;will-change:transform}',
+    '#bcSide .bs-hat{left:33px;top:6px;width:46px;height:50px;transform-origin:50% 92%;will-change:transform}',
+    '#bcSide .bs-arm{left:0;top:0;width:100%;height:100%;z-index:5}',
+    '#bcSide .bs-bubble{position:absolute;right:116px;bottom:70px;width:max-content;max-width:196px;pointer-events:none;',
     '  opacity:0;transform:translateY(6px) scale(.94);transform-origin:100% 100%;transition:opacity .22s ease,transform .22s cubic-bezier(.2,.9,.3,1.3);',
     '  background:#f6ead0;color:#2a190d;border:2.5px solid #23160c;border-radius:12px;padding:7px 10px;font:600 11.5px/1.32 "Playfair Display",Georgia,serif;',
     '  box-shadow:0 0 0 2px #c9a87c inset, 0 8px 20px rgba(0,0,0,.55);text-align:left}',
     '#bcSide .bs-bubble.on{opacity:1;transform:none}',
     '#bcSide .bs-bubble::after{content:"";position:absolute;right:-7px;bottom:10px;width:9px;height:9px;background:#f6ead0;border-right:2.5px solid #23160c;border-bottom:2.5px solid #23160c;transform:rotate(-45deg)}',
-    '@media(min-width:900px) and (max-width:1366px){#bcSide{width:108px;height:148px;bottom:18px}#bcSide.show{transform:translateX(8%)}}',
-    '@media(max-width:899px){#bcSide{right:0;bottom:6px;width:104px;height:142px}#bcSide.show{transform:translateX(14%)}#bcSide .bs-body{width:100px;top:20px}#bcSide .bs-face{left:32px;top:46px;width:42px}#bcSide .bs-hat{left:30px;top:15px;width:35px}#bcSide .bs-bubble{right:96px;bottom:56px;max-width:170px;font-size:11px;padding:6px 9px}}',
-    '@media(max-width:480px){#bcSide{width:96px;height:134px;bottom:4px}#bcSide.show{transform:translateX(16%)}#bcSide .bs-body{width:92px;top:18px}#bcSide .bs-face{left:30px;top:42px;width:38px}#bcSide .bs-hat{left:28px;top:13px;width:32px}#bcSide .bs-bubble{right:88px;bottom:50px;max-width:160px}}',
+    '@media(min-width:900px) and (max-width:1366px){#bcSide{width:112px;height:152px;bottom:18px}#bcSide.show{transform:translateX(10%)}#bcSide .bs-face{left:32px;top:50px;width:47px;height:41px}#bcSide .bs-hat{left:29px;top:5px;width:42px;height:46px}}',
+    '@media(max-width:899px){#bcSide{right:0;bottom:6px;width:106px;height:144px}#bcSide.show{transform:translateX(16%)}#bcSide .bs-face{left:30px;top:48px;width:45px;height:39px}#bcSide .bs-hat{left:28px;top:4px;width:40px;height:44px}#bcSide .bs-bubble{right:100px;bottom:60px;max-width:172px;font-size:11px;padding:6px 9px}}',
+    '@media(max-width:480px){#bcSide{width:98px;height:134px;bottom:4px}#bcSide.show{transform:translateX(18%)}#bcSide .bs-face{left:28px;top:44px;width:42px;height:36px}#bcSide .bs-hat{left:26px;top:3px;width:37px;height:41px}#bcSide .bs-bubble{right:92px;bottom:54px;max-width:160px}}',
     'html.has-sc #bcSide{bottom:84px}',
     '@media(max-width:899px){html.has-sc #bcSide{bottom:74px}}',
     '@media print{#bcSide{display:none}}',
@@ -44,29 +42,30 @@
   root.setAttribute('aria-hidden', 'true');
   root.innerHTML =
     '<div class="bs-bubble" role="status"></div>' +
-    '<button class="bs-stage" type="button" aria-label="Шеф" tabindex="-1">' +
-      '<img class="bs-body" src="img/knot.png" alt="" draggable="false">' +
-      '<svg class="bs-hat" viewBox="0 0 180 160" aria-hidden="true">' +
-        '<ellipse cx="90" cy="112" rx="72" ry="17" fill="#0b0c11" stroke="#14110d" stroke-width="6"/>' +
-        '<path d="M46 20 C46 8 66 4 90 4 C114 4 134 8 134 20 L138 112 L42 112 Z" fill="#15161d" stroke="#14110d" stroke-width="6" stroke-linejoin="round"/>' +
-        '<path d="M42 92 L138 92 L138 112 L42 112 Z" fill="#d9b47c" stroke="#14110d" stroke-width="6" stroke-linejoin="round"/>' +
-      '</svg>' +
+    '<button class="bs-stage" type="button" aria-label="Геометрик" tabindex="-1">' +
+      '<canvas class="bs-canvas" width="248" height="336"></canvas>' +
       '<svg class="bs-face" viewBox="0 0 220 190" aria-hidden="true">' +
-        '<ellipse cx="82" cy="100" rx="30" ry="40" fill="#f6f0e4" stroke="#18130e" stroke-width="7"/>' +
-        '<ellipse cx="138" cy="100" rx="30" ry="40" fill="#f6f0e4" stroke="#18130e" stroke-width="7"/>' +
-        '<ellipse cx="89" cy="108" rx="14" ry="19" fill="#18130e"/>' +
-        '<ellipse cx="145" cy="108" rx="14" ry="19" fill="#18130e"/>' +
-        '<circle cx="94" cy="99" r="4.5" fill="#fff"/><circle cx="150" cy="99" r="4.5" fill="#fff"/>' +
-        '<path d="M40 66 C52 52 76 50 92 60" fill="none" stroke="#18130e" stroke-width="9" stroke-linecap="round"/>' +
-        '<path d="M128 60 C144 50 168 52 180 66" fill="none" stroke="#18130e" stroke-width="9" stroke-linecap="round"/>' +
-        '<path d="M118 104 C126 112 126 122 116 127" fill="none" stroke="#18130e" stroke-width="7" stroke-linecap="round"/>' +
-        '<path d="M76 146 C92 168 128 168 144 146" fill="none" stroke="#18130e" stroke-width="8" stroke-linecap="round"/>' +
-        '<path d="M88 136 C72 124 50 124 36 136 C52 132 70 138 84 146" fill="#18130e"/>' +
-        '<path d="M132 136 C148 124 170 124 184 136 C168 132 150 138 136 146" fill="#18130e"/>' +
+        '<ellipse cx="82" cy="98" rx="30" ry="39" fill="#f6f0e4" stroke="#18130e" stroke-width="7"/>' +
+        '<ellipse cx="138" cy="98" rx="30" ry="39" fill="#f6f0e4" stroke="#18130e" stroke-width="7"/>' +
+        '<ellipse class="bs-pup" cx="88" cy="106" rx="14" ry="19" fill="#18130e"/>' +
+        '<ellipse class="bs-pup" cx="144" cy="106" rx="14" ry="19" fill="#18130e"/>' +
+        '<circle cx="93" cy="97" r="4.6" fill="#fff"/><circle cx="149" cy="97" r="4.6" fill="#fff"/>' +
+        '<g class="bs-brows"><path d="M40 62 C52 48 76 46 92 56" fill="none" stroke="#18130e" stroke-width="9" stroke-linecap="round"/><path d="M128 56 C144 46 168 48 180 62" fill="none" stroke="#18130e" stroke-width="9" stroke-linecap="round"/></g>' +
+        '<path d="M118 102 C126 110 126 120 116 125" fill="none" stroke="#18130e" stroke-width="7" stroke-linecap="round"/>' +
+        '<g class="bs-mouth-closed"><path d="M76 142 C92 164 128 164 144 142" fill="none" stroke="#18130e" stroke-width="8" stroke-linecap="round"/></g>' +
+        '<g class="bs-mouth-open" opacity="0"><path d="M78 136 C96 176 132 176 150 136 C130 148 100 148 78 136 Z" fill="#5a1d12" stroke="#18130e" stroke-width="7" stroke-linejoin="round"/><path d="M86 139 C100 148 130 148 142 139 L138 129 C124 137 106 137 92 129 Z" fill="#f8f2e4" stroke="#18130e" stroke-width="5" stroke-linejoin="round"/></g>' +
+        '<path d="M88 134 C72 122 50 122 36 134 C52 130 70 136 84 144" fill="#18130e"/>' +
+        '<path d="M132 134 C148 122 170 122 184 134 C168 130 150 136 136 144" fill="#18130e"/>' +
       '</svg>' +
-      '<svg class="bs-arm" viewBox="0 0 118 158" aria-hidden="true">' +
-        '<path id="bsArm" d="" fill="none" stroke="#14151b" stroke-width="5.5" stroke-linecap="round"/>' +
-        '<g id="bsGlove" transform="translate(0 0)">' +
+      '<svg class="bs-hat" viewBox="0 0 180 190" aria-hidden="true">' +
+        '<ellipse cx="90" cy="150" rx="74" ry="18" fill="#0b0c11" stroke="#14110d" stroke-width="6"/>' +
+        '<path d="M46 54 C46 40 66 34 90 34 C114 34 134 40 134 54 L138 148 L42 148 Z" fill="#15161d" stroke="#14110d" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M42 124 L138 124 L138 150 L42 150 Z" fill="#d9b47c" stroke="#14110d" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M56 58 L64 132" stroke="rgba(255,255,255,.10)" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '</svg>' +
+      '<svg class="bs-arm" viewBox="0 0 124 168" aria-hidden="true">' +
+        '<path class="bs-arm-line" d="" fill="none" stroke="#14151b" stroke-width="5.5" stroke-linecap="round"/>' +
+        '<g class="bs-glove">' +
           '<path d="M-10 9 L10 9 L13 22 C13 25 11 26 9 26 L-9 26 C-11 26 -13 25 -13 22 Z" fill="#efe6d2" stroke="#18130e" stroke-width="3.2" stroke-linejoin="round"/>' +
           '<path d="M-8 -6 L-10 -22 M1 -8 L1 -27 M10 -5 L13 -19 M-13 0 L-22 -8" fill="none" stroke="#18130e" stroke-width="9" stroke-linecap="round"/>' +
           '<path d="M-8 -6 L-10 -22 M1 -8 L1 -27 M10 -5 L13 -19 M-13 0 L-22 -8" fill="none" stroke="#f7f2e6" stroke-width="4.4" stroke-linecap="round"/>' +
@@ -77,181 +76,337 @@
     '</button>';
   document.body.appendChild(root);
   if (document.getElementById('scroll-circle')) document.documentElement.classList.add('has-sc');
-  var btn = root.querySelector('.bs-stage'), bubble = root.querySelector('.bs-bubble');
-  var arm = root.querySelector('#bsArm'), glove = root.querySelector('#bsGlove');
-  var armSvg = root.querySelector('.bs-arm');
 
-  /* ---------- реплики: короткие, по делу, с юмором ---------- */
-  var R = {
-    idle: [
-      'Я тут, в углу. Не мешаю.',
-      'Если что — я рядом. Молча.',
-      'Снег внизу никто не чистит. Я заметил.',
-      'Цен нет. Разбор бесплатный. Спасибо, что спросили.',
-      'Листайте, я послежу.',
-      'Хорошая страница. Особенно раздел про меня.',
-      'Я не чат-бот. Я больше как сосед по лестничной клетке.',
-      'Работаю на энтузиазме. Пока что.'
+  var btn = root.querySelector('.bs-stage'), bubble = root.querySelector('.bs-bubble');
+  var arm = root.querySelector('.bs-arm-line'), glove = root.querySelector('.bs-glove');
+  var hat = root.querySelector('.bs-hat'), face = root.querySelector('.bs-face');
+  var pup = root.querySelectorAll('.bs-pup'), brows = root.querySelector('.bs-brows');
+  var mouthC = root.querySelector('.bs-mouth-closed'), mouthO = root.querySelector('.bs-mouth-open');
+
+  /* ---------- фразы: свой пул под каждое событие, ничего не повторяется, пока не кончится пул ---------- */
+  var POOLS = {
+    greet: [
+      'Я Геометрик. Живу в углу, слежу за порядком. Нажмёшь — подскажу.',
+      'Геометрик на связи. Я не консультант, я наблюдатель. Но полезный.'
     ],
-    scroll: ['Листаете. Правильно.', 'Там ниже бизнес-рентген. Не пропустите.', 'Ещё немного — и контакты.', 'Скролл — это тоже чтение. Я засчитал.'],
-    cta: ['Разбор — это по делу.', 'Бесплатно. Без «от». Начните с него.', 'Один клик до разговора. Дальше — по-человечески.'],
-    bots: ['Боты. Пусть отвечают, пока вы спите.', 'Бот не устаёт. В отличие от меня.', 'Бот — это не робот вместо людей. Это робот вместо «позвоните позже».'],
-    sites: ['Сайт должен продавать. Всё остальное — украшения.', 'Витрина без заявок — это музей.', 'Сайт без одной кнопки — это тест на терпение посетителя.'],
-    crm: ['CRM — это порядок. Скучно, зато деньги целы.', 'Когда всё в одном окне — дышится легче.', 'CRM не делает вас умнее. Она делает вашу память надёжнее.'],
-    calc: ['Бизнес-рентген — быстрый способ увидеть, что чинить первым.', 'Три шага, без воды. Я посмотрю на результат.', 'Сфера → боли → план из волн. Как очередь в поликлинике, только быстрее.'],
-    calcStep: ['Так, отметили. Дальше.', 'Хорошо. Ещё пару деталей — и диагноз.', 'Уже интереснее. Продолжайте.'],
-    calcDone: ['Диагноз готов. Смотрите, с чего мы бы начали.', 'План из волн — это порядок. Делать всё сразу — дороже.', 'Вот это уже похоже на рецепт. Осталось обсудить детали на разборе.'],
-    faq: ['Вопросы — это хорошо. Хуже, когда их не задают.', 'Если ответа нет — напишите напрямую.', 'Люди обычно спрашивают про цену. А надо — про результат.'],
-    snow: ['О, зима. Снег ложится на буквы — красиво.', 'Снежно сегодня. Снег такой, какой есть.', 'Снег внизу — это фича. Мы её так и задумывали.'],
-    lead: ['Это контакты. Дальше — кнопка разбора.', 'Напишите пару слов — этого хватит.', 'Форма короткая. Как разговор с занятым человеком.'],
-    form: ['Поля заполняете — уже хорошо.', 'Контакт — главное. Остальное расскажете при разборе.', 'Пишите именно так, как удобно. Мы поймём.'],
-    work: ['Вот три направления. Начните с одного.', 'Услуги, сайты, CRM. Выбирайте ту, что откликается.'],
-    thanks: ['Спасибо, что дочитали до конца. Я заметил.', 'Заявка ушла — я видел. Молодец, что не отложили.', 'Иногда один разговор стоит месяца размышлений.']
+    peek: [
+      'Так, что тут у нас… листаем.',
+      'Я тут. Продолжайте, я не мешаю.',
+      'Иногда полезно просто посмотреть.',
+      'Узел на месте, страница на месте. Всё идёт по плану.',
+      'Техника — это когда ничего не бесит. Стремлюсь.',
+      'Снег внизу — не баг. Я проверял.'
+    ],
+    hero: [
+      'Первый экран: слоган и одна кнопка. Ничего лишнего — редкость.',
+      'Первый экран — как рукопожатие. У вас оно короткое и по делу.'
+    ],
+    work: [
+      'Три направления. Но начинать всё равно с того, что болит сильнее.',
+      'Не смотрите на список как на меню. Это набор инструментов под задачу.',
+      'Сайт, бот, CRM — это слова. Важнее, что у вас сейчас теряется.'
+    ],
+    bots: [
+      'Боты — это про скорость ответа. Клиент не ждёт, пока вы освободитесь.',
+      'Хороший бот не заменяет человека. Он заменяет «перезвоните позже».'
+    ],
+    sites: [
+      'Сайт — это не визитка. Это сотрудник, который работает, пока вы заняты.',
+      'Если с первого экрана непонятно, что вы делаете, — остальное не прочитают.'
+    ],
+    crm: [
+      'CRM — это когда не «спроси у Маши», а «видно в системе».',
+      'Когда заявки, деньги и клиенты в одном месте — дышится легче.'
+    ],
+    process: [
+      'Четыре шага: заявка, разбор, прототип, запуск. Без тумана.',
+      'Хороший процесс скучный. Скучный процесс — надёжный.'
+    ],
+    calc: [
+      'Рентген — быстрый способ увидеть, что в порядке, а что нет.',
+      'Три вопроса — и картина яснее. Выбирайте честно, тут не экзамен.'
+    ],
+    calcStep: [
+      'Так, отметили. Что дальше?',
+      'Понял. Продолжайте, я запоминаю.',
+      'Уже интереснее. Ещё пара штрихов.',
+      'Хорошо. Диагноз складывается.'
+    ],
+    calcDone: [
+      'Диагноз готов. Смотрите, с чего начать.',
+      'План из волн — это порядок. Делать всё сразу дороже.',
+      'Вот теперь похоже на план, а не на список желаний.'
+    ],
+    faq: [
+      'Хороший вопрос. У меня ответа нет, но у страницы есть.',
+      'Спрашивать — полезно. Хуже, когда догадываются.'
+    ],
+    lead: [
+      'Дошли до контактов. Дальше — пара полей и разговор.',
+      'Форма короткая. Как разговор с занятым человеком.'
+    ],
+    form: [
+      'Пишите как удобно. Мы поймём.',
+      'Пара строк — и достаточно. Остальное спросим.',
+      'Имя, контакт, задача. Всё, что нужно.'
+    ],
+    thanks: [
+      'Заявка ушла. Я видел. Теперь остаётся дождаться ответа.',
+      'Всё, мяч на нашей стороне.'
+    ],
+    bottom: [
+      'Низ страницы. Дальше — только к началу.',
+      'Дочитали. Уважаю.'
+    ]
   };
-  var usedPhrases = {};
-  function pick(arr, filter) {
-    if (!arr) return '';
-    var pool = filter ? arr.filter(filter) : arr.slice();
-    if (!pool.length) pool = arr.slice();
-    /* предпочитаем неиспользованные фразы, затем — не совпадающие с последней */
-    var fresh = pool.filter(function (x) { return !usedPhrases[x]; });
-    if (fresh.length) pool = fresh;
-    var a = pool.filter(function (x) { return x !== lastKey; });
-    var src = a.length ? a : pool;
+  var used = {};
+  function pick(pool, noFilter) {
+    if (!pool || !pool.length) return '';
+    var fresh = pool.filter(function (x) { return !used[x]; });
+    var src = fresh.length ? fresh : pool;
     var s = src[Math.floor(Math.random() * src.length)];
-    usedPhrases[s] = 1;
-    lastKey = s;
+    used[s] = 1;
     return s;
   }
-  var lastKey = '', lastAt = 0;
 
-  var typing = null, hideTimer = null, showTimer = null, armT = 0, armWaveT = 0, speaking = false;
+  var typingId = null, hideId = null, speaking = false, armWave = 0, lastKey = '', lastAt = 0;
   function show(ms) {
     root.classList.add('show');
-    if (hideTimer) clearTimeout(hideTimer);
-    if (ms) hideTimer = setTimeout(hide, ms);
+    if (hideId) clearTimeout(hideId);
+    if (ms) hideId = setTimeout(hide, ms);
   }
   function hide() {
     root.classList.remove('show');
     bubble.classList.remove('on');
-    if (hideTimer) clearTimeout(hideTimer);
+    if (hideId) clearTimeout(hideId);
   }
-  var lastByKey = {};
-  function comment(key, opts) {
-    var arr = R[key]; if (!arr) return;
-    var now = Date.now();
-    var gap = (key === 'form') ? 16000 : 7000;
-    if (opts && opts.force !== true && now - lastAt < 5000) return;
-    if (opts && opts.force !== true && lastByKey[key] && now - lastByKey[key] < gap) return;
-    lastAt = now; lastByKey[key] = now;
-    show(key === 'calcDone' ? 6800 : 5600);
-    if (armWaveT <= 0) armWaveT = 1.4;
-    var text = pick(arr);
-    clearInterval(typing);
+  function speak(text, ms) {
+    if (!text) return;
+    clearInterval(typingId);
     bubble.textContent = '';
-    var i = 0;
     bubble.classList.add('on');
     speaking = true;
-    typing = setInterval(function () {
-      bubble.textContent = text.slice(0, ++i);
-      if (i >= text.length) { clearInterval(typing); speaking = false; }
-    }, 26);
-  }
-  /* ---------- реакции на действия ---------- */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var a = t.closest('[data-act]');
-    if (a) { comment(a.getAttribute('data-act'), { force: true }); return; }
-    /* бизнес-рентген */
-    if (t.closest('#dx') ) {
-      var op = t.closest('.dx-op');
-      if (op) { comment('calcStep'); return; }
-      if (t.closest('#dxNext')) { comment('calcStep'); return; }
-      if (t.closest('#dxLead, #dxAgain')) return;
-      comment('calc'); return;
-    }
-    if (t.closest('a[href*="#lead"]')) { comment('lead'); return; }
-    if (t.closest('a[href="#work"]')) { comment('work'); return; }
-    if (t.closest('a[href*="thank-you"]')) { comment('thanks', { force: true }); return; }
-    if (t.closest('summary, .faq-q, [data-faq], #faq button')) { comment('faq'); return; }
-    if (t.closest('#scroll-circle, .back-to-top, #back-to-top')) { comment('scroll'); return; }
-  }, true);
-  document.addEventListener('input', function (e) {
-    var t = e.target;
-    if (t && t.closest && t.closest('form[data-lead-form] textarea, form[data-lead-form] input[name="name"], form[data-lead-form] input[name="comment"]')) comment('form');
-  }, true);
-  document.addEventListener('bc:calculator-done', function () { comment('calcDone', { force: true }); });
-  var lastY = window.scrollY, scrollAt = 0;
-  window.addEventListener('scroll', function () {
-    var now = Date.now();
-    if (now - scrollAt < 9000) return;
-    if (Math.abs(window.scrollY - lastY) > 600) { lastY = window.scrollY; scrollAt = now; comment('scroll'); }
-  }, { passive: true });
-
-  btn.addEventListener('click', function () { comment('idle', { force: true }); show(5000); });
-
-  /* ---------- «выглядывает» иногда сам ---------- */
-  var nextPeek = 70000 + Math.random() * 50000;
-  var peekTimer = setInterval(function () {
-    if (document.hidden || speaking || root.classList.contains('show')) return;
-    if (Date.now() < nextPeek) return;
-    nextPeek = Date.now() + 75000 + Math.random() * 65000;
-    var pool = R.idle.concat(R.scroll);
-    var text = pick(pool);
-    show(4000);
-    clearInterval(typing);
-    bubble.textContent = ''; bubble.classList.add('on'); speaking = true;
+    armWave = 1.5;
     var i = 0;
-    typing = setInterval(function () {
+    typingId = setInterval(function () {
       bubble.textContent = text.slice(0, ++i);
-      if (i >= text.length) { clearInterval(typing); speaking = false; }
-    }, 26);
-    armWaveT = 1.2;
-  }, 2500);
+      if (i >= text.length) { clearInterval(typingId); speaking = false; }
+    }, 24);
+    show(ms || 6200);
+  }
+  function react(key, opts) {
+    opts = opts || {};
+    var pool = POOLS[key]; if (!pool) return;
+    var now = Date.now();
+    if (!opts.force && now - lastAt < 5200) return;
+    if (lastKey === key && now - lastAt < 20000) return;
+    lastKey = key; lastAt = now;
+    speak(pick(pool));
+  }
 
-  /* ---------- скромная анимация: покачивание и рука ---------- */
-  var t = 0, last = performance.now();
-  function tick(now) {
-    requestAnimationFrame(tick);
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (reduced) return;
-    t += dt;
-    /* лёгкое «дыхание» — едва заметно */
-    var bob = Math.sin(t * 1.5) * 1.4;
-    var face = root.querySelector('.bs-face'), hat = root.querySelector('.bs-hat');
-    if (hat) hat.style.transform = 'rotate(' + (-10 + Math.sin(t * 1.2) * 2.5).toFixed(2) + 'deg) translateY(' + bob.toFixed(2) + 'px)';
-    /* рука: машет, когда говорит; иначе прячется за край */
-    var sx = 86, sy = 96;
-    var tx, ty;
-    if (armWaveT > 0) {
-      armWaveT -= dt;
-      tx = 112 + Math.sin(t * 14) * 6; ty = 40 + Math.sin(t * 14 + 0.6) * 4;
-    } else {
-      tx = 112; ty = 112;
+  /* ---------- 3D: TorusKnotGeometry (2,3) в повороте логотипа ---------- */
+  var gl = { body: null, hatT: 0, hatV: 0, dip: 0, hop: 0, hopV: 0, lookX: 0, lookY: 0, tx: 0, ty: 0, t: 0 };
+  function loadThree(cb) {
+    if (window.THREE) return cb();
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    s.async = true; s.onload = cb; s.onerror = function () {};
+    document.head.appendChild(s);
+  }
+  function initGL() {
+    if (!window.THREE) return;
+    var canvas = root.querySelector('.bs-canvas');
+    var W = 248, H = 336;
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(W, H, false);
+    renderer.setClearColor(0x000000, 0);
+    var scene = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 50);
+    cam.position.set(0, 0.25, 8.2); cam.lookAt(0, 0.15, 0);
+    scene.add(new THREE.HemisphereLight(0x9a9aa0, 0x0a0a0f, 0.7));
+    var key = new THREE.DirectionalLight(0xf2e8d6, 1.35); key.position.set(3.2, 2.6, 5.6); scene.add(key);
+    var rim = new THREE.DirectionalLight(0x8fa4d0, 0.75); rim.position.set(-2.8, 2.8, -4.6); scene.add(rim);
+    var warm = new THREE.PointLight(0xffb060, 2.4, 4, 2); warm.position.set(-0.1, -0.1, 1.3); scene.add(warm);
+
+    var mat = new THREE.MeshStandardMaterial({ color: 0x1a1b20, roughness: 1.0, metalness: 0.0, flatShading: false });
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uGlow = { value: new THREE.Color(0xe8a45a) };
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;\nuniform vec3 uGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  float gd = length(vLP);\n  float gf = smoothstep(1.12, 0.72, gd);\n  gf = gf * gf * gf;\n  totalEmissiveRadiance += uGlow * gf * 0.55;');
+    };
+    mat.customProgramCacheKey = function () { return 'bc-geo-matte'; };
+
+    var pivot = new THREE.Group(); scene.add(pivot);
+    var knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1, 0.30, 160, 28, 2, 3), mat);
+    knot.rotation.set(35 * Math.PI / 180, 23 * Math.PI / 180, 12 * Math.PI / 180);
+    pivot.add(knot);
+    gl.scene = scene; gl.cam = cam; gl.renderer = renderer; gl.pivot = pivot; gl.knot = knot;
+
+    /* тень-подставка */
+    var sh = new THREE.Mesh(new THREE.CircleGeometry(0.72, 28), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 }));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = -1.42; scene.add(sh); gl.shadow = sh;
+
+    var last = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      gl.t += dt;
+      if (reduced) { renderer.render(scene, cam); return; }
+
+      /* приседание: каждые 0.62 с корпус садится, как в Cuphead */
+      var p = (gl.t % 0.62) / 0.62;
+      var dipStep = Math.pow(Math.abs(Math.sin(p * Math.PI)), 0.72);
+      var base = 0.36 + 0.2 * Math.sin(gl.t * 1.8);
+      var dip = Math.min(1.2, base + dipStep * 0.72);
+      gl.dip = dip;
+
+      /* подпрыгивание */
+      if (gl.hopV > 0.001 || gl.hop > 0.001) { gl.hopV -= dt * 12; gl.hop += gl.hopV * dt; if (gl.hop < 0) { gl.hop = 0; gl.hopV = 0; } }
+
+      pivot.position.y = -dip * 0.13 + gl.hop * 0.34 + 0.15;
+      pivot.scale.set(1 + dip * 0.05, 1 - dip * 0.07, 1 + dip * 0.05);
+      pivot.rotation.z = Math.sin(gl.t * 1.2) * 0.06 + dip * 0.04;
+      pivot.rotation.x = gl.lookY * 0.18 + dip * 0.05;
+      pivot.rotation.y = gl.lookX * 0.42 + Math.sin(gl.t * 0.8) * 0.05;
+
+      /* шляпа-цилиндр едет по верху: наклоняется с задержкой и подскакивает при подпрыгивании */
+      if (gl.shadow) { var sc = Math.max(0.5, 1 - gl.hop * 0.3); gl.shadow.scale.set(sc, sc, 1); gl.shadow.material.opacity = 0.4 - Math.min(0.2, gl.hop * 0.1); }
+
+      renderer.render(scene, cam);
     }
-    armT += (1 - armT) * Math.min(1, dt * (armWaveT > 0 ? 12 : 4));
-    var hx = sx + (tx - sx) * armT, hy = sy + (ty - sy) * armT;
-    var cx = (sx + hx) / 2 + 16 * armT, cy = (sy + hy) / 2 - 12 * armT;
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 2D-лицо и рука следуют за 3D ---------- */
+  function tick2D() {
+    requestAnimationFrame(tick2D);
+    var t = gl.t;
+    if (!gl.inited) { gl.inited = true; }
+    var bob = Math.sin(t * 1.9) * 1.2;
+    /* приседание корпуса отражается на лице и шляпе */
+    var dipPx = (gl.dip || 0) * 10;
+    var hopPx = (gl.hop || 0) * 26;
+    if (face) face.style.transform = 'translateY(' + (bob + dipPx - hopPx).toFixed(1) + 'px) scale(' + (1 - (gl.dip || 0) * 0.035).toFixed(3) + ')';
+    if (hat) {
+      /* шляпа: приседает вместе с корпусом, отстаёт на шаге, наклоняется к курсору */
+      var hrot = -8 + Math.sin(t * 1.8 - 0.7) * 9 + (gl.lookX || 0) * 10 + (gl.dip || 0) * 6;
+      var hy = (gl.dip || 0) * 12 - hopPx + Math.sin(t * 1.9 - 0.5) * 1.6;
+      hat.style.transform = 'translateY(' + hy.toFixed(1) + 'px) rotate(' + hrot.toFixed(1) + 'deg)';
+    }
+    /* глаза: зрачки за курсором */
+    var ex = (gl.lookX || 0) * 7, ey = (gl.lookY || 0) * 5;
+    for (var i = 0; i < pup.length; i++) pup[i].setAttribute('transform', 'translate(' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ')');
+    if (brows) brows.setAttribute('transform', 'translate(0 ' + (-(gl.dip || 0) * 3 - (gl.hop || 0) * 8).toFixed(1) + ')');
+    /* моргание */
+    gl.blinkT = (gl.blinkT || 0) + 0.016;
+    var bl = 1;
+    if (gl.blinkT > 3.4) { var b2 = gl.blinkT - 3.4; bl = 1 - Math.sin(Math.min(1, b2 / 0.16) * Math.PI) * 0.9; if (b2 > 0.16) gl.blinkT = 0; }
+    if (face) face.style.transform += ' scaleY(' + (1 - (1 - bl) * 0.12).toFixed(3) + ')';
+    /* рот: открыт, пока говорит */
+    if (mouthO) mouthO.setAttribute('opacity', speaking ? '1' : '0');
+    if (mouthC) mouthC.setAttribute('opacity', speaking ? '0' : '1');
+
+    /* рука-перчатка: машет при речи, иначе у борта */
+    var sx = 92, sy = 104;
+    if (armWave > 0) armWave -= 0.016;
+    var moving = armWave > 0;
+    var tx = moving ? 110 + Math.sin(t * 15) * 6 : 110;
+    var ty = moving ? 44 + Math.sin(t * 15 + 0.6) * 5 : 118;
+    gl.armT = (gl.armT || 0) + (1 - (gl.armT || 0)) * 0.14;
+    var hx = sx + (tx - sx) * gl.armT, hy = sy + (ty - sy) * gl.armT;
+    var cx = (sx + hx) / 2 + 16 * gl.armT, cy = (sy + hy) / 2 - 12 * gl.armT;
     arm.setAttribute('d', 'M' + sx + ' ' + sy + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + hx.toFixed(1) + ' ' + hy.toFixed(1));
     var ang = Math.atan2(hy - cy, hx - cx) * 180 / Math.PI - 90;
     glove.setAttribute('transform', 'translate(' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
   }
-  requestAnimationFrame(tick);
 
-  /* первый «выход» — через 12 секунд, ненавязчиво */
-  setTimeout(function () {
-    if (document.hidden) return;
-    var text = pick(R.idle);
-    show(4400);
-    bubble.textContent = ''; bubble.classList.add('on'); speaking = true;
-    var i = 0;
-    typing = setInterval(function () {
-      bubble.textContent = text.slice(0, ++i);
-      if (i >= text.length) { clearInterval(typing); speaking = false; }
-    }, 26);
-    armWaveT = 1.2;
-  }, 34000);
+  /* ---------- взгляд и клик ---------- */
+  document.addEventListener('pointermove', function (e) {
+    gl.tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+    gl.ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+  }, { passive: true });
+  function lerpLook() { gl.lookX += (gl.tx - gl.lookX) * 0.06; gl.lookY += (gl.ty - gl.lookY) * 0.06; }
+  setInterval(lerpLook, 30);
 
-  window.BC_SIDE = { show: show, hide: hide, comment: comment };
+  btn.addEventListener('click', function () {
+    gl.hopV = 2.6; gl.hop = Math.max(gl.hop, 0.01);
+    react('greet', { force: true });
+  });
+
+  /* ---------- триггеры: привязка реплик к тому, что человек реально делает ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var a = t.closest('[data-act]');
+    if (a) { react(a.getAttribute('data-act'), { force: true }); return; }
+    if (t.closest('#constructor') || t.closest('.dx')) {
+      if (t.closest('.dx-op')) { react('calcStep', { force: true }); return; }
+      if (t.closest('#dxNext')) { react('calcStep', { force: true }); return; }
+      if (t.closest('#dxLead') || t.closest('#dxLead2')) { react('calcDone', { force: true }); return; }
+      if (t.closest('#dxAgain')) { react('calc', { force: true }); return; }
+    }
+    if (t.closest('#faq') || t.closest('summary')) { react('faq'); return; }
+    if (t.closest('a[href*="#lead"], a[href*="thank-you"]')) { react('lead'); return; }
+    if (t.closest('a[href="#work"]')) { react('work'); return; }
+    if (t.closest('.service-grid .tilt-card')) {
+      var card = t.closest('.tilt-card');
+      var href = card.querySelector('a') ? (card.querySelector('a').getAttribute('href') || '') : '';
+      if (/service-bots/.test(href)) react('bots'); else if (/service-web/.test(href)) react('sites'); else if (/service-crm/.test(href)) react('crm'); else react('work');
+      return;
+    }
+    if (t.closest('#scroll-circle, #back-to-top')) { react('bottom'); }
+  }, true);
+
+  /* ввод в поля: не чаще раза в 12 секунд и только в «текстовые» поля, а не на выбор чекбоксов */
+  var formAt = 0;
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (!t.closest('form[data-lead-form], #leadForm')) return;
+    if (t.type === 'checkbox' || t.name === 'company') return;
+    var now = Date.now();
+    if (now - formAt < 12000) return;
+    formAt = now;
+    react('form', { force: true });
+  }, true);
+
+  /* скролл: один раз на секцию */
+  var seen = {};
+  function initObserver() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = en.target.id;
+        if (seen[id]) return;
+        seen[id] = 1;
+        var map = { hero: 'hero', work: 'work', process: 'process', constructor: 'calc', faq: 'faq', lead: 'lead' };
+        if (map[id]) setTimeout(function () { react(map[id]); }, 260);
+      });
+    }, { threshold: 0.5 });
+    ['hero', 'work', 'process', 'constructor', 'faq', 'lead'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  /* сам выглядывает редко: раз в 70–140 с, если не занят */
+  var nextPeek = Date.now() + 70000 + Math.random() * 50000;
+  setInterval(function () {
+    if (document.hidden || speaking || root.classList.contains('show')) return;
+    if (Date.now() < nextPeek) return;
+    nextPeek = Date.now() + 75000 + Math.random() * 65000;
+    speak(pick(POOLS.peek));
+  }, 4000);
+
+  /* прячемся, когда пользователь листает вниз — не мешаем */
+  var hideAt = 0;
+  window.addEventListener('scroll', function () {
+    if (Date.now() - hideAt < 1200) return;
+    hideAt = Date.now();
+    if (speaking) return;
+    if (root.classList.contains('show') && window.scrollY > 300) hide();
+  }, { passive: true });
+
+  loadThree(initGL);
+  requestAnimationFrame(tick2D);
+  setTimeout(function () { if (!document.hidden) { speak(pick(POOLS.greet)); } }, 6000);
+  setTimeout(initObserver, 800);
+  window.BC_SIDE = { show: show, hide: hide, comment: function (k) { react(k, { force: true }); } };
 })();
