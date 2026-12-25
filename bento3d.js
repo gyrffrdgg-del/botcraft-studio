@@ -5,7 +5,18 @@
   'use strict';
   function boot() {
     if (typeof THREE === 'undefined') { loadThree(); return; }
-    start();
+    preloadTextures(start);
+  }
+  function preloadTextures(cb) {
+    var names = ['body-metal.jpg', 'gold-metal.jpg', 'cream-metal.jpg', 'body-deep.jpg'];
+    var left = names.length, done = false;
+    function one() { if (--left <= 0 && !done) { done = true; cb(); } }
+    names.forEach(function (n) {
+      var t = new THREE.TextureLoader().load('img/tex/' + n, one, undefined, one);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); t.encoding = THREE.sRGBEncoding; t.anisotropy = 2;
+      texCache[n] = t;
+    });
+    setTimeout(function () { if (!done) { done = true; cb(); } }, 2500);
   }
 
   function loadThree() {
@@ -21,7 +32,16 @@
   var C = { body: 0x252831, gold: 0xc9a87c, goldL: 0xe2cda6, cream: 0xe8e2d4, deep: 0x14161c };
 
   function mat(color, rough, metal) {
-    return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? .85 : rough, metalness: metal == null ? .08 : metal });
+    var m = new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? .85 : rough, metalness: metal == null ? .08 : metal });
+    /* фактура: свой CC0-материал в цвете палитры (если текстура загружена) */
+    if (texCache) {
+      if (color === C.body && texCache['body-metal.jpg']) { m.map = texCache['body-metal.jpg']; m.color.setHex(0xffffff); }
+      else if (color === C.gold && texCache['gold-metal.jpg']) { m.map = texCache['gold-metal.jpg']; m.color.setHex(0xffffff); }
+      else if (color === C.goldL && texCache['gold-metal.jpg']) { m.map = texCache['gold-metal.jpg']; m.color.setHex(0xe8dcc4); }
+      else if (color === C.cream && texCache['cream-metal.jpg']) { m.map = texCache['cream-metal.jpg']; m.color.setHex(0xffffff); }
+      else if (color === C.deep && texCache['body-deep.jpg']) { m.map = texCache['body-deep.jpg']; m.color.setHex(0xffffff); }
+    }
+    return m;
   }
 
   function box(w, h, d, m, x, y, z) {
@@ -141,6 +161,25 @@
     });
   }
 
+  /* ---------- PBR-текстуры (CC0: ambientCG) + подкраска в палитру сайта ---------- */
+  var texCache = {};
+  function loadTex(name, repeat) {
+    if (texCache[name]) return texCache[name];
+    var t = new THREE.TextureLoader().load('img/tex/' + name);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat || 1, repeat || 1);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 2;
+    texCache[name] = t;
+    return t;
+  }
+  function matT(color, texName, rough, metal) {
+    var has = typeof THREE !== 'undefined';
+    var m = new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? .8 : rough, metalness: metal == null ? .2 : metal });
+    if (texName) { m.map = loadTex(texName, 1); m.color.setHex(0xffffff); }
+    return m;
+  }
+
   /* ---------- объекты: у каждой сферы свой, узнаваемый ---------- */
   var B = {};
 
@@ -206,9 +245,8 @@
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
     g.add(rbox(1.55, 1.0, 0.16, 0.1, body, 0, 0.22, 0));
     g.add(rbox(1.3, 0.76, 0.05, 0.06, mat(0x171a22, .6, .2), 0, 0.22, 0.1));
-    g.add(rbox(0.5, 0.09, 0.03, 0.03, gold, -0.32, 0.42, 0.14));
-    g.add(rbox(0.28, 0.09, 0.03, 0.03, cream, -0.43, 0.26, 0.14));
-    g.add(rbox(0.75, 0.09, 0.03, 0.03, gold, 0.05, 0.04, 0.14));
+    var iscr = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.72), new THREE.MeshBasicMaterial({ map: texSite() }));
+    iscr.position.set(0, 0.22, 0.111); g.add(iscr);
     g.add(cyl(0.09, 0.12, 0.34, body, 0, -0.42, 0, 20));
     g.add(rbox(0.78, 0.1, 0.5, 0.05, gold, 0, -0.62, 0));
     return g;
@@ -228,16 +266,13 @@
 
   B.crm = function () {
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8), goldL = mat(C.goldL, .55, .35);
-    /* канбан: три колонки-карточки, средняя золотая, сверху флажок-маркер */
-    [[-0.72, 0.0, body, -0.02], [0, 0.16, gold, 0.08], [0.72, 0.0, body, -0.02]].forEach(function (d) {
-      var card = rbox(0.56, 0.88, 0.12, 0.07, d[2], d[0], d[1], d[3]);
-      g.add(card);
-      g.add(rbox(0.34, 0.07, 0.03, 0.02, cream, d[0], d[1] + 0.24, d[3] + 0.07));
-      g.add(rbox(0.34, 0.07, 0.03, 0.02, goldL, d[0], d[1] + 0.08, d[3] + 0.07));
-      g.add(rbox(0.22, 0.07, 0.03, 0.02, cream, d[0] - 0.06, d[1] - 0.08, d[3] + 0.07));
+    /* канбан-доска: три карточки-сделки, средняя золотая (в работе) */
+    [[-0.72, 0.0, body], [0, 0.16, gold], [0.72, 0.0, body]].forEach(function (d) {
+      g.add(rbox(0.56, 0.9, 0.12, 0.07, d[2], d[0], d[1], 0));
+      g.add(rbox(0.34, 0.07, 0.03, 0.02, cream, d[0], d[1] + 0.24, 0.07));
+      g.add(rbox(0.34, 0.07, 0.03, 0.02, goldL, d[0], d[1] + 0.08, 0.07));
+      g.add(rbox(0.22, 0.07, 0.03, 0.02, cream, d[0] - 0.06, d[1] - 0.08, 0.07));
     });
-    g.add(cyl(0.024, 0.024, 0.46, cream, 0, 0.78, 0.08, 8));
-    g.add(sph(0.1, gold, 0, 1.0, 0.08, 16));
     return g;
   };
 
@@ -254,7 +289,7 @@
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
     /* экран телефона с натянутой текстурой чата */
     var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.18), new THREE.MeshBasicMaterial({ map: texChat() }));
-    scr.position.set(-0.25, 0.02, 0.158); g.add(scr);
+    scr.position.set(-0.25, 0.0, 0.1125); g.add(scr);
     g.add(rbox(1.0, 1.45, 0.16, 0.12, body, -0.25, 0, 0));
     g.add(rbox(0.82, 1.22, 0.03, 0.08, mat(0x171a22, .6, .2), -0.25, 0, 0.1));
     g.add(rbox(0.58, 0.26, 0.16, 0.12, gold, 0.44, 0.36, 0.1));
@@ -290,8 +325,9 @@
     g.add(box(0.26, 0.02, 0.02, deep, -0.5, -0.1, 0.09));
     /* «чек» с текстурой: статус оплаты */
     var chk = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.42), new THREE.MeshBasicMaterial({ map: texReceipt() }));
-    chk.position.set(0.62, -0.06, 0.22); chk.rotation.z = -0.08; g.add(chk);
+    chk.position.set(0.64, -0.06, 0.176); chk.rotation.z = -0.08; g.add(chk);
     var chkBack = rbox(1.0, 1.5, 0.04, 0.08, body, 0.64, -0.06, 0.12); chkBack.rotation.z = -0.08; g.add(chkBack);
+    /* лента-полоса на карте */
     return g;
   };
 
@@ -299,15 +335,10 @@
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), goldL = mat(C.goldL, .55, .35), cream = mat(C.cream, .8), dark = mat(0x171a22, .6, .2), deep = mat(C.deep, .7, .1);
     /* экран браузера с UI-текстурой */
     var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.98), new THREE.MeshBasicMaterial({ map: texSite() }));
-    scr.position.set(0, -0.1, 0.13); g.add(scr);
+    scr.position.set(0, -0.12, 0.0925); g.add(scr);
     g.add(rbox(1.75, 1.25, 0.12, 0.1, body, 0, 0, 0));
     g.add(rbox(1.55, 0.9, 0.03, 0.06, dark, 0, -0.12, 0.075));
     g.add(box(1.75, 0.2, 0.13, gold, 0, 0.52, 0));
-    g.add(sph(0.055, deep, -0.68, 0.52, 0.08, 12)); g.add(sph(0.055, goldL, -0.5, 0.52, 0.08, 12));
-    g.add(rbox(0.55, 0.55, 0.04, 0.06, gold, -0.42, -0.12, 0.09));
-    g.add(box(0.6, 0.08, 0.03, cream, 0.28, 0.1, 0.09));
-    g.add(box(0.45, 0.08, 0.03, cream, 0.2, -0.08, 0.09));
-    g.add(box(0.52, 0.08, 0.03, cream, 0.24, -0.26, 0.09));
     return g;
   };
 
@@ -327,10 +358,10 @@
     var scene = new THREE.Scene();
     var cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 40);
     cam.position.set(0, 0.3, 5.0); cam.lookAt(0, 0.02, 0);
-    scene.add(new THREE.HemisphereLight(0xf0e6d2, 0x181a22, 0.95));
-    var key = new THREE.DirectionalLight(0xfff1dc, 1.25); key.position.set(3.2, 4.6, 5.6); scene.add(key);
-    var fill = new THREE.DirectionalLight(0x9fb0d0, 0.55); fill.position.set(-3.4, 1.8, 3.0); scene.add(fill);
-    var rim = new THREE.DirectionalLight(0x8a8fa0, 0.5); rim.position.set(-1.6, 3.4, -4.2); scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xd8cfbf, 0x14151a, 0.55));
+    var key = new THREE.DirectionalLight(0xfff1dc, 1.0); key.position.set(3.2, 4.6, 5.6); scene.add(key);
+    var fill = new THREE.DirectionalLight(0x9fb0d0, 0.35); fill.position.set(-3.4, 1.8, 3.0); scene.add(fill);
+    var rim = new THREE.DirectionalLight(0x8a8fa0, 0.35); rim.position.set(-1.6, 3.4, -4.2); scene.add(rim);
     var pivot = new THREE.Group(); scene.add(pivot);
     var g = B[kind] ? B[kind]() : B.other();
     /* нормализуем: по центру, одинаковый размер, пропорции не искажаем */
@@ -363,10 +394,12 @@
     it.ctx.drawImage(shared.domElement, 0, 0, it.canvas.width, it.canvas.height);
   }
 
+  var acc = 0;
   function loop(now) {
     raf = requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
     if (document.hidden) return;
+    acc += dt; if (acc < 0.033) return; var step = acc; acc = 0; dt = step;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       if (!it.visible) continue;

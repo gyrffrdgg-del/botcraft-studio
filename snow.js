@@ -21,26 +21,20 @@
   try { snowOn = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
   if (reduced) snowOn = false;
 
-  var tg = document.createElement('button');
-  tg.id = 'snowToggle';
-  tg.type = 'button';
-  tg.setAttribute('aria-pressed', snowOn ? 'true' : 'false');
-  tg.title = 'Снег на сайте';
-  var tgCss = '#snowToggle{position:fixed;left:16px;bottom:18px;z-index:100006;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid rgba(201,168,124,.28);background:rgba(10,11,16,.72);color:#9A9DA6;font:400 10px/1 "IBM Plex Mono",monospace;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .25s,border-color .25s,background .25s;opacity:.72}' +
-    '#snowToggle:hover{color:#E8E5DC;border-color:rgba(201,168,124,.55);opacity:1}' +
-    '#snowToggle svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}' +
-    '#snowToggle[aria-pressed="true"]{color:#C9A87C}' +
-    '#snowToggle .st{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35}' +
-    '#snowToggle[aria-pressed="true"] .st{opacity:1;box-shadow:0 0 8px rgba(201,168,124,.7)}' +
-    '@media(max-width:899px){#snowToggle{left:10px;bottom:12px;padding:6px 9px;font-size:9px;letter-spacing:1px}}' +
-    '@media print{#snowToggle{display:none}}';
-  var tgStyle = document.createElement('style'); tgStyle.textContent = tgCss; document.head.appendChild(tgStyle);
-  tg.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg><span class="st"></span><span class="txt"></span>';
-  document.body.appendChild(tg);
+  /* Тумблер живёт в верхней панели (index.html -> кнопка #snowSwitch).
+     snow.js только синхронизирует состояние и localStorage. */
+  var sw = document.getElementById('snowSwitch');
+  var snowOn = true;
+  try { snowOn = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+  if (reduced) snowOn = false;
+
   function syncToggle() {
-    tg.setAttribute('aria-pressed', snowOn ? 'true' : 'false');
-    tg.querySelector('.txt').textContent = snowOn ? 'Снег' : 'Без снега';
-    tg.setAttribute('aria-label', snowOn ? 'Отключить снег' : 'Включить снег');
+    if (!sw) return;
+    sw.setAttribute('aria-checked', snowOn ? 'true' : 'false');
+    sw.classList.toggle('on', snowOn);
+    sw.setAttribute('aria-label', snowOn ? 'Снег включён — выключить' : 'Снег выключен — включить');
+    var lbl = sw.querySelector('.ss-txt');
+    if (lbl) lbl.textContent = snowOn ? 'Снег' : 'Без снега';
   }
   syncToggle();
 
@@ -343,7 +337,7 @@
     if (snowOn) { lastScrollY = -1; lastBuild = 0; requestAnimationFrame(tick); }
     else { try { ctx.clearRect(0, 0, W, H); } catch (e) {} }
   }
-  tg.addEventListener('click', function () { setSnow(!snowOn); });
+  if (sw) sw.addEventListener('click', function () { setSnow(!snowOn); });
 
   var rt;
   window.addEventListener('resize', function () {
