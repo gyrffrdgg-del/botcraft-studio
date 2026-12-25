@@ -108,17 +108,22 @@
       'Список услуг — это то, что мы умеем. Что нужно именно вам — вопрос разговора.'
     ],
     bots: [
-      'Бот — это не замена человеку. Это ответ за секунду вместо «перезвоним в течение дня».',
-      'Бот не спит, не обедает и не забывает. В отличие от нас с вами.',
+      'Бот — это не замена человеку. Это делегирование: ответ за секунду вместо «перезвоним в течение дня».',
+      'Если вы сами и менеджер, и бухгалтер, и курьер — это не бизнес, а самозанятость с красивой вывеской.',
+      'Делегируйте рутину боту. Решения, сложные клиенты и рост остаются вам.',
       'Хороший бот отвечает так, чтобы человек не заметил, что это бот. Плохой — как автоответчик.'
     ],
     sites: [
       'Сайт — это сотрудник, который работает круглосуточно. Вопрос только, чему вы его научили.',
-      'Сайт без одной понятной кнопки — это тест на терпение посетителя. Обычно не сдают.',
-      'Красивый сайт — это приятно. Сайт, который приводит заявки, — это уже деньги.'
+      'Без сайта вас просто нет. Сначала клиент читает, потом пишет. Или уходит к тем, у кого сайт есть.',
+      'Сайт — это и визитка, и инструмент: находят, сравнивают, оставляют заявку. Без вашего участия.',
+      'Сайт без одной понятной кнопки — это тест на терпение посетителя. Обычно не сдают.'
     ],
     crm: [
-      'CRM — это когда не «спроси у Маши», а «открой и посмотри». Маша, кстати, не против.',
+      'CRM удерживает клиента у вас. Менеджер приходит и уходит, а клиент остаётся в системе.',
+      'Если клиент знает только менеджера, а не бизнес — однажды менеджер заберёт его с собой.',
+      'Без CRM в современном бизнесе — никак. Всё держится на одном человеке? Это самозанятость.',
+      'CRM — это когда не «спроси у Маши», а «открой и посмотри».',
       'Когда заявки, деньги и клиенты — в одном окне, дышать становится легче. Проверено.',
       'Порядок в CRM — скучно. Зато в конце месяца не приходится ничего вспоминать.'
     ],
@@ -144,10 +149,26 @@
       'Вот это уже план, а не список желаний.',
       'Порядок важнее объёма. Это оно и есть.'
     ],
+    pay: [
+      'Оплата — это тоже делегирование. Кассир, сверка выписки, «а деньги дошли?» — всё это снимается с вас.',
+      'Деньги приходят сами: платёжная система принимает оплату, шлёт чек и уведомляет вас.',
+      'Доход только с маркетплейса — это чужая комната с чужими правилами. Свой сайт с оплатой — ваша.',
+      'Селлерам, которые потеряли доход с Wildberries, хорошо заходит связка «свой сайт + оплата + СДЭК».'
+    ],
     faq: [
       'Отвечать на вопросы — полезно. Хуже, когда догадываются.',
       'Хороший вопрос. Здесь ответ есть, я видел.',
       'Спрашивать — не стыдно. Стыдно не спросить и сделать не то.'
+    ],
+    brief: [
+      'Это не калькулятор и не тест. Просто собираем суть, чтобы разговор начался с дела.',
+      'Отмечайте честно. За неправильный ответ тут не ругают.',
+      'Сфера, боли, детали — и у нас готовый бриф для разбора.'
+    ],
+    not: [
+      'Всё держится на вас одном? Значит, это самозанятость. Бизнес начинается там, где есть система.',
+      'Клиенты — единственное, что нельзя купить со скидкой. Держите их в своей системе, а не в чужом телефоне.',
+      'Без сайта бизнеса просто нет. Визитка или инструмент — решать вам, но он нужен.'
     ],
     lead: [
       'Дошли до контактов. Пара полей — и разговор по делу.',
@@ -358,6 +379,12 @@
       if (t.closest('#dxAgain')) { react('calc', { force: true }); return; }
     }
     if (t.closest('#faq') || t.closest('summary')) { react('faq'); return; }
+    if (t.closest('.whystory, .dlg, .paywhy, .webwhy')) {
+      var host = t.closest('.whystory') ? 'crm' : t.closest('.dlg') ? 'bots' : t.closest('.paywhy') ? 'pay' : 'sites';
+      react(host, { force: true }); return;
+    }
+    if (t.closest('.bc-related-card, .bc-related')) { react('work', { force: true }); return; }
+    if (t.closest('#brief-root')) { react('brief'); return; }
     if (t.closest('a[href*="#lead"], a[href*="thank-you"]')) { react('lead'); return; }
     if (t.closest('a[href="#work"]')) { react('work'); return; }
     if (t.closest('.service-grid .tilt-card')) {
@@ -381,44 +408,68 @@
     react('form', { force: true });
   }, true);
 
-  /* скролл: один раз на секцию */
-  var seen = {};
+  /* скролл: реагируем на каждую новую секцию, но не чаще раза в ~7 с; на страницах услуг — тоже */
+  var seen = {}, lastSec = 0, secTimer = null;
   function initObserver() {
     if (!('IntersectionObserver' in window)) return;
+    var map = { hero: 'hero', work: 'work', process: 'process', constructor: 'calc', brief: 'brief', faq: 'faq', lead: 'lead' };
+    var extra = ['.whystory', '.dlg', '.paywhy', '.webwhy', '.svc-cover', '.bc-bot-demo', '.bc-related'];
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        var id = en.target.id;
-        if (seen[id]) return;
-        seen[id] = 1;
-        var map = { hero: 'hero', work: 'work', process: 'process', constructor: 'calc', faq: 'faq', lead: 'lead' };
-        if (map[id]) setTimeout(function () { react(map[id]); }, 260);
+        var id = en.target.id || en.target.getAttribute('data-geo-sec') || '';
+        var key = map[id];
+        if (!key && en.target.matches) {
+          if (en.target.matches('.whystory')) key = 'crm';
+          else if (en.target.matches('.dlg') || en.target.matches('.bc-bot-demo')) key = 'bots';
+          else if (en.target.matches('.paywhy')) key = 'pay';
+          else if (en.target.matches('.webwhy') || en.target.matches('.svc-cover')) key = 'sites';
+          else if (en.target.matches('.bc-related')) key = 'work';
+          else if (en.target.matches('.svc-cover')) key = 'sites';
+          else if (en.target.matches('.service-hero')) key = /service-bots/.test(location.pathname) ? 'bots' : /service-web/.test(location.pathname) ? 'sites' : /service-crm/.test(location.pathname) ? 'crm' : /service-payments/.test(location.pathname) ? 'pay' : 'work';
+        }
+        /* страницы услуг: если секция не распознана — берём тему страницы */
+        if (!key) {
+          var path = location.pathname || '';
+          if (/service-bots/.test(path)) key = 'bots';
+          else if (/service-web/.test(path)) key = 'sites';
+          else if (/service-crm/.test(path)) key = 'crm';
+          else if (/service-payments/.test(path)) key = 'pay';
+        }
+        if (!key) return;
+        /* если предыдущая реплика только что прозвучала — ставим новую в очередь, а не теряем */
+        var wait = Math.max(200, 4200 - (Date.now() - lastSec));
+        if (secTimer) clearTimeout(secTimer);
+        secTimer = setTimeout(function () {
+          lastSec = Date.now(); secTimer = null;
+          react(key, { force: true });
+        }, wait);
       });
-    }, { threshold: 0.5 });
-    ['hero', 'work', 'process', 'constructor', 'faq', 'lead'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    }, { threshold: 0.38 });
+    ['hero', 'work', 'process', 'constructor', 'brief', 'faq', 'lead'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    extra.forEach(function (sel) { document.querySelectorAll(sel).forEach(function (el) { io.observe(el); }); });
   }
 
   /* сам выглядывает редко: раз в 70–140 с, если не занят */
-  var nextPeek = Date.now() + 70000 + Math.random() * 50000;
+  var nextPeek = Date.now() + 18000 + Math.random() * 12000;
   setInterval(function () {
     if (document.hidden || speaking || root.classList.contains('show')) return;
     if (Date.now() < nextPeek) return;
-    nextPeek = Date.now() + 75000 + Math.random() * 65000;
+    nextPeek = Date.now() + 22000 + Math.random() * 20000;
     speak(pick(POOLS.peek));
   }, 4000);
 
   /* прячемся, когда пользователь листает вниз — не мешаем */
-  var hideAt = 0;
+  /* при скролле не прячем — Геометрик едет за страницей и договаривает; реплики меняются по секциям */
+  var lastScrollY = 0;
   window.addEventListener('scroll', function () {
-    if (Date.now() - hideAt < 1200) return;
-    hideAt = Date.now();
-    if (speaking) return;
-    if (root.classList.contains('show') && window.scrollY > 300) hide();
+    var y = window.scrollY || 0, d = y - lastScrollY; lastScrollY = y;
+    if (Math.abs(d) > 4) gl.hopV = Math.max(gl.hopV, 0.5 + Math.min(0.8, Math.abs(d) / 160));
   }, { passive: true });
 
   loadThree(initGL);
   requestAnimationFrame(tick2D);
-  setTimeout(function () { if (!document.hidden) { speak(pick(POOLS.greet)); } }, 6000);
+  setTimeout(function () { if (!document.hidden) { speak(pick(POOLS.greet)); } }, 2800);
   setTimeout(initObserver, 800);
   window.BC_SIDE = { show: show, hide: hide, comment: function (k) { react(k, { force: true }); } };
 })();

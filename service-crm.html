@@ -75,6 +75,25 @@ h1 em{font-family:var(--serif);font-style:italic;font-weight:400;background:line
 .pulse.p3{animation-delay:2.4s}
 @media(prefers-reduced-motion:reduce){.pulse.run{animation:none;opacity:.6}}
 .board-note{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);text-align:center}
+
+/* ---- история: клиент ваш, пока он в системе ---- */
+.whystory{max-width:900px;margin:8px auto 0;padding:0 0 26px}
+.whystory .k{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:18px}
+.whystory h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em;margin-bottom:20px}
+.whystory h2 em{font-style:italic;color:var(--accent)}
+.whystory p{color:var(--muted);font-size:16px;line-height:1.85;margin-bottom:16px;max-width:760px}
+.whystory p b{color:var(--text);font-weight:400}
+.whystory .pull{position:relative;margin:26px 0;padding:22px 26px 22px 30px;border-left:2px solid var(--accent);background:rgba(201,168,124,.045);border-radius:0 16px 16px 0;font-family:var(--serif);font-size:clamp(19px,2.2vw,24px);line-height:1.45;color:var(--text)}
+.whystory .pull span{color:var(--accent)}
+.whystory .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 6px}
+@media(max-width:760px){.whystory .two{grid-template-columns:1fr}}
+.whystory .cell{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:rgba(201,168,124,.02)}
+.whystory .cell.off{border-color:rgba(255,255,255,.08);opacity:.72}
+.whystory .cell .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:8px}
+.whystory .cell.off .tag{color:var(--dim)}
+.whystory .cell h4{font-family:var(--serif);font-weight:400;font-size:18px;margin-bottom:6px}
+.whystory .cell p{font-size:13.5px;line-height:1.65;margin:0;color:var(--muted)}
+
 /* ---- features ---- */
 .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:34px 0 10px}
 @media(max-width:900px){.feats{grid-template-columns:1fr}}
@@ -163,6 +182,18 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
 </div>
 </section>
 
+<section class="wrap whystory" aria-label="Клиент остаётся у вас">
+<span class="k">Почему CRM — это не «ещё одна программа»</span>
+<h2>Клиент ваш — пока он <em>в вашей системе</em></h2>
+<p>Клиенты — единственное, что в бизнесе нельзя купить со скидкой. Их приводят, их теряют, за них держатся. Но почти всегда о клиенте знает не бизнес, а менеджер: у него телефон, переписка, база и все договорённости. Уйдёт менеджер — уйдут и клиенты. А иногда он заберёт их с собой и перепродаст дороже. <b>Бизнес остаётся ни с чем.</b></p>
+<div class="pull">CRM удерживает клиента у вас: контакты, история, сделки и договорённости остаются в системе. <span>Менеджер приходит и уходит. Клиент — остаётся.</span></div>
+<div class="two">
+  <div class="cell"><span class="tag">Без CRM</span><h4>Клиенты в чужом кармане</h4><p>База в личном телефоне менеджера. Уволился — унёс клиентов и переманил их к конкуренту. Договорённости никто не помнит, а новые заявки теряются в переписках.</p></div>
+  <div class="cell"><span class="tag">С CRM</span><h4>Клиент принадлежит бизнесу</h4><p>Вся история в карточке: что покупал, что обещали, когда следующий шаг. Менеджер ушёл — новый открыл карточку и продолжил. Клиент даже не заметил замены.</p></div>
+</div>
+<p>Если всё держится на одном человеке, это не бизнес, а <b>самозанятость в красивой обёртке</b>. Бизнес начинается там, где есть система, которая работает без вашего личного присутствия. Без CRM в современном бизнесе — никак. Это тот самый механизм, который отделяет «я сам всё тащу» от «у меня работает компания».</p>
+</section>
+
 <section class="feats wrap">
 <div class="feat"><span class="n">/01</span><h3>Всё в одном месте</h3><p>Сайт, боты, реклама и звонки сходятся в одну воронку. Ни одна заявка не живёт в блокноте или «личке».</p></div>
 <div class="feat"><span class="n">/02</span><h3>Рутина на автопилоте</h3><p>Напоминания, статусы, счета, письма клиенту — система делает сама. Человек занимается продажами, а не канцелярией.</p></div>
@@ -235,6 +266,6 @@ ym(111198502,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webv
 <script src="site-config.js?v=20261225c"></script>
 <script src="site.js?v=20261225d"></script>
 
-<script src="side.js?v=6" defer></script>
+<script src="side.js?v=7" defer></script>
 </body>
 </html>

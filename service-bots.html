@@ -55,6 +55,29 @@
 .bc-ph-foot .inp{flex:1;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--dim);background:rgba(255,255,255,.03);font-family:var(--sans)}
 .bc-ph-foot .snd{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#C9A87C,#b8966a);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .bc-ph-foot .snd svg{width:16px;height:16px;stroke:#15161b;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- делегирование ---- */
+.dlg{max-width:980px;margin:14px auto 8px;padding:0 0 30px}
+.dlg .k{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:16px}
+.dlg h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em;margin-bottom:18px;max-width:820px}
+.dlg h2 em{font-style:italic;color:var(--accent)}
+.dlg>p{color:var(--muted);font-size:16px;line-height:1.85;margin-bottom:16px;max-width:760px}
+.dlg>p b{color:var(--text);font-weight:400}
+.dlg .roles{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 26px}
+.dlg .role{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text);background:rgba(201,168,124,.06)}
+.dlg .role.you{border-color:var(--dim);color:var(--dim);background:transparent}
+.dlg .role.you::before{content:'— ';color:var(--accent)}
+.dlg .swap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+@media(max-width:760px){.dlg .swap{grid-template-columns:1fr}}
+.dlg .side{border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;background:rgba(201,168,124,.025)}
+.dlg .side.dark{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.012)}
+.dlg .side .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:10px}
+.dlg .side.dark .tag{color:var(--dim)}
+.dlg .side h3{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:8px;line-height:1.25}
+.dlg .side p{font-size:14px;line-height:1.7;color:var(--muted);margin:0}
+.dlg .quote{margin:26px 0 0;padding:22px 26px 22px 30px;border-left:2px solid var(--accent);background:rgba(201,168,124,.045);border-radius:0 16px 16px 0;font-family:var(--serif);font-size:clamp(19px,2.2vw,24px);line-height:1.45;color:var(--text)}
+.dlg .quote span{color:var(--accent)}
+
 /* диалог-сценарии */
 .bc-scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 8px}
 .bc-scen .sc{border:1px solid var(--line);border-radius:16px;padding:20px 18px;background:rgba(255,255,255,.02);transition:border-color .35s,transform .35s}
@@ -233,7 +256,21 @@
   <div class="sc"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><h3>Заявки в CRM</h3><p>Каждое обращение — карточка с историей и источником. Ничего не теряется.</p></div>
 </div>
 </section>
-        <div class="service-content">
+        <section class="site-wrapper dlg" aria-label="Делегирование">
+<span class="k">Главное, что даёт бот</span>
+<h2>Не «ещё один чат-бот», а <em>делегирование</em></h2>
+<p>Пока вы сами отвечаете клиентам, принимаете заказы, считаете сметы, пишете в соцсети и стоите «на объекте» — вы не владелец бизнеса. Вы его единственный сотрудник на все роли сразу. <b>Такой «бизнес» называется самозанятостью</b> — и она упирается в ваш личный календарь.</p>
+<div class="roles" aria-hidden="true">
+<span class="role you">менеджер</span><span class="role you">инженер</span><span class="role you">бухгалтер</span><span class="role you">маркетолог</span><span class="role you">курьер</span><span class="role you">поддержка</span><span class="role you">и ещё немного владелец</span>
+</div>
+<div class="swap">
+<div class="side dark"><span class="tag">Всё на себе</span><h3>Вы — все должности сразу</h3><p>Клиент написал — вы на объекте, ответите вечером. Ответите — он уже ушёл. Выходной — значит заявок нет. Отпуск — значит бизнес стоит. Растёт число клиентов — растёт только ваша усталость.</p></div>
+<div class="side"><span class="tag">Делегируем боту</span><h3>Рутину забирает система</h3><p>Бот отвечает за секунды в любое время, записывает на услугу, берёт контакт и передаёт вам готовую заявку. Вы занимаетесь тем, что действительно требует вас: решениями, сложными клиентами и развитием.</p></div>
+</div>
+<p>Делегирование — это не «нанять кого-то». Это снять с себя то, что не требует вашего личного участия. Ответы на типовые вопросы, запись, напоминания, приём заявок — идеальные кандидаты. Начните с одного процесса, и вы почувствуете разницу: <b>бизнес начинает работать без вашего ежевечернего «ещё полчасика и спать»</b>.</p>
+<div class="quote">Бизнес — это когда система работает без вас. <span>Всё остальное — самозанятость.</span></div>
+</section>
+<div class="service-content">
             <h2>Что входит</h2>
             <ul>
                 <li>Telegram, MAX, VK или бот на сайте</li>
@@ -242,6 +279,8 @@
             </ul>
                         <p style="color:var(--muted);font-size:15px;line-height:1.7;margin-top:10px;">Бизнесу, которому нужно принимать заявки и отвечать клиентам быстрее.</p>
         </div>
+
+
 
 <div class="sb-chat">
 <div class="sb-col"><h3>Без бота: <span>поток в никуда</span></h3>
@@ -405,7 +444,7 @@
 })();
 </script>
 
-<script src="bento3d.js?v=7" defer></script>
-<script src="side.js?v=6" defer></script>
+<script src="bento3d.js?v=8" defer></script>
+<script src="side.js?v=7" defer></script>
 </body>
 </html>

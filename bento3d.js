@@ -31,10 +31,12 @@
 
   var C = { body: 0x252831, gold: 0xc9a87c, goldL: 0xe2cda6, cream: 0xe8e2d4, deep: 0x14161c };
 
-  function mat(color, rough, metal) {
+  function mat(color, rough, metal, plain) {
     var m = new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? .85 : rough, metalness: metal == null ? .08 : metal });
-    /* фактура: свой CC0-материал в цвете палитры (если текстура загружена) */
-    if (texCache) {
+    /* фактура: свой CC0-материал в цвете палитры (если текстура загружена).
+       plain=true — гладкий мат без карты: нужен мелким составным объектам,
+       где текстура на гранях даёт рябь при вращении */
+    if (texCache && !plain) {
       if (color === C.body && texCache['body-metal.jpg']) { m.map = texCache['body-metal.jpg']; m.color.setHex(0xffffff); }
       else if (color === C.gold && texCache['gold-metal.jpg']) { m.map = texCache['gold-metal.jpg']; m.color.setHex(0xffffff); }
       else if (color === C.goldL && texCache['gold-metal.jpg']) { m.map = texCache['gold-metal.jpg']; m.color.setHex(0xe8dcc4); }
@@ -60,20 +62,21 @@
     return o;
   }
   /* скруглённый параллелепипед через экструзию со скруглённым контуром */
-  function rbox(w, h, d, r, m) {
+  function rbox(w, h, d, r, m, x, y, z) {
     var s = new THREE.Shape();
-    var x = -w / 2, y = -h / 2;
+    var sx = -w / 2, sy = -h / 2;
     r = Math.min(r, w / 2, h / 2);
-    s.moveTo(x + r, y);
-    s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    s.moveTo(sx + r, sy);
+    s.lineTo(sx + w - r, sy); s.quadraticCurveTo(sx + w, sy, sx + w, sy + r);
+    s.lineTo(sx + w, sy + h - r); s.quadraticCurveTo(sx + w, sy + h, sx + w - r, sy + h);
+    s.lineTo(sx + r, sy + h); s.quadraticCurveTo(sx, sy + h, sx, sy + h - r);
+    s.lineTo(sx, sy + r); s.quadraticCurveTo(sx, sy, sx + r, sy);
     var g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 10 });
     g.translate(0, 0, -d / 2);
-    return new THREE.Mesh(g, m);
+    var o = new THREE.Mesh(g, m);
+    if (x !== undefined) o.position.set(x, y || 0, z || 0);
+    return o;
   }
-
 
   /* ---------- текстуры, нарисованные кодом (canvas) ---------- */
   function canvasTex(w, h, draw) {
@@ -184,7 +187,7 @@
   var B = {};
 
   B.services = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
+    var g = new THREE.Group(), body = mat(C.body, .8, .1, true), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .8, .05, true);
     /* колокольчик-клош: блюдо, купол, ручка */
     g.add(cyl(0.78, 0.82, 0.1, gold, 0, -0.55, 0, 40));
     g.add(cyl(0.62, 0.68, 0.07, cream, 0, -0.48, 0, 36));
@@ -196,18 +199,18 @@
   };
 
   B.trade = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
+    var g = new THREE.Group(), body = mat(C.body, .85, .1, true), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .8, .05, true);
     g.add(rbox(1.0, 1.0, 0.72, 0.14, body, 0, -0.2, 0));
     g.add(rbox(1.02, 0.18, 0.74, 0.08, gold, 0, 0.14, 0));
     g.add(rbox(0.34, 0.34, 0.16, 0.1, gold, 0, -0.12, 0.33));
-    var h = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.06, 12, 32, Math.PI), gold);
-    h.position.set(0, 0.3, 0); g.add(h);
+    var h = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.06, 12, 32, Math.PI), gold);
+    h.position.set(0, 0.2, 0); g.add(h);
     g.add(rbox(0.92, 0.1, 0.66, 0.04, cream, 0, -0.72, 0));
     return g;
   };
 
   B.logistics = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8), dark = mat(C.deep, .7, .1);
+    var g = new THREE.Group(), body = mat(C.body, .85, .1, true), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .8, .05, true), dark = mat(C.deep, .7, .1, true);
     g.add(rbox(1.05, 0.9, 0.7, 0.06, body, 0.3, 0.14, 0));
     g.add(rbox(0.56, 0.6, 0.66, 0.1, gold, -0.56, 0.02, 0));
     g.add(rbox(0.3, 0.24, 0.06, 0.04, cream, -0.56, 0.14, 0.34));
@@ -220,64 +223,84 @@
   };
 
   B.realty = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8), deep = mat(C.deep, .7, .1);
-    g.add(rbox(1.15, 0.95, 0.9, 0.06, body, 0, -0.28, 0));
-    var roof = new THREE.Mesh(new THREE.ConeGeometry(0.92, 0.52, 4), gold);
-    roof.rotation.y = Math.PI / 4; roof.position.y = 0.46; g.add(roof);
-    g.add(rbox(0.28, 0.42, 0.06, 0.04, gold, 0, -0.52, 0.47));
-    g.add(rbox(0.22, 0.22, 0.06, 0.03, deep, -0.33, -0.12, 0.47));
-    g.add(rbox(0.22, 0.22, 0.06, 0.03, cream, 0.33, -0.12, 0.47));
-    g.add(box(0.16, 0.46, 0.16, deep, 0.32, 0.56, -0.2));
+    var g = new THREE.Group(), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .78, .05, true), deep = mat(C.deep, .7, .1, true), wall = mat(0x3a3f4e, .85, .05, true);
+    /* дом: тёмные стены, крупная золотая крыша, дверь и окна */
+    g.add(rbox(1.22, 0.78, 0.9, 0.05, wall, 0, -0.36, 0));
+    var rs = new THREE.Shape();
+    rs.moveTo(-0.86, 0); rs.lineTo(0, 0.74); rs.lineTo(0.86, 0); rs.closePath();
+    var rg = new THREE.ExtrudeGeometry(rs, { depth: 1.0, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+    rg.translate(0, 0, -0.5);
+    var roof = new THREE.Mesh(rg, gold);
+    roof.position.set(0, 0.03, 0); g.add(roof);
+    /* труба */
+    g.add(box(0.2, 0.46, 0.2, gold, 0.44, 0.56, -0.14));
+    g.add(box(0.3, 0.08, 0.3, gold, 0.44, 0.8, -0.14));
+    /* дверь и два окна: светлые на тёмной стене */
+    g.add(rbox(0.3, 0.5, 0.06, 0.05, gold, -0.02, -0.5, 0.44));
+    g.add(rbox(0.2, 0.4, 0.07, 0.04, deep, -0.02, -0.54, 0.45));
+    g.add(rbox(0.26, 0.26, 0.06, 0.04, cream, -0.42, -0.22, 0.44));
+    g.add(rbox(0.26, 0.26, 0.06, 0.04, cream, 0.38, -0.22, 0.44));
+    /* цоколь */
+    g.add(rbox(1.3, 0.1, 1.0, 0.03, deep, 0, -0.82, 0));
     return g;
   };
 
   B.b2b = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
-    g.add(rbox(1.7, 0.12, 0.8, 0.04, gold, 0, -0.68, 0));
-    g.add(rbox(0.36, 0.5, 0.44, 0.06, cream, -0.52, -0.38, 0));
-    g.add(rbox(0.36, 0.86, 0.44, 0.06, body, 0, -0.2, 0));
-    g.add(rbox(0.36, 1.22, 0.44, 0.06, gold, 0.52, -0.02, 0));
-    g.add(box(0.12, 0.12, 0.12, gold, 0.52, 0.68, 0));
+    var g = new THREE.Group(), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .75, .08, true), body = mat(0x3a3f4e, .85, .05, true), deep = mat(C.deep, .7, .1, true);
+    /* биржевой график: три столбца растут слева направо на общей подставке + стрелка вверх */
+    var base = rbox(1.78, 0.12, 0.62, 0.04, deep, 0, -0.66, 0); g.add(base);
+    var bars = [[-0.56, 0.46, body], [0, 0.8, body], [0.56, 1.14, gold]];
+    bars.forEach(function (b) {
+      var x = b[0], h = b[1], m = b[2];
+      g.add(rbox(0.42, h, 0.46, 0.06, m, x, -0.6 + h / 2, 0));
+      /* светлая кромка сверху — столбцы читаются даже сбоку */
+      g.add(rbox(0.42, 0.07, 0.47, 0.03, b[0] === 0.56 ? cream : gold, x, -0.6 + h, 0));
+    });
+    /* стрелка роста */
+    g.add(box(0.08, 0.3, 0.08, cream, 0.56, 0.7, 0));
+    var tip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.26, 4), cream);
+    tip.rotation.y = Math.PI / 4; tip.position.set(0.56, 0.94, 0); g.add(tip);
     return g;
   };
 
   B.it = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
-    g.add(rbox(1.55, 1.0, 0.16, 0.1, body, 0, 0.22, 0));
-    g.add(rbox(1.3, 0.76, 0.05, 0.06, mat(0x171a22, .6, .2), 0, 0.22, 0.1));
-    var iscr = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.72), new THREE.MeshBasicMaterial({ map: texSite() }));
-    iscr.position.set(0, 0.22, 0.111); g.add(iscr);
-    g.add(cyl(0.09, 0.12, 0.34, body, 0, -0.42, 0, 20));
-    g.add(rbox(0.78, 0.1, 0.5, 0.05, gold, 0, -0.62, 0));
+    var g = new THREE.Group(), body = mat(C.body, .8, .1, true), gold = mat(C.gold, .5, .3, true), dark = mat(0x171a22, .6, .2, true);
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.76), new THREE.MeshBasicMaterial({ map: texSite() }));
+    scr.position.set(0, 0.24, 0.122); g.add(scr);
+    g.add(rbox(1.6, 1.04, 0.18, 0.1, body, 0, 0.24, 0));
+    g.add(rbox(0.1, 0.14, 0.05, 0.02, dark, -0.5, -0.32, 0));
+    g.add(cyl(0.09, 0.13, 0.3, body, 0, -0.4, 0, 20));
+    g.add(rbox(0.86, 0.1, 0.56, 0.05, gold, 0, -0.6, 0));
     return g;
   };
 
   B.edu = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
-    /* основание — цилиндр, сверху плоская квадратная шапочка, кисточка справа */
-    g.add(cyl(0.42, 0.46, 0.42, body, 0, -0.5, 0, 32));
-    var cap = box(1.3, 0.1, 1.3, gold, 0, -0.26, 0); cap.rotation.y = Math.PI / 4; g.add(cap);
-    g.add(box(0.3, 0.12, 0.3, gold, 0, -0.18, 0));
-    g.add(cyl(0.022, 0.022, 0.5, cream, 0.42, -0.02, 0.2, 8));
-    g.add(sph(0.11, gold, 0.42, -0.28, 0.2, 16));
+    var g = new THREE.Group(), body = mat(C.body, .85, .1, true), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .8, .05, true);
+    /* академическая шапочка: нижняя часть, квадратная платформа, кисточка */
+    g.add(cyl(0.42, 0.46, 0.36, body, 0, -0.38, 0, 32));
+    var cap = box(1.2, 0.11, 1.2, gold, 0, -0.16, 0); cap.rotation.y = Math.PI / 4; g.add(cap);
+    g.add(box(0.5, 0.1, 0.5, gold, 0, -0.09, 0));
+    g.add(cyl(0.03, 0.03, 0.5, gold, 0.42, 0.02, 0.18, 8));
+    g.add(sph(0.12, cream, 0.42, -0.26, 0.18, 16));
+    g.add(rbox(0.22, 0.26, 0.05, 0.03, cream, 0.42, 0.2, 0.18));
     return g;
   };
 
-
   B.crm = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8), goldL = mat(C.goldL, .55, .35);
+    var g = new THREE.Group(), body = mat(0x2e323f, .85, .08, true), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .8, .05, true);
     /* канбан-доска: три карточки-сделки, средняя золотая (в работе) */
-    [[-0.72, 0.0, body], [0, 0.16, gold], [0.72, 0.0, body]].forEach(function (d) {
-      g.add(rbox(0.56, 0.9, 0.12, 0.07, d[2], d[0], d[1], 0));
-      g.add(rbox(0.34, 0.07, 0.03, 0.02, cream, d[0], d[1] + 0.24, 0.07));
-      g.add(rbox(0.34, 0.07, 0.03, 0.02, goldL, d[0], d[1] + 0.08, 0.07));
-      g.add(rbox(0.22, 0.07, 0.03, 0.02, cream, d[0] - 0.06, d[1] - 0.08, 0.07));
+    [[-0.66, 0.0, body], [0, 0.16, gold], [0.66, 0.0, body]].forEach(function (d) {
+      g.add(rbox(0.56, 0.92, 0.12, 0.07, d[2], d[0], d[1], 0));
+      g.add(rbox(0.34, 0.07, 0.04, 0.02, cream, d[0], d[1] + 0.26, 0.08));
+      g.add(rbox(0.34, 0.07, 0.04, 0.02, gold, d[0], d[1] + 0.1, 0.08));
+      g.add(rbox(0.22, 0.07, 0.04, 0.02, cream, d[0] - 0.06, d[1] - 0.06, 0.08));
+      g.add(rbox(0.34, 0.05, 0.04, 0.02, gold, d[0], d[1] - 0.22, 0.08));
     });
     return g;
   };
 
   B.other = function () {
-    var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
+    var g = new THREE.Group(), body = mat(C.body, .85, .1, true), gold = mat(C.gold, .5, .3, true), cream = mat(C.cream, .8, .05, true);
     g.add(sph(0.55, body, -0.18, -0.05, 0, 32));
     g.add(sph(0.36, gold, 0.48, 0.22, 0.1, 28));
     g.add(sph(0.28, cream, 0.3, -0.42, 0.35, 24));
@@ -289,11 +312,11 @@
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8);
     /* экран телефона с натянутой текстурой чата */
     var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.18), new THREE.MeshBasicMaterial({ map: texChat() }));
-    scr.position.set(-0.25, 0.0, 0.1125); g.add(scr);
-    g.add(rbox(1.0, 1.45, 0.16, 0.12, body, -0.25, 0, 0));
-    g.add(rbox(0.82, 1.22, 0.03, 0.08, mat(0x171a22, .6, .2), -0.25, 0, 0.1));
-    g.add(rbox(0.58, 0.26, 0.16, 0.12, gold, 0.44, 0.36, 0.1));
-    g.add(rbox(0.5, 0.24, 0.16, 0.12, cream, 0.4, -0.08, 0.1));
+    scr.position.set(-0.25, 0.0, 0.149); g.add(scr);
+    g.add(rbox(1.0, 1.45, 0.16, 0.12, mat(C.body, .8, .1, true), -0.25, 0, 0));
+    g.add(rbox(0.82, 1.22, 0.03, 0.08, mat(0x171a22, .6, .2, true), -0.25, 0, 0.1));
+    g.add(rbox(0.58, 0.26, 0.16, 0.12, gold, 0.46, 0.36, 0.1));
+    g.add(rbox(0.5, 0.24, 0.16, 0.12, cream, 0.42, -0.08, 0.1));
     return g;
   };
 
@@ -318,15 +341,15 @@
   B['rel-pay'] = function () {
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), cream = mat(C.cream, .8), deep = mat(C.deep, .7, .1);
     /* карта с чипом */
-    g.add(rbox(1.6, 1.0, 0.1, 0.1, body, -0.1, 0.12, 0));
-    g.add(box(1.6, 0.2, 0.11, gold, -0.1, 0.36, 0));
+    g.add(rbox(1.6, 1.0, 0.1, 0.1, body, -0.16, 0.12, 0));
+    g.add(box(1.6, 0.2, 0.11, gold, -0.16, 0.36, 0));
     /* чип */
-    g.add(rbox(0.3, 0.2, 0.03, 0.04, gold, -0.5, -0.1, 0.07));
-    g.add(box(0.26, 0.02, 0.02, deep, -0.5, -0.1, 0.09));
+    g.add(rbox(0.3, 0.2, 0.03, 0.04, gold, -0.58, -0.12, 0.07));
+    g.add(box(0.26, 0.02, 0.02, deep, -0.58, -0.12, 0.09));
     /* «чек» с текстурой: статус оплаты */
     var chk = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.42), new THREE.MeshBasicMaterial({ map: texReceipt() }));
-    chk.position.set(0.64, -0.06, 0.176); chk.rotation.z = -0.08; g.add(chk);
-    var chkBack = rbox(1.0, 1.5, 0.04, 0.08, body, 0.64, -0.06, 0.12); chkBack.rotation.z = -0.08; g.add(chkBack);
+    chk.position.set(0.64, -0.06, 0.185); chk.rotation.z = -0.08; g.add(chk);
+    var chkBack = rbox(1.0, 1.5, 0.04, 0.08, mat(C.body, .8, .1, true), 0.68, -0.06, 0.12); chkBack.rotation.z = -0.08; g.add(chkBack);
     /* лента-полоса на карте */
     return g;
   };
@@ -334,11 +357,11 @@
   B['rel-web'] = function () {
     var g = new THREE.Group(), body = mat(C.body), gold = mat(C.gold, .55, .35), goldL = mat(C.goldL, .55, .35), cream = mat(C.cream, .8), dark = mat(0x171a22, .6, .2), deep = mat(C.deep, .7, .1);
     /* экран браузера с UI-текстурой */
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.98), new THREE.MeshBasicMaterial({ map: texSite() }));
-    scr.position.set(0, -0.12, 0.0925); g.add(scr);
     g.add(rbox(1.75, 1.25, 0.12, 0.1, body, 0, 0, 0));
-    g.add(rbox(1.55, 0.9, 0.03, 0.06, dark, 0, -0.12, 0.075));
+    g.add(rbox(1.47, 0.86, 0.03, 0.06, dark, 0, -0.16, 0.075));
     g.add(box(1.75, 0.2, 0.13, gold, 0, 0.52, 0));
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.41, 0.8), new THREE.MeshBasicMaterial({ map: texSite() }));
+    scr.position.set(0, -0.16, 0.124); g.add(scr);
     return g;
   };
 
@@ -367,10 +390,11 @@
     /* нормализуем: по центру, одинаковый размер, пропорции не искажаем */
     var b3 = new THREE.Box3().setFromObject(g), c3 = b3.getCenter(new THREE.Vector3()), sz = b3.getSize(new THREE.Vector3());
     g.position.sub(c3);
-    var k = 1.85 / Math.max(sz.x, sz.y, sz.z, 0.001);
+    var k = 1.62 / Math.max(sz.x, sz.y, sz.z, 0.001);
     g.scale.setScalar(k);
     pivot.add(g);
-    var item = { canvas: canvas, ctx: canvas.getContext('2d'), scene: scene, cam: cam, pivot: pivot, t: Math.random() * 6, spin: spin == null ? 0.35 : spin, visible: true, hover: false, phase: Math.random() * 6.28 };
+    var calm = (kind === 'b2b' || kind === 'realty');
+    var item = { canvas: canvas, ctx: canvas.getContext('2d'), scene: scene, cam: cam, pivot: pivot, t: Math.random() * 6, spin: spin == null ? 0.35 : spin, visible: true, hover: false, phase: Math.random() * 6.28, amp: calm ? 0.26 : 0.55, tilt: calm ? 0.22 : 0.42 };
     /* hover: поднимаем и ускоряем вращение */
     var host = canvas.closest('.op, .rel') || canvas;
     host.addEventListener('pointerenter', function () { item.hover = true; });
@@ -386,8 +410,8 @@
   function drawItem(it, dt) {
     it.t += dt;
     var spinSpeed = it.hover ? 1.6 : it.spin;
-    it.pivot.rotation.y = Math.sin(it.t * spinSpeed) * 0.55 + (it.hover ? it.t * 0.5 : 0);
-    it.pivot.rotation.x = 0.42 + Math.sin(it.t * 0.7 + it.phase) * 0.06;
+    it.pivot.rotation.y = Math.sin(it.t * spinSpeed) * it.amp + (it.hover ? it.t * 0.5 : 0);
+    it.pivot.rotation.x = it.tilt + Math.sin(it.t * 0.7 + it.phase) * 0.06;
     it.pivot.position.y = Math.sin(it.t * 1.2 + it.phase) * 0.035 - (it.hover ? 0.05 : 0);
     shared.render(it.scene, it.cam);
     it.ctx.clearRect(0, 0, it.canvas.width, it.canvas.height);

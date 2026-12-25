@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="yandex-verification" content="e450012de3114567" />
     <title>Подключение платёжных систем | BotCraft Studio</title>
-    <meta name="description" content="ЮKassa, CloudPayments и другие платёжные системы: приём оплаты в боте, на сайте и в CRM. Статусы, возвраты и тестовый режим." />
+    <meta name="description" content="Приём оплаты в боте, на сайте или в CRM: без кассира и ручной сверки. Свой канал продаж вместо зависимости от маркетплейсов, интеграция СДЭК: доставка, примерка, возвраты." />
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/logo-favicon.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -58,13 +58,28 @@
 @media(prefers-reduced-motion:reduce){#bcPreload{display:none}}
 
 #bcPreload .pl-bar{display:block}
+
+/* ---- оплата и делегирование ---- */
+.paywhy{max-width:960px;margin:10px auto 8px;padding:0 0 26px}
+.paywhy .k{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:16px}
+.paywhy h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em;margin-bottom:18px;max-width:820px}
+.paywhy h2 em{font-style:italic;color:var(--accent)}
+.paywhy>p{color:var(--muted);font-size:16px;line-height:1.85;margin-bottom:16px;max-width:760px}
+.paywhy>p b{color:var(--text);font-weight:400}
+.paywhy .sdec{margin:24px 0 0;border:1px solid var(--line-strong);border-radius:20px;padding:26px 26px 22px;background:linear-gradient(140deg,rgba(201,168,124,.07),rgba(201,168,124,.015))}
+.paywhy .sdec .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:10px}
+.paywhy .sdec h3{font-family:var(--serif);font-weight:400;font-size:clamp(21px,2.4vw,26px);margin-bottom:10px;line-height:1.25}
+.paywhy .sdec p{font-size:14.5px;line-height:1.75;color:var(--muted);margin:0 0 12px;max-width:720px}
+.paywhy .sdec ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.paywhy .sdec li{font-size:12.5px;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:4px 13px;background:rgba(10,11,16,.35)}
+
 </style>
     <link rel="canonical" href="https://botcraftstudio.ru/service-payments.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BotCraft Studio" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:title" content="Подключение платёжных систем | BotCraft Studio" />
-    <meta property="og:description" content="ЮKassa, CloudPayments и другие платёжные системы: приём оплаты в боте, на сайте и в CRM. Статусы, возвраты и тестовый режим." />
+    <meta property="og:description" content="Приём оплаты в боте, на сайте или в CRM: без кассира и ручной сверки. Свой канал продаж вместо зависимости от маркетплейсов, интеграция СДЭК." />
     <meta property="og:url" content="https://botcraftstudio.ru/service-payments.html" />
     <meta property="og:image" content="https://botcraftstudio.ru/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -218,6 +233,26 @@
 <div class="sp-step"><h3>CRM и бот в курсе</h3><p>Статус заказа, чек и уведомление клиенту уходят автоматически.</p></div>
 <div class="sp-step"><h3>Вы видите деньги</h3><p>Сверка платежей и отчёт — без бухгалтера с калькулятором.</p></div>
 </div>
+
+<section class="site-wrapper paywhy" aria-label="Оплата без кассира и СДЭК">
+<span class="k">Оплата — это тоже делегирование</span>
+<h2>Деньги приходят сами. <em>И уходят от площадок</em></h2>
+<p>Кассир, сверка выписки, «а оплата дошла?» — всё это можно снять с себя. Платёжная система в боте или на сайте сама принимает оплату, меняет статус заказа, шлёт чек клиенту и уведомляет менеджера. <b>Никто не сидит с кассой и не сверяет платежи вручную.</b></p>
+<p>А ещё это способ перестать зависеть от одной площадки. Если ваш доход — это только маркетплейс, то вы работаете на чужой склад, по чужим правилам и с чужой комиссией: заморозка выплат, штрафы, 20–25% с каждой продажи. Площадка может отключить вас одной кнопкой — и это не зависит от качества вашего товара. <b>Второй канал сбыта — это не роскошь, а страховка.</b> Свой сайт с оплатой и доставкой — и деньги приходят вам, а не в чужую заморозку.</p>
+<div class="sdec">
+<span class="tag">Для тех, кто продаёт на маркетплейсах</span>
+<h3>СДЭК, который забирает доставку на себя</h3>
+<p>Селлерам, которые потеряли доход с Wildberries или боятся потерять, особенно хорошо заходит связка «свой сайт + оплата + СДЭК». Вы переносите ассортимент к себе, платите только с продаж, а логистику закрывает СДЭК — с примеркой, возвратами и трекингом.</p>
+<ul>
+<li>перенос ассортимента на ваш сайт</li>
+<li>автовыгрузка остатков — без оверселлинга</li>
+<li>СДЭК: расчёт доставки, примерка, возвраты</li>
+<li>трекинг и уведомления клиенту</li>
+<li>оплата на сайте, деньги — вам</li>
+</ul>
+</div>
+</section>
+
 <section id="lead" class="bc-lead-section">
   <div class="site-wrapper" style="padding-left:0;padding-right:0;max-width:none;">
     <div class="bc-lead-grid">
@@ -355,7 +390,7 @@
 })();
 </script>
 
-<script src="bento3d.js?v=7" defer></script>
-<script src="side.js?v=6" defer></script>
+<script src="bento3d.js?v=8" defer></script>
+<script src="side.js?v=7" defer></script>
 </body>
 </html>
